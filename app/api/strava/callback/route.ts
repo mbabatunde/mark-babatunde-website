@@ -50,7 +50,7 @@ export async function GET(request: Request) {
       .maybeSingle()
 
     if (existing) {
-      await supabase
+      const { error: updateError } = await supabase
         .from("strava_tokens")
         .update({
           access_token: data.access_token,
@@ -60,14 +60,24 @@ export async function GET(request: Request) {
           updated_at: new Date().toISOString(),
         })
         .eq("user_id", "admin")
+      
+      if (updateError) {
+        console.error("Strava token update error:", updateError)
+        return NextResponse.redirect(`${origin}/activity?error=db_update_error`)
+      }
     } else {
-      await supabase.from("strava_tokens").insert({
+      const { error: insertError } = await supabase.from("strava_tokens").insert({
         user_id: "admin",
         access_token: data.access_token,
         refresh_token: data.refresh_token,
         expires_at: data.expires_at,
         athlete_id: data.athlete?.id,
       })
+      
+      if (insertError) {
+        console.error("Strava token insert error:", insertError)
+        return NextResponse.redirect(`${origin}/activity?error=db_insert_error`)
+      }
     }
 
     return NextResponse.redirect(`${origin}/activity?success=true`)

@@ -12,7 +12,12 @@ export const metadata: Metadata = {
   description: "Running, cycling, and workout activities from Strava.",
 }
 
-export default async function ActivityPage() {
+export default async function ActivityPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; success?: string }>
+}) {
+  const params = await searchParams
   const accessToken = await getValidAccessToken()
   const isConnected = !!accessToken
 
@@ -33,6 +38,20 @@ export default async function ActivityPage() {
         <p className="max-w-md text-muted-foreground">
           Running, cycling, and workout activities from Strava.
         </p>
+        {params.error && (
+          <div className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            {params.error === "token_error" && "Failed to connect to Strava. Please try again."}
+            {params.error === "config_error" && "Strava is not configured properly."}
+            {params.error === "db_insert_error" && "Failed to save Strava connection."}
+            {params.error === "db_update_error" && "Failed to update Strava connection."}
+            {!["token_error", "config_error", "db_insert_error", "db_update_error"].includes(params.error) && `Error: ${params.error}`}
+          </div>
+        )}
+        {params.success && (
+          <div className="mt-4 rounded-lg bg-green-500/10 p-3 text-sm text-green-600">
+            Successfully connected to Strava!
+          </div>
+        )}
       </header>
 
       {!isConnected ? (
