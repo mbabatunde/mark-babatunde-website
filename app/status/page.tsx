@@ -2,9 +2,10 @@ import { Metadata } from "next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { CheckCircle2, AlertCircle, Clock, Database, Globe, Server, Zap } from "lucide-react"
+import { CheckCircle2, AlertCircle, Database, Globe, Server, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
-import { Navigation } from "@/components/navigation"
+import { Navigation, MobileNav } from "@/components/navigation"
+import { StatusTimestamp } from "@/components/status-timestamp"
 
 export const metadata: Metadata = {
   title: "Status",
@@ -138,15 +139,6 @@ export default async function StatusPage() {
     : services.some(s => s.status === "down")
     ? "down"
     : "degraded"
-  
-  const lastUpdated = new Date().toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  })
 
   return (
     <>
@@ -169,10 +161,7 @@ export default async function StatusPage() {
               : "Major System Outage"}
           </h1>
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="size-4" />
-          <span>Last updated: {lastUpdated}</span>
-        </div>
+        <StatusTimestamp />
       </header>
 
       <section className="mb-8">
@@ -260,6 +249,7 @@ export default async function StatusPage() {
         </Card>
       </section>
     </main>
+      <MobileNav />
     </>
   )
 }
