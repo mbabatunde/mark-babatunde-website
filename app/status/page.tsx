@@ -2,8 +2,9 @@ import { Metadata } from "next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { CheckCircle2, AlertCircle, Clock, Activity, Database, Globe, Server, Zap } from "lucide-react"
+import { CheckCircle2, AlertCircle, Clock, Database, Globe, Server, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
+import { Navigation } from "@/components/navigation"
 
 export const metadata: Metadata = {
   title: "Status",
@@ -148,7 +149,9 @@ export default async function StatusPage() {
   })
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-24 pt-8">
+    <>
+      <Navigation />
+      <main className="mx-auto max-w-2xl px-4 pb-24 pt-8">
       <header className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           {overallStatus === "operational" ? (
@@ -257,5 +260,6 @@ export default async function StatusPage() {
         </Card>
       </section>
     </main>
+    </>
   )
 }
