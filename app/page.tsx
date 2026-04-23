@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil } from "lucide-react"
+import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil, Github, Instagram } from "lucide-react"
 import { OnlineIndicator } from "@/components/online-indicator"
 
 async function getRecentPosts(): Promise<Post[]> {
@@ -79,10 +79,30 @@ export default async function HomePage() {
             <p className="text-muted-foreground">Software Engineer</p>
           </div>
         </div>
-        <p className="max-w-lg text-base leading-relaxed text-foreground/80">
-          Developer and Designer who loves exploring designs and music. 
-          Building thoughtful interfaces and digital experiences.
+        <p className="max-w-lg text-xl leading-relaxed text-foreground/80">
+          Software Engineer who loves exploring the interaction between design and development.
         </p>
+        <p className="mt-1 text-xl text-foreground/80">Based in Atlanta.</p>
+        <div className="mt-5 flex items-center gap-4">
+          <a
+            href="https://www.instagram.com/minimalchillphotos/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Instagram"
+          >
+            <Instagram className="size-6" />
+          </a>
+          <a
+            href="https://github.com/mbabatunde"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="GitHub"
+          >
+            <Github className="size-6" />
+          </a>
+        </div>
       </section>
 
       <Separator className="mb-12" />
