@@ -47,7 +47,7 @@ export async function GET(request: Request) {
       .from("strava_tokens")
       .select("id")
       .eq("user_id", "admin")
-      .single()
+      .maybeSingle()
 
     if (existing) {
       await supabase
