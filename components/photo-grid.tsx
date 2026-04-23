@@ -15,18 +15,28 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="columns-1 gap-4 sm:columns-2">
         {photos.map((photo) => (
           <button
             key={photo.id}
             onClick={() => setSelectedPhoto(photo)}
-            className="group aspect-square overflow-hidden rounded-xl bg-muted shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="group mb-4 block w-full overflow-hidden rounded-xl bg-muted shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <img
               src={photo.url}
               alt={photo.caption || "Photo"}
-              className="size-full object-cover transition-all duration-300 group-hover:scale-105 group-hover:brightness-105"
+              className="w-full object-contain transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-105"
             />
+            {photo.caption && (
+              <div className="p-3 text-left">
+                <p className="text-sm font-medium text-foreground">{photo.caption}</p>
+                {photo.taken_at && (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {format(new Date(photo.taken_at), "MMMM d, yyyy")}
+                  </p>
+                )}
+              </div>
+            )}
           </button>
         ))}
       </div>
