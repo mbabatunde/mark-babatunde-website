@@ -12,17 +12,22 @@ export const metadata: Metadata = {
     default: 'Mark Babatunde',
     template: '%s | Mark Babatunde',
   },
-  description: 'Developer and Designer who loves exploring designs and music',
+  description: 'Software Engineer who loves exploring the interaction between design and development. Based in Atlanta.',
   metadataBase: new URL('https://markbabatunde.com'),
+  icons: {
+    icon: '/avatar.jpeg',
+    shortcut: '/avatar.jpeg',
+    apple: '/avatar.jpeg',
+  },
   openGraph: {
     title: 'Mark Babatunde',
-    description: 'Developer and Designer who loves exploring designs and music',
+    description: 'Software Engineer who loves exploring the interaction between design and development. Based in Atlanta.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Mark Babatunde',
-    description: 'Developer and Designer who loves exploring designs and music',
+    description: 'Software Engineer who loves exploring the interaction between design and development. Based in Atlanta.',
   },
 }
 
