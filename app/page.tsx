@@ -80,8 +80,7 @@ export default async function HomePage() {
           </div>
         </div>
         <p className="max-w-lg text-base leading-relaxed text-foreground/80">
-          Developer and Designer who loves exploring designs and music. 
-          Building thoughtful interfaces and digital experiences.
+          Software Engineer who loves exploring the interaction between design and development. Based in Atlanta.
         </p>
       </section>
 
