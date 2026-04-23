@@ -15,7 +15,7 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-4">
         {photos.map((photo) => (
           <button
             key={photo.id}
@@ -25,10 +25,10 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
             <img
               src={photo.url}
               alt={photo.caption || "Photo"}
-              className="w-full object-contain transition-all duration-300 group-hover:scale-[1.01] group-hover:brightness-105"
+              className="w-full object-cover aspect-[4/5] transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-105"
             />
             {photo.taken_at && (
-              <div className="p-3 text-left">
+              <div className="p-2 text-left">
                 <p className="text-xs text-muted-foreground">
                   {format(new Date(photo.taken_at), "MMMM d, yyyy")}
                 </p>
