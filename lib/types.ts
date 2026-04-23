@@ -39,6 +39,7 @@ export interface Album {
   apple_music_url: string | null
   listened_at: string
   notes: string | null
+  rating: number | null
   created_at: string
 }
 
