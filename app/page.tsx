@@ -76,7 +76,7 @@ export default async function HomePage() {
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               Mark Babatunde
             </h1>
-            <p className="text-muted-foreground">Software Engineer/Photographer</p>
+            <p className="text-muted-foreground">SWE/Photographer</p>
           </div>
         </div>
         <p className="max-w-lg text-xl leading-relaxed text-foreground/80">
