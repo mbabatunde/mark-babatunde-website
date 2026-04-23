@@ -276,11 +276,9 @@ export default async function HomePage() {
         {albums.length > 0 ? (
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {albums.map((album) => (
-              <a
+              <Link
                 key={album.id}
-                href={album.apple_music_url || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`/music/${album.id}`}
                 className="group"
               >
                 <div className="aspect-square overflow-hidden rounded-xl bg-muted shadow-sm transition-all group-hover:shadow-md">
@@ -298,7 +296,7 @@ export default async function HomePage() {
                 </div>
                 <p className="mt-2 truncate text-xs font-medium">{album.title}</p>
                 <p className="truncate text-[10px] text-muted-foreground">{album.artist}</p>
-              </a>
+              </Link>
             ))}
           </div>
         ) : (
