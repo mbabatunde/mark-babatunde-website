@@ -36,7 +36,7 @@ export function Navigation() {
             <span className="hidden sm:inline">Mark Babatunde</span>
           </Link>
         </div>
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="hidden items-center gap-2 sm:flex">
           {navItems.slice(1).map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
             return (
