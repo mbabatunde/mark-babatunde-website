@@ -23,7 +23,7 @@ export function Navigation() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center">
           <Link
             href="/"
             className="flex items-center gap-2 font-semibold text-foreground transition-colors hover:text-primary"
@@ -36,7 +36,7 @@ export function Navigation() {
             <span className="hidden sm:inline">Mark Babatunde</span>
           </Link>
         </div>
-        <div className="hidden items-center gap-2 sm:flex">
+        <div className="hidden items-center gap-2 sm:flex sm:ml-8">
           {navItems.slice(1).map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
             return (
