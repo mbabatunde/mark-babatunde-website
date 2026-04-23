@@ -79,28 +79,28 @@ export default async function HomePage() {
             <p className="text-muted-foreground">Software Engineer</p>
           </div>
         </div>
-        <p className="max-w-lg text-lg leading-relaxed text-foreground/80">
+        <p className="max-w-lg text-xl leading-relaxed text-foreground/80">
           Software Engineer who loves exploring the interaction between design and development.
         </p>
-        <p className="mt-1 text-lg text-foreground/80">Based in Atlanta.</p>
-        <div className="mt-4 flex items-center gap-3">
-          <a
-            href="https://github.com/mbabatunde"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="GitHub"
-          >
-            <Github className="size-5" />
-          </a>
+        <p className="mt-1 text-xl text-foreground/80">Based in Atlanta.</p>
+        <div className="mt-5 flex items-center gap-4">
           <a
             href="https://www.instagram.com/minimalchillphotos/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label="Instagram"
           >
-            <Instagram className="size-5" />
+            <Instagram className="size-6" />
+          </a>
+          <a
+            href="https://github.com/mbabatunde"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="GitHub"
+          >
+            <Github className="size-6" />
           </a>
         </div>
       </section>
