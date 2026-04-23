@@ -31,13 +31,13 @@ export interface StravaTokens {
 
 async function getStoredTokens(): Promise<StravaTokens | null> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("strava_tokens")
     .select("*")
     .eq("user_id", "admin")
-    .single()
+    .maybeSingle()
 
-  if (!data) return null
+  if (error || !data) return null
 
   return {
     access_token: data.access_token,
@@ -54,7 +54,7 @@ async function saveTokens(tokens: StravaTokens): Promise<void> {
     .from("strava_tokens")
     .select("id")
     .eq("user_id", "admin")
-    .single()
+    .maybeSingle()
 
   if (existing) {
     await supabase
