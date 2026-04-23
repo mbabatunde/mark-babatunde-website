@@ -16,7 +16,7 @@ async function getPhotos(): Promise<Photo[]> {
   const { data } = await supabase
     .from("photos")
     .select("*")
-    .order("created_at", { ascending: false })
+    .order("taken_at", { ascending: false })
   return data || []
 }
 
