@@ -27,9 +27,11 @@ export function Navigation() {
             href="/"
             className="flex items-center gap-2 font-semibold text-foreground transition-colors hover:text-primary"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 text-sm font-bold text-primary">
-              M
-            </span>
+            <img
+              src="/avatar.jpeg"
+              alt="Mark Babatunde"
+              className="size-8 rounded-full object-cover ring-2 ring-primary/20 transition-all hover:ring-primary/40"
+            />
             <span className="hidden sm:inline">Mark Babatunde</span>
           </Link>
         </div>

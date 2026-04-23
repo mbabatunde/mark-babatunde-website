@@ -63,9 +63,11 @@ export default async function HomePage() {
       {/* Hero Section */}
       <section className="mb-16">
         <div className="mb-6 flex items-center gap-4">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-2xl font-bold text-primary">
-            M
-          </div>
+          <img
+            src="/avatar.jpeg"
+            alt="Mark Babatunde"
+            className="size-16 rounded-2xl object-cover ring-2 ring-primary/20 shadow-lg"
+          />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               Mark Babatunde
