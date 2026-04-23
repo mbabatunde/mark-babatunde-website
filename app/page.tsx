@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil } from "lucide-react"
+import { OnlineIndicator } from "@/components/online-indicator"
 
 async function getRecentPosts(): Promise<Post[]> {
   const supabase = await createClient()
@@ -63,11 +64,14 @@ export default async function HomePage() {
       {/* Hero Section */}
       <section className="mb-16">
         <div className="mb-6 flex items-center gap-4">
-          <img
-            src="/avatar.jpeg"
-            alt="Mark Babatunde"
-            className="size-16 rounded-2xl object-cover ring-2 ring-primary/20 shadow-lg"
-          />
+          <div className="relative">
+            <img
+              src="/avatar.jpeg"
+              alt="Mark Babatunde"
+              className="size-16 rounded-2xl object-cover ring-2 ring-primary/20 shadow-lg"
+            />
+            <OnlineIndicator />
+          </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               Mark Babatunde
@@ -79,12 +83,6 @@ export default async function HomePage() {
           Developer and Designer who loves exploring designs and music. 
           Building thoughtful interfaces and digital experiences.
         </p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Badge variant="secondary" className="gap-1.5">
-            <span className="size-2 animate-pulse rounded-full bg-green-500" />
-            Available for work
-          </Badge>
-        </div>
       </section>
 
       <Separator className="mb-12" />
