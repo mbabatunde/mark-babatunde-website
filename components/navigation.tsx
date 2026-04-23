@@ -33,7 +33,7 @@ export function Navigation() {
               alt="Mark Babatunde"
               className="size-8 rounded-full object-cover ring-2 ring-primary/20 transition-all hover:ring-primary/40"
             />
-            <span className="hidden sm:inline">Mark Babatunde</span>
+            <span className="hidden whitespace-nowrap sm:inline">Mark Babatunde</span>
           </Link>
         </div>
         <div className="hidden items-center gap-2 sm:flex sm:ml-8">
