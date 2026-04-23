@@ -1,8 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { X } from "lucide-react"
+import { X, Calendar } from "lucide-react"
 import { format } from "date-fns"
+import { Button } from "@/components/ui/button"
 import type { Photo } from "@/lib/types"
 
 interface PhotoGridProps {
@@ -14,17 +15,17 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((photo) => (
           <button
             key={photo.id}
             onClick={() => setSelectedPhoto(photo)}
-            className="group aspect-square overflow-hidden rounded-lg bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+            className="group aspect-square overflow-hidden rounded-xl bg-muted shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <img
               src={photo.url}
               alt={photo.caption || "Photo"}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="size-full object-cover transition-all duration-300 group-hover:scale-105 group-hover:brightness-105"
             />
           </button>
         ))}
@@ -33,16 +34,18 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
       {/* Lightbox */}
       {selectedPhoto && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-xl"
           onClick={() => setSelectedPhoto(null)}
         >
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setSelectedPhoto(null)}
-            className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="absolute right-4 top-4 size-10 rounded-xl"
           >
-            <X className="h-6 w-6" />
+            <X className="size-5" />
             <span className="sr-only">Close</span>
-          </button>
+          </Button>
           
           <div
             className="max-h-[85vh] max-w-[90vw]"
@@ -51,15 +54,16 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
             <img
               src={selectedPhoto.url}
               alt={selectedPhoto.caption || "Photo"}
-              className="max-h-[80vh] rounded-lg object-contain"
+              className="max-h-[80vh] rounded-xl object-contain shadow-2xl"
             />
             {(selectedPhoto.caption || selectedPhoto.taken_at) && (
               <div className="mt-4 text-center">
                 {selectedPhoto.caption && (
-                  <p className="text-foreground">{selectedPhoto.caption}</p>
+                  <p className="font-medium text-foreground">{selectedPhoto.caption}</p>
                 )}
                 {selectedPhoto.taken_at && (
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+                    <Calendar className="size-3.5" />
                     {format(new Date(selectedPhoto.taken_at), "MMMM d, yyyy")}
                   </p>
                 )}

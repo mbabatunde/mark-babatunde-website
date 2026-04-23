@@ -1,6 +1,9 @@
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
 import { AlbumGrid } from "@/components/album-grid"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Music } from "lucide-react"
 import type { Metadata } from "next"
 import type { Album } from "@/lib/types"
 
@@ -36,11 +39,14 @@ export default async function MusicPage() {
 
   return (
     <PageWrapper>
-      <header className="mb-8">
-        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
-          Music
-        </h1>
-        <p className="text-muted-foreground">
+      <header className="mb-10">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
+            <Music className="size-5 text-primary" />
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Music</h1>
+        </div>
+        <p className="max-w-md text-muted-foreground">
           Albums and music I&apos;ve been listening to.
         </p>
       </header>
@@ -56,21 +62,27 @@ export default async function MusicPage() {
 
             return (
               <section key={monthKey}>
-                <h2 className="mb-4 text-lg font-medium text-foreground">
-                  {monthName}
-                </h2>
+                <div className="mb-4 flex items-center gap-2">
+                  <h2 className="text-lg font-semibold">{monthName}</h2>
+                  <Badge variant="secondary">{albumsByMonth[monthKey].length}</Badge>
+                </div>
                 <AlbumGrid albums={albumsByMonth[monthKey]} />
               </section>
             )
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="mb-2 text-lg font-medium text-foreground">No albums yet</p>
-          <p className="text-sm text-muted-foreground">
-            Add albums you&apos;ve been listening to.
-          </p>
-        </div>
+        <Card className="border-dashed bg-transparent">
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-muted">
+              <Music className="size-6 text-muted-foreground" />
+            </div>
+            <p className="mb-1 font-medium">No albums yet</p>
+            <p className="text-sm text-muted-foreground">
+              Add albums you&apos;ve been listening to.
+            </p>
+          </CardContent>
+        </Card>
       )}
     </PageWrapper>
   )

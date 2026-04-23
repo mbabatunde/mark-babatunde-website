@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, Music } from "lucide-react"
 import type { Album } from "@/lib/types"
 
 interface AlbumGridProps {
@@ -16,33 +16,35 @@ export function AlbumGrid({ albums }: AlbumGridProps) {
             rel={album.apple_music_url ? "noopener noreferrer" : undefined}
             className="block"
           >
-            <div className="relative mb-2 aspect-square overflow-hidden rounded-lg bg-muted">
+            <div className="relative mb-3 aspect-square overflow-hidden rounded-xl bg-muted shadow-sm transition-all group-hover:shadow-md">
               {album.cover_url ? (
                 <img
                   src={album.cover_url}
                   alt={album.title}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="size-full object-cover transition-all duration-300 group-hover:scale-105 group-hover:brightness-105"
                 />
               ) : (
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                  <span className="text-4xl">♪</span>
+                <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+                  <Music className="size-10 text-primary/50" />
                 </div>
               )}
               {album.apple_music_url && (
-                <div className="absolute inset-0 flex items-center justify-center bg-background/60 opacity-0 transition-opacity group-hover:opacity-100">
-                  <ExternalLink className="h-6 w-6 text-foreground" />
+                <div className="absolute inset-0 flex items-center justify-center bg-background/70 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
+                    <ExternalLink className="size-4" />
+                  </div>
                 </div>
               )}
             </div>
             <h3 className="truncate text-sm font-medium text-foreground">
               {album.title}
             </h3>
-            <p className="truncate text-sm text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               {album.artist}
             </p>
           </a>
           {album.notes && (
-            <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+            <p className="mt-1.5 text-xs text-muted-foreground/80 line-clamp-2">
               {album.notes}
             </p>
           )}

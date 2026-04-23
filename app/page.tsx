@@ -1,9 +1,13 @@
 import { PageWrapper } from "@/components/page-wrapper"
-import { SectionHeader } from "@/components/section-header"
 import { createClient } from "@/lib/supabase/server"
 import Link from "next/link"
-import { formatDistanceToNow } from "date-fns"
+import { formatDistanceToNow, format } from "date-fns"
 import type { Post, Book, Album, Photo } from "@/lib/types"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil } from "lucide-react"
 
 async function getRecentPosts(): Promise<Post[]> {
   const supabase = await createClient()
@@ -32,7 +36,7 @@ async function getRecentAlbums(): Promise<Album[]> {
     .from("albums")
     .select("*")
     .order("listened_at", { ascending: false })
-    .limit(4)
+    .limit(6)
   return data || []
 }
 
@@ -42,7 +46,7 @@ async function getRecentPhotos(): Promise<Photo[]> {
     .from("photos")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(4)
+    .limit(6)
   return data || []
 }
 
@@ -58,118 +62,199 @@ export default async function HomePage() {
     <PageWrapper>
       {/* Hero Section */}
       <section className="mb-16">
-        <h1 className="mb-3 text-2xl font-semibold tracking-tight text-foreground">
-          Mark Babatunde
-        </h1>
-        <p className="mb-4 text-base text-muted-foreground">
-          Frontend Engineer
-        </p>
+        <div className="mb-6 flex items-center gap-4">
+          <div className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-2xl font-bold text-primary">
+            M
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Mark Babatunde
+            </h1>
+            <p className="text-muted-foreground">Frontend Engineer</p>
+          </div>
+        </div>
         <p className="max-w-lg text-base leading-relaxed text-foreground/80">
           Developer and Designer who loves exploring designs and music. 
           Building thoughtful interfaces and digital experiences.
         </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Badge variant="secondary" className="gap-1.5">
+            <span className="size-2 animate-pulse rounded-full bg-green-500" />
+            Available for work
+          </Badge>
+        </div>
       </section>
 
-      {/* Recent Posts */}
+      <Separator className="mb-12" />
+
+      {/* Writing Section */}
       <section className="mb-12">
-        <SectionHeader title="Writing" href="/blog" />
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+              <Pencil className="size-4 text-primary" />
+            </div>
+            <h2 className="text-lg font-semibold">Writing</h2>
+          </div>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/blog" className="gap-1">
+              View all <ArrowRight className="size-3" />
+            </Link>
+          </Button>
+        </div>
         {posts.length > 0 ? (
-          <ul className="space-y-3">
+          <div className="space-y-3">
             {posts.map((post) => (
-              <li key={post.id}>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="group flex items-baseline justify-between gap-4 rounded-lg py-2 transition-colors hover:bg-muted/50"
-                >
-                  <span className="text-foreground group-hover:text-foreground/80">
-                    {post.title}
-                  </span>
-                  <span className="shrink-0 text-sm text-muted-foreground">
-                    {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
-                  </span>
-                </Link>
-              </li>
+              <Link
+                key={post.id}
+                href={`/blog/${post.slug}`}
+                className="group block"
+              >
+                <Card className="border-0 bg-card/50 py-4 shadow-none transition-all hover:bg-card hover:shadow-sm">
+                  <CardContent className="flex items-center justify-between gap-4 px-4">
+                    <div className="min-w-0">
+                      <h3 className="truncate font-medium text-foreground group-hover:text-primary transition-colors">
+                        {post.title}
+                      </h3>
+                      {post.excerpt && (
+                        <p className="mt-1 truncate text-sm text-muted-foreground">
+                          {post.excerpt}
+                        </p>
+                      )}
+                    </div>
+                    <time className="shrink-0 text-xs text-muted-foreground">
+                      {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                    </time>
+                  </CardContent>
+                </Card>
+              </Link>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p className="text-sm text-muted-foreground">No posts yet.</p>
+          <Card className="border-dashed bg-transparent">
+            <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+              <Pencil className="mb-2 size-8 text-muted-foreground/50" />
+              <p className="text-sm text-muted-foreground">No posts yet. Check back soon!</p>
+            </CardContent>
+          </Card>
         )}
       </section>
 
-      {/* Recent Photos */}
+      {/* Photos Section */}
       <section className="mb-12">
-        <SectionHeader title="Photos" href="/photos" />
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+              <Camera className="size-4 text-primary" />
+            </div>
+            <h2 className="text-lg font-semibold">Photos</h2>
+          </div>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/photos" className="gap-1">
+              View all <ArrowRight className="size-3" />
+            </Link>
+          </Button>
+        </div>
         {photos.length > 0 ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {photos.map((photo) => (
               <Link
                 key={photo.id}
                 href="/photos"
-                className="group aspect-square overflow-hidden rounded-lg bg-muted"
+                className="group aspect-square overflow-hidden rounded-xl bg-muted"
               >
                 <img
                   src={photo.url}
                   alt={photo.caption || "Photo"}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="size-full object-cover transition-all duration-300 group-hover:scale-105 group-hover:brightness-110"
                 />
               </Link>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="aspect-square rounded-lg bg-muted"
+                className="aspect-square rounded-xl bg-gradient-to-br from-muted to-muted/50"
               />
             ))}
           </div>
         )}
       </section>
 
-      {/* Recent Books */}
+      {/* Books Section */}
       <section className="mb-12">
-        <SectionHeader title="Reading" href="/books" />
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+              <BookOpen className="size-4 text-primary" />
+            </div>
+            <h2 className="text-lg font-semibold">Reading</h2>
+          </div>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/books" className="gap-1">
+              View all <ArrowRight className="size-3" />
+            </Link>
+          </Button>
+        </div>
         {books.length > 0 ? (
-          <ul className="space-y-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             {books.map((book) => (
-              <li
-                key={book.id}
-                className="flex items-center gap-3 rounded-lg py-1.5"
-              >
-                {book.cover_url ? (
-                  <img
-                    src={book.cover_url}
-                    alt={book.title}
-                    className="h-12 w-8 rounded object-cover"
-                  />
-                ) : (
-                  <div className="h-12 w-8 rounded bg-muted" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {book.title}
-                  </p>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {book.author}
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                  {book.status === "reading" ? "Reading" : book.status === "completed" ? "Finished" : "Want to read"}
-                </span>
-              </li>
+              <Card key={book.id} className="group overflow-hidden border-0 bg-card/50 py-0 shadow-none transition-all hover:bg-card hover:shadow-sm">
+                <CardContent className="flex gap-3 p-3">
+                  {book.cover_url ? (
+                    <img
+                      src={book.cover_url}
+                      alt={book.title}
+                      className="size-16 shrink-0 rounded-lg object-cover shadow-sm"
+                    />
+                  ) : (
+                    <div className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/5">
+                      <BookOpen className="size-6 text-primary/50" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-medium">{book.title}</h3>
+                    <p className="truncate text-xs text-muted-foreground">{book.author}</p>
+                    <Badge 
+                      variant={book.status === "reading" ? "default" : "secondary"} 
+                      className="mt-2 text-[10px]"
+                    >
+                      {book.status === "reading" ? "Reading" : book.status === "completed" ? "Finished" : "Want to read"}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p className="text-sm text-muted-foreground">No books added yet.</p>
+          <Card className="border-dashed bg-transparent">
+            <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+              <BookOpen className="mb-2 size-8 text-muted-foreground/50" />
+              <p className="text-sm text-muted-foreground">No books added yet.</p>
+            </CardContent>
+          </Card>
         )}
       </section>
 
-      {/* Recent Music */}
+      {/* Music Section */}
       <section className="mb-12">
-        <SectionHeader title="Listening" href="/music" />
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+              <Music className="size-4 text-primary" />
+            </div>
+            <h2 className="text-lg font-semibold">Listening</h2>
+          </div>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/music" className="gap-1">
+              View all <ArrowRight className="size-3" />
+            </Link>
+          </Button>
+        </div>
         {albums.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {albums.map((album) => (
               <a
                 key={album.id}
@@ -178,44 +263,55 @@ export default async function HomePage() {
                 rel="noopener noreferrer"
                 className="group"
               >
-                <div className="mb-2 aspect-square overflow-hidden rounded-lg bg-muted">
+                <div className="aspect-square overflow-hidden rounded-xl bg-muted shadow-sm transition-all group-hover:shadow-md">
                   {album.cover_url ? (
                     <img
                       src={album.cover_url}
                       alt={album.title}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-muted-foreground">
-                      <span className="text-2xl">♪</span>
+                    <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+                      <Music className="size-8 text-primary/50" />
                     </div>
                   )}
                 </div>
-                <p className="truncate text-sm font-medium text-foreground">
-                  {album.title}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {album.artist}
-                </p>
+                <p className="mt-2 truncate text-xs font-medium">{album.title}</p>
+                <p className="truncate text-[10px] text-muted-foreground">{album.artist}</p>
               </a>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i}>
-                <div className="mb-2 aspect-square rounded-lg bg-muted" />
-                <div className="mb-1 h-4 w-3/4 rounded bg-muted" />
-                <div className="h-3 w-1/2 rounded bg-muted" />
+                <div className="aspect-square rounded-xl bg-gradient-to-br from-muted to-muted/50" />
+                <div className="mt-2 h-3 w-3/4 rounded bg-muted" />
+                <div className="mt-1 h-2 w-1/2 rounded bg-muted" />
               </div>
             ))}
           </div>
         )}
       </section>
 
-      {/* Activity Link */}
+      {/* Activity Section */}
       <section>
-        <SectionHeader title="Activity" href="/activity" description="Running and workouts from Strava" />
+        <Link href="/activity" className="group block">
+          <Card className="border-0 bg-gradient-to-r from-primary/5 to-primary/10 py-6 shadow-none transition-all hover:from-primary/10 hover:to-primary/15 hover:shadow-sm">
+            <CardContent className="flex items-center justify-between px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-primary/20">
+                  <Activity className="size-5 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold">Activity</h3>
+                  <p className="text-sm text-muted-foreground">Running and workouts from Strava</p>
+                </div>
+              </div>
+              <ArrowRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+            </CardContent>
+          </Card>
+        </Link>
       </section>
     </PageWrapper>
   )

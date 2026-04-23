@@ -1,6 +1,8 @@
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
 import { PhotoGrid } from "@/components/photo-grid"
+import { Card, CardContent } from "@/components/ui/card"
+import { Camera } from "lucide-react"
 import type { Metadata } from "next"
 import type { Photo } from "@/lib/types"
 
@@ -23,11 +25,14 @@ export default async function PhotosPage() {
 
   return (
     <PageWrapper>
-      <header className="mb-8">
-        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
-          Photos
-        </h1>
-        <p className="text-muted-foreground">
+      <header className="mb-10">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
+            <Camera className="size-5 text-primary" />
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Photos</h1>
+        </div>
+        <p className="max-w-md text-muted-foreground">
           A collection of moments captured through my lens.
         </p>
       </header>
@@ -35,12 +40,17 @@ export default async function PhotosPage() {
       {photos.length > 0 ? (
         <PhotoGrid photos={photos} />
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="mb-2 text-lg font-medium text-foreground">No photos yet</p>
-          <p className="text-sm text-muted-foreground">
-            Photos will appear here once uploaded.
-          </p>
-        </div>
+        <Card className="border-dashed bg-transparent">
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-muted">
+              <Camera className="size-6 text-muted-foreground" />
+            </div>
+            <p className="mb-1 font-medium">No photos yet</p>
+            <p className="text-sm text-muted-foreground">
+              Photos will appear here once uploaded.
+            </p>
+          </CardContent>
+        </Card>
       )}
     </PageWrapper>
   )

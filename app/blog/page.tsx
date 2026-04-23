@@ -4,6 +4,9 @@ import Link from "next/link"
 import { format } from "date-fns"
 import type { Metadata } from "next"
 import type { Post } from "@/lib/types"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Pencil, Calendar } from "lucide-react"
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -25,47 +28,59 @@ export default async function BlogPage() {
 
   return (
     <PageWrapper>
-      <header className="mb-8">
-        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
-          Blog
-        </h1>
-        <p className="text-muted-foreground">
+      <header className="mb-10">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
+            <Pencil className="size-5 text-primary" />
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Blog</h1>
+        </div>
+        <p className="max-w-md text-muted-foreground">
           Thoughts, ideas, and learnings about design and development.
         </p>
       </header>
 
       {posts.length > 0 ? (
-        <ul className="space-y-6">
+        <div className="space-y-4">
           {posts.map((post) => (
-            <li key={post.id}>
-              <Link
-                href={`/blog/${post.slug}`}
-                className="group block rounded-lg py-2 transition-colors"
-              >
-                <div className="mb-1 flex items-baseline justify-between gap-4">
-                  <h2 className="text-lg font-medium text-foreground group-hover:text-foreground/80">
-                    {post.title}
-                  </h2>
-                  <time className="shrink-0 text-sm text-muted-foreground">
-                    {format(new Date(post.created_at), "MMM d, yyyy")}
-                  </time>
-                </div>
-                {post.excerpt && (
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {post.excerpt}
-                  </p>
-                )}
-              </Link>
-            </li>
+            <Link
+              key={post.id}
+              href={`/blog/${post.slug}`}
+              className="group block"
+            >
+              <Card className="border-0 bg-card/50 py-5 shadow-none transition-all hover:bg-card hover:shadow-sm">
+                <CardContent className="px-5">
+                  <div className="mb-2 flex items-start justify-between gap-4">
+                    <h2 className="text-lg font-medium text-foreground transition-colors group-hover:text-primary">
+                      {post.title}
+                    </h2>
+                    <Badge variant="secondary" className="shrink-0 gap-1.5 text-xs">
+                      <Calendar className="size-3" />
+                      {format(new Date(post.created_at), "MMM d, yyyy")}
+                    </Badge>
+                  </div>
+                  {post.excerpt && (
+                    <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2">
+                      {post.excerpt}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </Link>
           ))}
-        </ul>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="mb-2 text-lg font-medium text-foreground">No posts yet</p>
-          <p className="text-sm text-muted-foreground">
-            Check back soon for new content.
-          </p>
         </div>
+      ) : (
+        <Card className="border-dashed bg-transparent">
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-muted">
+              <Pencil className="size-6 text-muted-foreground" />
+            </div>
+            <p className="mb-1 font-medium">No posts yet</p>
+            <p className="text-sm text-muted-foreground">
+              Check back soon for new content.
+            </p>
+          </CardContent>
+        </Card>
       )}
     </PageWrapper>
   )

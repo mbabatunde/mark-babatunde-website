@@ -1,3 +1,5 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { formatDistance, formatDuration } from "@/lib/strava"
 
 interface AthleteStats {
@@ -48,77 +50,70 @@ export function ActivityStats({ stats }: ActivityStatsProps) {
 
   return (
     <section className="mb-8">
-      <h2 className="mb-4 text-lg font-medium text-foreground">
-        This Year
-      </h2>
+      <div className="mb-4 flex items-center gap-2">
+        <h2 className="text-lg font-semibold">This Year</h2>
+        <Badge variant="secondary">{new Date().getFullYear()}</Badge>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {/* Running Stats */}
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <span className="text-xl">🏃</span>
-            <h3 className="font-medium text-foreground">Running</h3>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-xs text-muted-foreground">Activities</p>
-              <p className="text-lg font-semibold text-foreground">
-                {ytdRun.count}
-              </p>
+        <Card className="overflow-hidden border-0 bg-gradient-to-br from-orange-500/10 to-orange-500/5 py-0 shadow-none">
+          <CardHeader className="pb-2 pt-4">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🏃</span>
+              <CardTitle className="text-base">Running</CardTitle>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Distance</p>
-              <p className="text-lg font-semibold text-foreground">
-                {formatDistance(ytdRun.distance)}
-              </p>
+          </CardHeader>
+          <CardContent className="pb-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Activities</p>
+                <p className="text-xl font-bold text-foreground">{ytdRun.count}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Distance</p>
+                <p className="text-xl font-bold text-foreground">{formatDistance(ytdRun.distance)}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Time</p>
+                <p className="text-xl font-bold text-foreground">{formatDuration(ytdRun.moving_time)}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Elevation</p>
+                <p className="text-xl font-bold text-foreground">{ytdRun.elevation_gain.toFixed(0)} m</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Time</p>
-              <p className="text-lg font-semibold text-foreground">
-                {formatDuration(ytdRun.moving_time)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Elevation</p>
-              <p className="text-lg font-semibold text-foreground">
-                {ytdRun.elevation_gain.toFixed(0)} m
-              </p>
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Cycling Stats */}
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <span className="text-xl">🚴</span>
-            <h3 className="font-medium text-foreground">Cycling</h3>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-xs text-muted-foreground">Activities</p>
-              <p className="text-lg font-semibold text-foreground">
-                {ytdRide.count}
-              </p>
+        <Card className="overflow-hidden border-0 bg-gradient-to-br from-blue-500/10 to-blue-500/5 py-0 shadow-none">
+          <CardHeader className="pb-2 pt-4">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🚴</span>
+              <CardTitle className="text-base">Cycling</CardTitle>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Distance</p>
-              <p className="text-lg font-semibold text-foreground">
-                {formatDistance(ytdRide.distance)}
-              </p>
+          </CardHeader>
+          <CardContent className="pb-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Activities</p>
+                <p className="text-xl font-bold text-foreground">{ytdRide.count}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Distance</p>
+                <p className="text-xl font-bold text-foreground">{formatDistance(ytdRide.distance)}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Time</p>
+                <p className="text-xl font-bold text-foreground">{formatDuration(ytdRide.moving_time)}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Elevation</p>
+                <p className="text-xl font-bold text-foreground">{ytdRide.elevation_gain.toFixed(0)} m</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Time</p>
-              <p className="text-lg font-semibold text-foreground">
-                {formatDuration(ytdRide.moving_time)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Elevation</p>
-              <p className="text-lg font-semibold text-foreground">
-                {ytdRide.elevation_gain.toFixed(0)} m
-              </p>
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </section>
   )
