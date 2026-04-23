@@ -15,17 +15,17 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
 
   return (
     <>
-      <div className="columns-1 gap-4 sm:columns-2">
+      <div className="flex flex-col gap-6">
         {photos.map((photo) => (
           <button
             key={photo.id}
             onClick={() => setSelectedPhoto(photo)}
-            className="group mb-4 block w-full overflow-hidden rounded-xl bg-muted shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="group w-full overflow-hidden rounded-xl bg-muted shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <img
               src={photo.url}
               alt={photo.caption || "Photo"}
-              className="w-full object-contain transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-105"
+              className="w-full object-contain transition-all duration-300 group-hover:scale-[1.01] group-hover:brightness-105"
             />
             {photo.taken_at && (
               <div className="p-3 text-left">
