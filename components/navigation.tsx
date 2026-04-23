@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { ThemeToggle } from "./theme-toggle"
 import { Button } from "@/components/ui/button"
-import { Home, Pencil, Camera, BookOpen, Music, Activity } from "lucide-react" // Icons used in mobile nav
+import { Home, Pencil, Camera, BookOpen, Music, Activity, Signal } from "lucide-react" // Icons used in mobile nav
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/books", label: "Books", icon: BookOpen },
   { href: "/music", label: "Music", icon: Music },
   { href: "/activity", label: "Activity", icon: Activity },
+  { href: "/status", label: "Status", icon: Signal },
 ]
 
 export function Navigation() {
