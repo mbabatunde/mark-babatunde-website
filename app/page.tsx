@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil, Github, Instagram } from "lucide-react"
-import { OnlineIndicator } from "@/components/online-indicator"
 
 async function getRecentPosts(): Promise<Post[]> {
   const supabase = await createClient()
@@ -64,14 +63,11 @@ export default async function HomePage() {
       {/* Hero Section */}
       <section className="mb-16">
         <div className="mb-6 flex items-center gap-4">
-          <div className="relative">
-            <img
-              src="/avatar.jpeg"
-              alt="Mark Babatunde"
-              className="size-16 rounded-2xl object-cover ring-2 ring-primary/20 shadow-lg"
-            />
-            <OnlineIndicator />
-          </div>
+          <img
+            src="/avatar.jpeg"
+            alt="Mark Babatunde"
+            className="size-16 rounded-2xl object-cover ring-2 ring-primary/20 shadow-lg"
+          />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               Mark Babatunde
