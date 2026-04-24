@@ -1,5 +1,6 @@
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
+import { getMarkdownPosts } from "@/lib/posts"
 import Link from "next/link"
 import { format } from "date-fns"
 import type { Metadata } from "next"
@@ -13,14 +14,55 @@ export const metadata: Metadata = {
   description: "Thoughts, ideas, and learnings about design and development.",
 }
 
-async function getPosts(): Promise<Post[]> {
+interface CombinedPost {
+  id: string
+  slug: string
+  title: string
+  excerpt: string | null
+  created_at: string
+  source: "database" | "markdown"
+}
+
+async function getPosts(): Promise<CombinedPost[]> {
+  // Get posts from database
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data: dbPosts } = await supabase
     .from("posts")
     .select("*")
     .eq("published", true)
     .order("created_at", { ascending: false })
-  return data || []
+  
+  // Get posts from markdown files
+  const mdPosts = getMarkdownPosts()
+  
+  // Combine and deduplicate (prefer markdown over database for same slug)
+  const mdSlugs = new Set(mdPosts.map((p) => p.slug))
+  
+  const combinedPosts: CombinedPost[] = [
+    ...mdPosts.map((p) => ({
+      id: `md-${p.slug}`,
+      slug: p.slug,
+      title: p.title,
+      excerpt: p.excerpt || null,
+      created_at: p.date,
+      source: "markdown" as const,
+    })),
+    ...(dbPosts || [])
+      .filter((p: Post) => !mdSlugs.has(p.slug))
+      .map((p: Post) => ({
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        excerpt: p.excerpt,
+        created_at: p.created_at,
+        source: "database" as const,
+      })),
+  ]
+  
+  // Sort by date descending
+  return combinedPosts.sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  )
 }
 
 export default async function BlogPage() {

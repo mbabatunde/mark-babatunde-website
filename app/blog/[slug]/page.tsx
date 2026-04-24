@@ -1,5 +1,6 @@
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
+import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
 import { format } from "date-fns"
 import Link from "next/link"
@@ -12,7 +13,26 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-async function getPost(slug: string): Promise<Post | null> {
+interface CombinedPost {
+  title: string
+  excerpt?: string | null
+  content: string
+  created_at: string
+}
+
+async function getPost(slug: string): Promise<CombinedPost | null> {
+  // First check markdown files
+  const mdPost = getMarkdownPostBySlug(slug)
+  if (mdPost) {
+    return {
+      title: mdPost.title,
+      excerpt: mdPost.excerpt,
+      content: mdPost.content,
+      created_at: mdPost.date,
+    }
+  }
+  
+  // Fall back to database
   const supabase = await createClient()
   const { data } = await supabase
     .from("posts")
@@ -20,7 +40,15 @@ async function getPost(slug: string): Promise<Post | null> {
     .eq("slug", slug)
     .eq("published", true)
     .single()
-  return data
+  
+  if (!data) return null
+  
+  return {
+    title: data.title,
+    excerpt: data.excerpt,
+    content: data.content,
+    created_at: data.created_at,
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

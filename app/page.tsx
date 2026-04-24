@@ -1,23 +1,61 @@
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
+import { getMarkdownPosts } from "@/lib/posts"
 import Link from "next/link"
-import { formatDistanceToNow, format } from "date-fns"
+import { format } from "date-fns"
 import type { Post, Book, Album, Photo } from "@/lib/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil, Github, Instagram } from "lucide-react"
+import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil, Github, Linkedin } from "lucide-react"
 
-async function getRecentPosts(): Promise<Post[]> {
+interface CombinedPost {
+  id: string
+  slug: string
+  title: string
+  excerpt: string | null
+  created_at: string
+}
+
+async function getRecentPosts(): Promise<CombinedPost[]> {
+  // Get posts from database
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data: dbPosts } = await supabase
     .from("posts")
     .select("*")
     .eq("published", true)
     .order("created_at", { ascending: false })
-    .limit(3)
-  return data || []
+  
+  // Get posts from markdown files
+  const mdPosts = getMarkdownPosts()
+  
+  // Combine and deduplicate (prefer markdown over database for same slug)
+  const mdSlugs = new Set(mdPosts.map((p) => p.slug))
+  
+  const combinedPosts: CombinedPost[] = [
+    ...mdPosts.map((p) => ({
+      id: `md-${p.slug}`,
+      slug: p.slug,
+      title: p.title,
+      excerpt: p.excerpt || null,
+      created_at: p.date,
+    })),
+    ...(dbPosts || [])
+      .filter((p: Post) => !mdSlugs.has(p.slug))
+      .map((p: Post) => ({
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        excerpt: p.excerpt,
+        created_at: p.created_at,
+      })),
+  ]
+  
+  // Sort by date descending and limit to 3
+  return combinedPosts
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, 3)
 }
 
 async function getRecentBooks(): Promise<Book[]> {
@@ -82,15 +120,6 @@ export default async function HomePage() {
         <p className="mt-4 text-sm text-foreground/70">Based in Atlanta.</p>
         <div className="mt-5 flex items-center gap-4">
           <a
-            href="https://www.instagram.com/minimalchillphotos/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Instagram"
-          >
-            <Instagram className="size-6" />
-          </a>
-          <a
             href="https://github.com/mbabatunde"
             target="_blank"
             rel="noopener noreferrer"
@@ -98,6 +127,15 @@ export default async function HomePage() {
             aria-label="GitHub"
           >
             <Github className="size-6" />
+          </a>
+          <a
+            href="https://linkedin.com/in/markbabatunde"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="LinkedIn"
+          >
+            <Linkedin className="size-6" strokeWidth={1.5} />
           </a>
         </div>
       </section>
