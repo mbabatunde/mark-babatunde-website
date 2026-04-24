@@ -78,7 +78,8 @@ export default async function HomePage() {
         <p className="max-w-lg text-xl leading-relaxed text-foreground/80">
           Software Engineer who loves exploring the interaction between design and development.
         </p>
-        <p className="mt-1 text-xl text-foreground/80">Based in Atlanta.</p>
+        <p className="mt-4 text-sm text-foreground/70">Full-time SWE. Part-time runner. Part-time photographer.</p>
+        <p className="mt-4 text-sm text-foreground/70">Based in Atlanta.</p>
         <div className="mt-5 flex items-center gap-4">
           <a
             href="https://www.instagram.com/minimalchillphotos/"
@@ -139,7 +140,7 @@ export default async function HomePage() {
                       )}
                     </div>
                     <time className="shrink-0 text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                      {format(new Date(post.created_at), "MMMM d, yyyy")}
                     </time>
                   </CardContent>
                 </Card>
