@@ -26,14 +26,9 @@ export function Navigation() {
         <div className="flex items-center">
           <Link
             href="/"
-            className="flex items-center gap-2 font-semibold text-foreground transition-colors hover:text-primary"
+            className="font-semibold text-foreground transition-colors hover:text-primary whitespace-nowrap"
           >
-            <img
-              src="/avatar.jpeg"
-              alt="Mark Babatunde"
-              className="size-8 rounded-full object-cover ring-2 ring-primary/20 transition-all hover:ring-primary/40"
-            />
-            <span className="hidden whitespace-nowrap sm:inline">Mark Babatunde</span>
+            Mark Babatunde
           </Link>
         </div>
         <div className="hidden items-center gap-2 sm:flex sm:ml-8">
