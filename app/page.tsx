@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil, Github } from "lucide-react"
+import { ArrowRight, BookOpen, Music, Camera, Activity, Pencil, Github, Linkedin } from "lucide-react"
 
 interface CombinedPost {
   id: string
@@ -127,6 +127,15 @@ export default async function HomePage() {
             aria-label="GitHub"
           >
             <Github className="size-6" />
+          </a>
+          <a
+            href="https://linkedin.com/in/markbabatunde"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="LinkedIn"
+          >
+            <Linkedin className="size-6" />
           </a>
         </div>
       </section>
