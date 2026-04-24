@@ -135,7 +135,7 @@ export default async function HomePage() {
             className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label="LinkedIn"
           >
-            <Linkedin className="size-6" />
+            <Linkedin className="size-6" strokeWidth={1.5} />
           </a>
         </div>
       </section>
