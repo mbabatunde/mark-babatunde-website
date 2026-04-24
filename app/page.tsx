@@ -140,7 +140,7 @@ export default async function HomePage() {
                       )}
                     </div>
                     <time className="shrink-0 text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                      {format(new Date(post.created_at), "MMMM d, yyyy")}
                     </time>
                   </CardContent>
                 </Card>
