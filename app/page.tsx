@@ -364,8 +364,8 @@ export default async function HomePage() {
           <Card className="border-0 bg-gradient-to-r from-primary/5 to-primary/10 py-6 shadow-none transition-all hover:from-primary/10 hover:to-primary/15 hover:shadow-sm">
             <CardContent className="flex items-center justify-between px-6">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-primary/20">
-                  <Music className="size-5 text-primary" />
+                <div className="flex size-10 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-900/30">
+                  <span className="text-xl">🍊</span>
                 </div>
                 <div>
                   <h3 className="font-semibold">Larry June Motivation</h3>
