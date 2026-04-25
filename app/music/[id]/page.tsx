@@ -41,17 +41,28 @@ function StarRating({ rating }: { rating: number | null }) {
   
   return (
     <div className="flex items-center gap-1">
-      {stars.map((star) => (
-        <Star
-          key={star}
-          className={`size-6 ${
-            rating && star <= rating
-              ? "fill-yellow-400 text-yellow-400"
-              : "text-muted-foreground/30"
-          }`}
-        />
-      ))}
-      {rating && (
+      {stars.map((star) => {
+        const isFull = rating !== null && star <= Math.floor(rating)
+        const isHalf = rating !== null && !isFull && star === Math.ceil(rating) && rating % 1 !== 0
+        
+        return (
+          <div key={star} className="relative">
+            {/* Background star (empty) */}
+            <Star className="size-6 text-muted-foreground/30" />
+            {/* Filled star overlay */}
+            {isFull && (
+              <Star className="absolute inset-0 size-6 fill-yellow-400 text-yellow-400" />
+            )}
+            {/* Half-filled star overlay */}
+            {isHalf && (
+              <div className="absolute inset-0 overflow-hidden" style={{ width: '50%' }}>
+                <Star className="size-6 fill-yellow-400 text-yellow-400" />
+              </div>
+            )}
+          </div>
+        )
+      })}
+      {rating !== null && (
         <span className="ml-2 text-sm text-muted-foreground">{rating}/5</span>
       )}
     </div>
