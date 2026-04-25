@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ArrowRight, BookOpen, Music, Camera, Pencil, Github, Linkedin } from "lucide-react"
+import { ArrowRight, BookOpen, Music, Camera, Pencil, Github, Linkedin, ClipboardList } from "lucide-react"
 
 interface CombinedPost {
   id: string
