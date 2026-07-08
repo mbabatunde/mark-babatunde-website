@@ -272,12 +272,18 @@ export default async function HomePage() {
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm font-medium">{book.title}</h3>
                     <p className="truncate text-xs text-muted-foreground">{book.author}</p>
-                    <Badge 
-                      variant={book.status === "reading" ? "default" : "secondary"} 
-                      className="mt-2 text-[10px]"
-                    >
-                      {book.status === "reading" ? "Reading" : book.status === "completed" ? "Finished" : "Want to read"}
-                    </Badge>
+                    {book.status === "dropped" ? (
+                      <Badge className="mt-2 border-red-200 bg-red-100 text-[10px] text-red-700 hover:bg-red-100 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-300">
+                        Dropped
+                      </Badge>
+                    ) : (
+                      <Badge 
+                        variant={book.status === "reading" ? "default" : "secondary"} 
+                        className="mt-2 text-[10px]"
+                      >
+                        {book.status === "reading" ? "Reading" : book.status === "completed" ? "Finished" : "Want to read"}
+                      </Badge>
+                    )}
                   </div>
                 </CardContent>
               </Card>
