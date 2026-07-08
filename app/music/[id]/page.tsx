@@ -42,20 +42,20 @@ function StarRating({ rating }: { rating: number | null }) {
   return (
     <div className="flex items-center gap-1">
       {stars.map((star) => {
-        const isFull = rating !== null && star <= Math.floor(rating)
-        const isHalf = rating !== null && !isFull && star === Math.ceil(rating) && rating % 1 !== 0
-        
+        // Fraction of this star that should be filled (0 to 1)
+        const fillFraction =
+          rating === null ? 0 : Math.max(0, Math.min(1, rating - (star - 1)))
+
         return (
           <div key={star} className="relative">
             {/* Background star (empty) */}
             <Star className="size-6 text-muted-foreground/30" />
-            {/* Filled star overlay */}
-            {isFull && (
-              <Star className="absolute inset-0 size-6 fill-yellow-400 text-yellow-400" />
-            )}
-            {/* Half-filled star overlay */}
-            {isHalf && (
-              <div className="absolute inset-0 overflow-hidden" style={{ width: '50%' }}>
+            {/* Filled star overlay clipped to the fill fraction */}
+            {fillFraction > 0 && (
+              <div
+                className="absolute inset-0 overflow-hidden"
+                style={{ width: `${fillFraction * 100}%` }}
+              >
                 <Star className="size-6 fill-yellow-400 text-yellow-400" />
               </div>
             )}

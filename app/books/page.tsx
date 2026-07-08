@@ -29,6 +29,7 @@ export default async function BooksPage() {
   const completed = books.filter((b) => b.status === "completed" && b.year === currentYear)
   const wantToRead = books.filter((b) => b.status === "want-to-read")
   const previousYears = books.filter((b) => b.status === "completed" && b.year < currentYear)
+  const dropped = books.filter((b) => b.status === "dropped")
 
   return (
     <PageWrapper>
@@ -81,6 +82,18 @@ export default async function BooksPage() {
         <section className="mb-10">
           <h2 className="mb-4 text-lg font-semibold">Previous Years</h2>
           <BookList books={previousYears} showYear />
+        </section>
+      )}
+
+      {dropped.length > 0 && (
+        <section className="mb-10">
+          <div className="mb-4 flex items-center gap-2">
+            <h2 className="text-lg font-semibold">Dropped</h2>
+            <Badge className="border-red-200 bg-red-100 text-red-700 hover:bg-red-100 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-300">
+              {dropped.length}
+            </Badge>
+          </div>
+          <BookList books={dropped} variant="dropped" />
         </section>
       )}
 
