@@ -351,31 +351,54 @@ export default async function HomePage() {
       <section>
         <div className="mb-6 flex items-center gap-2">
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
-            <Pencil className="size-4 text-primary" />
+            <ClipboardList className="size-4 text-primary" />
           </div>
           <h2 className="text-lg font-semibold">Projects</h2>
         </div>
-        <a 
-          href="https://larryjunemotivation.com/" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="group block"
-        >
-          <Card className="border-0 bg-gradient-to-r from-primary/5 to-primary/10 py-6 shadow-none transition-all hover:from-primary/10 hover:to-primary/15 hover:shadow-sm">
-            <CardContent className="flex items-center justify-between px-6">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-900/30">
-                  <span className="text-xl">🍊</span>
+        <div className="flex flex-col gap-4">
+          <a 
+            href="https://nbaswaps.com/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="group block"
+          >
+            <Card className="border-0 bg-gradient-to-r from-primary/5 to-primary/10 py-6 shadow-none transition-all hover:from-primary/10 hover:to-primary/15 hover:shadow-sm">
+              <CardContent className="flex items-center justify-between px-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-900/30">
+                    <span className="text-xl">🏀</span>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">NBA Swaps</h3>
+                    <p className="text-sm text-muted-foreground">Explore and compare NBA trades</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-semibold">Larry June Motivation</h3>
-                  <p className="text-sm text-muted-foreground">Motivational quotes from Larry June</p>
+                <ArrowRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+              </CardContent>
+            </Card>
+          </a>
+          <a 
+            href="https://larryjunemotivation.com/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="group block"
+          >
+            <Card className="border-0 bg-gradient-to-r from-primary/5 to-primary/10 py-6 shadow-none transition-all hover:from-primary/10 hover:to-primary/15 hover:shadow-sm">
+              <CardContent className="flex items-center justify-between px-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-900/30">
+                    <span className="text-xl">🍊</span>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">Larry June Motivation</h3>
+                    <p className="text-sm text-muted-foreground">Motivational quotes from Larry June</p>
+                  </div>
                 </div>
-              </div>
-              <ArrowRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
-            </CardContent>
-          </Card>
-        </a>
+                <ArrowRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+              </CardContent>
+            </Card>
+          </a>
+        </div>
       </section>
     </PageWrapper>
   )
