@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { CheckCircle2, AlertCircle, Database, Globe, Server, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
-import { Navigation, MobileNav } from "@/components/navigation"
+import { Navigation } from "@/components/navigation"
 import { StatusTimestamp } from "@/components/status-timestamp"
 
 export const metadata: Metadata = {
@@ -249,7 +249,6 @@ export default async function StatusPage() {
         </Card>
       </section>
     </main>
-      <MobileNav />
     </>
   )
 }

@@ -4,10 +4,9 @@ import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
 import { format } from "date-fns"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
 import type { Post } from "@/lib/types"
-import { MDXContent } from "@/components/mdx-content"
+import { MarkdownContent } from "@/components/mdx-content"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -75,25 +74,33 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <PageWrapper>
-      <article>
-        <header className="mb-8">
+      <article className="mx-auto max-w-xl">
+        <header className="mb-10">
           <Link
             href="/blog"
-            className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="h-3 w-3" />
+            <span aria-hidden="true">←</span>
             Back to blog
           </Link>
-          <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="mb-4 font-sans text-4xl font-medium leading-tight tracking-tight text-foreground sm:text-5xl">
             {post.title}
           </h1>
-          <time className="text-sm text-muted-foreground">
+          {post.excerpt && (
+            <p className="mb-5 text-lg leading-7 text-muted-foreground">
+              {post.excerpt}
+            </p>
+          )}
+          <time
+            dateTime={post.created_at}
+            className="text-xs text-muted-foreground"
+          >
             {format(new Date(post.created_at), "MMMM d, yyyy")}
           </time>
         </header>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none">
-          <MDXContent content={post.content} />
+        <div className="prose max-w-none">
+          <MarkdownContent content={post.content} />
         </div>
       </article>
     </PageWrapper>

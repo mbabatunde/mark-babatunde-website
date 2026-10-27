@@ -9,6 +9,7 @@ const adminNav = [
   { href: "/admin/photos", label: "Photos" },
   { href: "/admin/books", label: "Books" },
   { href: "/admin/music", label: "Music" },
+  { href: "/admin/apple-music", label: "Apple Music" },
 ]
 
 export default async function AdminLayout({

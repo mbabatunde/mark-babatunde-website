@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     default: 'Mark Babatunde',
     template: '%s | Mark Babatunde',
   },
-  description: 'Software Engineer who loves exploring the interaction between design and development. Based in Atlanta.',
+  description: 'Writing about software, design, and the web. Based in Atlanta.',
   metadataBase: new URL('https://markbabatunde.com'),
   icons: {
     icon: '/avatar.jpeg',
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Mark Babatunde',
-    description: 'Software Engineer who loves exploring the interaction between design and development. Based in Atlanta.',
+    description: 'Writing about software, design, and the web. Based in Atlanta.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Mark Babatunde',
-    description: 'Software Engineer who loves exploring the interaction between design and development. Based in Atlanta.',
+    description: 'Writing about software, design, and the web. Based in Atlanta.',
   },
 }
 
@@ -39,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background" suppressHydrationWarning>
       <body className="font-sans antialiased min-h-screen">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}

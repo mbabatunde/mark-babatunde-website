@@ -10,19 +10,45 @@ This repository is linked to a [v0](https://v0.app) project. You can continue de
 
 ## Getting Started
 
-First, run the development server:
+Create a local environment file from the template and add the public Supabase
+URL and publishable key from your Supabase project:
+
+```bash
+cp .env.example .env.local
+```
+
+`.env.local` is excluded from Git. Do not put service-role keys, database
+passwords, JWT secrets, or other privileged credentials in `NEXT_PUBLIC_*`
+variables. The app only needs the URL and publishable key for normal use.
+
+For local development with automatic hot reload, run:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Source and style changes
+will appear automatically. Use `npm run start` when you specifically want to
+test the production build; it builds the app first and does not hot-reload.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Writing
+
+Create and edit posts from `/admin/posts`. The editor supports Markdown with a
+live preview, code fences, links, images, and animated GIFs. Upload an image or
+GIF from the editor to insert it into the post. Image uploads require the
+`BLOB_READ_WRITE_TOKEN` for a Vercel Blob store.
+
+Example code block:
+
+````md
+```tsx
+export function Hello() {
+  return <p>Hello, world!</p>
+}
+```
+````
+
+Posts already saved in Markdown continue to render in the blog.
 
 ## Learn More
 
