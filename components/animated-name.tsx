@@ -3,8 +3,8 @@
 import { Fragment, useLayoutEffect, useRef } from "react"
 import gsap from "gsap"
 
-// Transform-only, one-shot animations: nothing loops, so the page goes idle
-// as soon as the entrance finishes.
+// The name renders still; each letter hops when it's hovered, clicked, or
+// tapped. Transform-only and nothing loops, so the page stays idle otherwise.
 export function AnimatedName({ text }: { text: string }) {
   const ref = useRef<HTMLHeadingElement>(null)
 
@@ -16,15 +16,6 @@ export function AnimatedName({ text }: { text: string }) {
     const mm = gsap.matchMedia()
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(letters, {
-        yPercent: -120,
-        rotation: () => gsap.utils.random(-25, 25),
-        autoAlpha: 0,
-        duration: 0.8,
-        ease: "bounce.out",
-        stagger: { each: 0.05, from: "random" },
-      })
-
       const hop = (event: Event) => {
         gsap.fromTo(
           event.currentTarget as HTMLElement,
@@ -39,9 +30,11 @@ export function AnimatedName({ text }: { text: string }) {
         )
       }
 
-      letters.forEach((letter) => letter.addEventListener("pointerenter", hop))
+      // pointerdown covers mouse clicks and reacts the instant a finger touches.
+      const events = ["pointerenter", "pointerdown"] as const
+      letters.forEach((letter) => events.forEach((type) => letter.addEventListener(type, hop)))
       return () =>
-        letters.forEach((letter) => letter.removeEventListener("pointerenter", hop))
+        letters.forEach((letter) => events.forEach((type) => letter.removeEventListener(type, hop)))
     })
 
     return () => mm.revert()
@@ -54,7 +47,7 @@ export function AnimatedName({ text }: { text: string }) {
           {w > 0 && " "}
           <span aria-hidden="true" className="inline-block whitespace-nowrap">
             {Array.from(word).map((char, i) => (
-              <span key={i} data-letter className="inline-block cursor-default">
+              <span key={i} data-letter className="inline-block cursor-pointer touch-manipulation select-none">
                 {char}
               </span>
             ))}
