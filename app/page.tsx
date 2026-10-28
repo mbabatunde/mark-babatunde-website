@@ -5,10 +5,12 @@ import { AnimatedName } from "@/components/animated-name"
 import { Equalizer } from "@/components/equalizer"
 import { getLastPlayedSong } from "@/lib/apple-music"
 import { PageWrapper } from "@/components/page-wrapper"
+import { ProjectList } from "@/components/project-list"
 import { Reveal } from "@/components/reveal"
 import { Waveform } from "@/components/waveform"
 import { createClient } from "@/lib/supabase/server"
 import { getMarkdownPosts } from "@/lib/posts"
+import { projects } from "@/lib/projects"
 import type { Album, Book, Post } from "@/lib/types"
 
 interface RecentPost {
@@ -153,6 +155,17 @@ export default async function HomePage() {
               New writing is on the way.
             </p>
           )}
+        </section>
+
+        <section aria-labelledby="projects-heading">
+          <div className="section-heading">
+            <h2 id="projects-heading">Projects</h2>
+            <HoverGroup href="/projects" className="subtle-link">
+              All projects
+              <AnimatedIcon name="arrow-right" size={15} />
+            </HoverGroup>
+          </div>
+          <ProjectList projects={projects} />
         </section>
 
         <section aria-labelledby="recent-heading">

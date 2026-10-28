@@ -7,6 +7,7 @@ import { ThemeToggle } from "./theme-toggle"
 
 const navItems = [
   { href: "/blog", label: "Writing" },
+  { href: "/projects", label: "Projects" },
   { href: "/books", label: "Books" },
   { href: "/music", label: "Music" },
   { href: "/photos", label: "Photos" },
@@ -17,7 +18,7 @@ export function Navigation() {
 
   return (
     <header className="w-full">
-      <nav className="mx-auto flex min-h-16 max-w-2xl items-center justify-between gap-5 px-5 sm:min-h-[4.5rem] sm:px-8 lg:max-w-5xl lg:px-10">
+      <nav className="mx-auto flex min-h-16 max-w-2xl items-center justify-between gap-3 px-5 sm:min-h-18 sm:gap-5 sm:px-8 lg:max-w-5xl lg:px-10">
         <Link
           href="/"
           className="shrink-0 text-sm font-semibold tracking-tight text-foreground"
@@ -25,7 +26,10 @@ export function Navigation() {
           <span className="sm:hidden">Mark</span>
           <span className="hidden sm:inline">Mark Babatunde</span>
         </Link>
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-3 overflow-x-auto sm:gap-5">
+        {/* An auto margin (not justify-end) right-aligns the links but lets
+            them overflow to the right, where they can still be scrolled to. */}
+        <div className="flex min-w-0 flex-1 overflow-x-auto">
+          <div className="ml-auto flex items-center gap-2.5 sm:gap-5">
           {navItems.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(`${item.href}/`)
@@ -45,6 +49,7 @@ export function Navigation() {
               </Link>
             )
           })}
+          </div>
         </div>
         <ThemeToggle />
       </nav>
