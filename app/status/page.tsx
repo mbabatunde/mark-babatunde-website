@@ -63,7 +63,7 @@ async function getContentStats() {
 function StatusBadge({ status }: { status: "operational" | "degraded" | "down" }) {
   if (status === "operational") {
     return (
-      <Badge variant="secondary" className="gap-1.5 bg-green-500/10 text-green-600 hover:bg-green-500/20">
+      <Badge variant="secondary" className="gap-1.5 bg-green-500/10 text-green-600 hover:bg-green-500/20 dark:text-green-300">
         <span className="size-2 rounded-full bg-green-500 animate-pulse" />
         Operational
       </Badge>
@@ -71,14 +71,14 @@ function StatusBadge({ status }: { status: "operational" | "degraded" | "down" }
   }
   if (status === "degraded") {
     return (
-      <Badge variant="secondary" className="gap-1.5 bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20">
+      <Badge variant="secondary" className="gap-1.5 bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 dark:text-yellow-300">
         <span className="size-2 rounded-full bg-yellow-500" />
         Degraded
       </Badge>
     )
   }
   return (
-    <Badge variant="secondary" className="gap-1.5 bg-red-500/10 text-red-600 hover:bg-red-500/20">
+    <Badge variant="secondary" className="gap-1.5 bg-red-500/10 text-red-600 hover:bg-red-500/20 dark:text-red-300">
       <span className="size-2 rounded-full bg-red-500" />
       Down
     </Badge>
@@ -143,7 +143,7 @@ export default async function StatusPage() {
   return (
     <>
       <Navigation />
-      <main className="mx-auto max-w-2xl px-4 pb-24 pt-8">
+      <main className="mx-auto max-w-2xl px-4 pb-24 pt-8 lg:max-w-5xl lg:px-10">
       <header className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           {overallStatus === "operational" ? (
@@ -165,7 +165,7 @@ export default async function StatusPage() {
       </header>
 
       <section className="mb-8">
-        <h2 className="mb-4 text-lg font-medium text-foreground">Services</h2>
+        <h2 className="section-title mb-4">Services</h2>
         <div className="space-y-3">
           {services.map((service) => (
             <ServiceCard key={service.name} service={service} />
@@ -176,7 +176,7 @@ export default async function StatusPage() {
       <Separator className="my-8" />
 
       <section className="mb-8">
-        <h2 className="mb-4 text-lg font-medium text-foreground">Content Statistics</h2>
+        <h2 className="section-title mb-4">Content Statistics</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Card className="border-border/50">
             <CardHeader className="pb-2">
@@ -216,7 +216,7 @@ export default async function StatusPage() {
       <Separator className="my-8" />
 
       <section>
-        <h2 className="mb-4 text-lg font-medium text-foreground">System Information</h2>
+        <h2 className="section-title mb-4">System Information</h2>
         <Card className="border-border/50">
           <CardContent className="pt-6">
             <div className="space-y-3">

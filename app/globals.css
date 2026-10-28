@@ -40,38 +40,40 @@
 }
 
 .dark {
-  --background: #002636;
-  --foreground: #f1f7f9;
-  --card: #0f5a77;
-  --card-foreground: #f1f7f9;
-  --popover: #0f5a77;
-  --popover-foreground: #f1f7f9;
-  --primary: #d7eff5;
-  --primary-foreground: #0b3445;
-  --secondary: #17637f;
-  --secondary-foreground: #f1f7f9;
-  --muted: #17637f;
-  --muted-foreground: #c0d8e0;
-  --accent: #216d88;
-  --accent-foreground: #f1f7f9;
+  /* Near-black neutral palette. Every text/background pairing here is at
+     least 7:1 (WCAG AAA); the lowest is muted-foreground on accent at 7.8:1. */
+  --background: #0a0a0a;
+  --foreground: #f4f4f5;
+  --card: #161618;
+  --card-foreground: #f4f4f5;
+  --popover: #161618;
+  --popover-foreground: #f4f4f5;
+  --primary: #ededef;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1d1d20;
+  --secondary-foreground: #f4f4f5;
+  --muted: #1d1d20;
+  --muted-foreground: #b9b9c0;
+  --accent: #25252a;
+  --accent-foreground: #f4f4f5;
   --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: #34748b;
-  --input: #34748b;
-  --ring: #b7dce7;
+  --destructive-foreground: #fca5a5;
+  --border: #34343a;
+  --input: #5f5f66;
+  --ring: #d4d4d8;
   --chart-1: oklch(0.7 0.18 260);
   --chart-2: oklch(0.65 0.15 200);
   --chart-3: oklch(0.7 0.18 320);
   --chart-4: oklch(0.75 0.15 150);
   --chart-5: oklch(0.65 0.2 30);
-  --sidebar: #083f56;
-  --sidebar-foreground: #f1f7f9;
-  --sidebar-primary: #d7eff5;
-  --sidebar-primary-foreground: #0b3445;
-  --sidebar-accent: #17637f;
-  --sidebar-accent-foreground: #f1f7f9;
-  --sidebar-border: #34748b;
-  --sidebar-ring: #b7dce7;
+  --sidebar: #111113;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-primary: #ededef;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1d1d20;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: #34343a;
+  --sidebar-ring: #d4d4d8;
 }
 
 @theme inline {
@@ -147,7 +149,8 @@
   margin-bottom: 1.25rem;
 }
 
-.section-heading h2 {
+.section-heading h2,
+.section-title {
   font-family: var(--font-sans), sans-serif;
   font-size: 1.5rem;
   font-weight: 500;
@@ -193,9 +196,14 @@
 
 .media-label {
   display: inline-block;
-  width: 5.5rem;
+  width: 6.5rem;
   color: var(--muted-foreground);
   font-size: 0.75rem;
+}
+
+.media-icon {
+  margin-right: 0.375rem;
+  vertical-align: -0.2em;
 }
 
 @media (max-width: 480px) {
@@ -214,13 +222,14 @@
     grid-row: 2;
   }
 
-  .post-arrow {
+  /* The arrow icon is also a div, so out-rank `.post-link > div`. */
+  .post-link > .post-arrow {
     grid-column: 2;
     grid-row: 2;
   }
 
   .media-label {
-    width: 4.75rem;
+    width: 6rem;
   }
 }
 

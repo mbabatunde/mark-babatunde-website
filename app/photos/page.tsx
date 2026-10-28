@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
 import { PhotoGrid } from "@/components/photo-grid"
@@ -25,17 +26,7 @@ export default async function PhotosPage() {
 
   return (
     <PageWrapper>
-      <header className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-            <Camera className="size-5 text-primary" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Photos</h1>
-        </div>
-        <p className="max-w-md text-muted-foreground">
-          A collection of moments captured through my lens.
-        </p>
-      </header>
+      <PageHeader eyebrow="A collection of moments captured through my lens" title="Photos" />
 
       {photos.length > 0 ? (
         <PhotoGrid photos={photos} />

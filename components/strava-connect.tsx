@@ -14,7 +14,7 @@ export function StravaConnect() {
         <p className="mb-6 max-w-sm text-sm text-muted-foreground">
           Connect your Strava account to display your running, cycling, and workout activities.
         </p>
-        <Button asChild className="gap-2 bg-[#FC4C02] hover:bg-[#E34402]">
+        <Button asChild className="gap-2 bg-[#9E3000] text-white hover:bg-[#8A2A00]">
           <Link href="/api/strava/auth">
             <svg
               viewBox="0 0 24 24"

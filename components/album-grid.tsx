@@ -8,7 +8,7 @@ interface AlbumGridProps {
 
 export function AlbumGrid({ albums }: AlbumGridProps) {
   return (
-    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
       {albums.map((album) => (
         <div key={album.id} className="group">
           <Link href={`/music/${album.id}`} className="block">

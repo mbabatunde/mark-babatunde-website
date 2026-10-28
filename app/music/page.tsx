@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
 import { AlbumGrid } from "@/components/album-grid"
@@ -39,17 +40,7 @@ export default async function MusicPage() {
 
   return (
     <PageWrapper>
-      <header className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-            <Music className="size-5 text-primary" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Music</h1>
-        </div>
-        <p className="max-w-md text-muted-foreground">
-          Albums and music I&apos;ve been listening to.
-        </p>
-      </header>
+      <PageHeader eyebrow="Albums and music I've been listening to" title="Music" />
 
       {albums.length > 0 ? (
         <div className="space-y-10">
@@ -63,7 +54,7 @@ export default async function MusicPage() {
             return (
               <section key={monthKey}>
                 <div className="mb-4 flex items-center gap-2">
-                  <h2 className="text-lg font-semibold">{monthName}</h2>
+                  <h2 className="section-title">{monthName}</h2>
                   <Badge variant="secondary">{albumsByMonth[monthKey].length}</Badge>
                 </div>
                 <AlbumGrid albums={albumsByMonth[monthKey]} />

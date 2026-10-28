@@ -17,7 +17,7 @@ export function Navigation() {
 
   return (
     <header className="w-full">
-      <nav className="mx-auto flex min-h-16 max-w-2xl items-center justify-between gap-5 px-5 sm:min-h-[4.5rem] sm:px-8">
+      <nav className="mx-auto flex min-h-16 max-w-2xl items-center justify-between gap-5 px-5 sm:min-h-[4.5rem] sm:px-8 lg:max-w-5xl lg:px-10">
         <Link
           href="/"
           className="shrink-0 text-sm font-semibold tracking-tight text-foreground"

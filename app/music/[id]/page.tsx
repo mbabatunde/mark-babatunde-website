@@ -116,7 +116,7 @@ export default async function AlbumPage({ params }: Props) {
           <p className="mb-2 text-sm font-medium uppercase tracking-wider text-muted-foreground">
             Album
           </p>
-          <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">
+          <h1 className="mb-2 text-3xl font-medium tracking-tight md:text-4xl">
             {album.title}
           </h1>
           <p className="mb-6 text-xl text-muted-foreground">{album.artist}</p>

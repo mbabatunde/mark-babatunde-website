@@ -74,7 +74,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <PageWrapper>
-      <article className="mx-auto max-w-xl">
+      <article className="mx-auto max-w-xl lg:max-w-2xl">
         <header className="mb-10">
           <Link
             href="/blog"

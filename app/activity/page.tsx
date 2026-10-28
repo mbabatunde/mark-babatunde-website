@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ActivityList } from "@/components/activity-list"
 import { ActivityStats } from "@/components/activity-stats"
@@ -28,18 +29,11 @@ export default async function ActivityPage({
 
   return (
     <PageWrapper>
-      <header className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-            <Activity className="size-5 text-primary" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
-        </div>
-        <p className="max-w-md text-muted-foreground">
-          Running, cycling, and workout activities from Strava.
-        </p>
+      <PageHeader eyebrow="Running, cycling, and workout activities from Strava" title="Activity" />
+      {(params.error || params.success) && (
+        <div className="-mt-6 mb-10">
         {params.error && (
-          <div className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive-foreground">
             {params.error === "token_error" && "Failed to connect to Strava. Please try again."}
             {params.error === "config_error" && "Strava is not configured properly."}
             {params.error === "db_insert_error" && "Failed to save Strava connection."}
@@ -48,11 +42,12 @@ export default async function ActivityPage({
           </div>
         )}
         {params.success && (
-          <div className="mt-4 rounded-lg bg-green-500/10 p-3 text-sm text-green-600">
+          <div className="rounded-lg bg-green-500/10 p-3 text-sm text-green-700 dark:text-green-300">
             Successfully connected to Strava!
           </div>
         )}
-      </header>
+        </div>
+      )}
 
       {!isConnected ? (
         <StravaConnect />
@@ -62,7 +57,7 @@ export default async function ActivityPage({
           
           {activities.length > 0 ? (
             <section>
-              <h2 className="mb-4 text-lg font-semibold">Recent Activities</h2>
+              <h2 className="section-title mb-4">Recent Activities</h2>
               <ActivityList activities={activities} />
             </section>
           ) : (

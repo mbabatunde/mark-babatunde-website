@@ -15,9 +15,11 @@ export const metadata: Metadata = {
   description: 'Writing about software, design, and the web. Based in Atlanta.',
   metadataBase: new URL('https://markbabatunde.com'),
   icons: {
-    icon: '/avatar.jpeg',
-    shortcut: '/avatar.jpeg',
-    apple: '/avatar.jpeg',
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: '/apple-icon.png',
   },
   openGraph: {
     title: 'Mark Babatunde',

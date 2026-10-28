@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
 import { BookList } from "@/components/book-list"
@@ -33,22 +34,12 @@ export default async function BooksPage() {
 
   return (
     <PageWrapper>
-      <header className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-            <BookOpen className="size-5 text-primary" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Books</h1>
-        </div>
-        <p className="max-w-md text-muted-foreground">
-          Tracking what I read throughout the year.
-        </p>
-      </header>
+      <PageHeader eyebrow="Tracking what I read throughout the year" title="Books" />
 
       {reading.length > 0 && (
         <section className="mb-10">
           <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-lg font-semibold">Currently Reading</h2>
+            <h2 className="section-title">Currently Reading</h2>
             <Badge variant="default" className="gap-1">
               <span className="size-1.5 animate-pulse rounded-full bg-white" />
               {reading.length}
@@ -61,7 +52,7 @@ export default async function BooksPage() {
       {completed.length > 0 && (
         <section className="mb-10">
           <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-lg font-semibold">Read in {currentYear}</h2>
+            <h2 className="section-title">Read in {currentYear}</h2>
             <Badge variant="secondary">{completed.length} books</Badge>
           </div>
           <BookList books={completed} />
@@ -71,7 +62,7 @@ export default async function BooksPage() {
       {wantToRead.length > 0 && (
         <section className="mb-10">
           <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-lg font-semibold">Want to Read</h2>
+            <h2 className="section-title">Want to Read</h2>
             <Badge variant="outline">{wantToRead.length}</Badge>
           </div>
           <BookList books={wantToRead} />
@@ -80,7 +71,7 @@ export default async function BooksPage() {
 
       {previousYears.length > 0 && (
         <section className="mb-10">
-          <h2 className="mb-4 text-lg font-semibold">Previous Years</h2>
+          <h2 className="section-title mb-4">Previous Years</h2>
           <BookList books={previousYears} showYear />
         </section>
       )}
@@ -88,7 +79,7 @@ export default async function BooksPage() {
       {dropped.length > 0 && (
         <section className="mb-10">
           <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-lg font-semibold">Dropped</h2>
+            <h2 className="section-title">Dropped</h2>
             <Badge className="border-red-200 bg-red-100 text-red-700 hover:bg-red-100 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-300">
               {dropped.length}
             </Badge>

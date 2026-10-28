@@ -1,11 +1,11 @@
 import Link from "next/link"
 import { format } from "date-fns"
-import { ArrowUpRight } from "lucide-react"
+import { AnimatedIcon, HoverGroup } from "@/components/animated-icon"
 import { AnimatedName } from "@/components/animated-name"
+import { Equalizer } from "@/components/equalizer"
 import { getLastPlayedSong } from "@/lib/apple-music"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Reveal } from "@/components/reveal"
-import { RippleGrid } from "@/components/ripple-grid"
 import { createClient } from "@/lib/supabase/server"
 import { getMarkdownPosts } from "@/lib/posts"
 import type { Album, Book, Post } from "@/lib/types"
@@ -91,7 +91,6 @@ export default async function HomePage() {
     <PageWrapper>
       <Reveal className="space-y-16 sm:space-y-20">
         <section id="about" className="space-y-5">
-          <RippleGrid />
           <p className="eyebrow">Builder &amp; Crafter · Atlanta, GA</p>
           <AnimatedName text="Mark Babatunde" />
           <p className="max-w-xl text-lg leading-8 text-muted-foreground">
@@ -100,37 +99,32 @@ export default async function HomePage() {
             track of what I read and listen to.
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
-            <a
-              href="https://github.com/mbabatunde"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="subtle-link"
-            >
-              GitHub <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </a>
-            <a
-              href="https://linkedin.com/in/markbabatunde"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="subtle-link"
-            >
-              LinkedIn <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </a>
+            <HoverGroup href="https://github.com/mbabatunde" external className="subtle-link">
+              <AnimatedIcon name="github" size={15} />
+              GitHub
+              <AnimatedIcon name="arrow-up-right" size={14} />
+            </HoverGroup>
+            <HoverGroup href="https://linkedin.com/in/markbabatunde" external className="subtle-link">
+              <AnimatedIcon name="linkedin" size={15} />
+              LinkedIn
+              <AnimatedIcon name="arrow-up-right" size={14} />
+            </HoverGroup>
           </div>
         </section>
 
         <section aria-labelledby="writing-heading">
           <div className="section-heading">
             <h2 id="writing-heading">Writing</h2>
-            <Link href="/blog" className="subtle-link">
-              All posts <span aria-hidden="true">→</span>
-            </Link>
+            <HoverGroup href="/blog" className="subtle-link">
+              All posts
+              <AnimatedIcon name="arrow-right" size={15} />
+            </HoverGroup>
           </div>
           {posts.length > 0 ? (
             <div className="divide-y divide-border/70">
               {posts.map((post) => (
                 <article key={post.id} className="py-5 first:pt-1">
-                  <Link href={`/blog/${post.slug}`} className="post-link">
+                  <HoverGroup href={`/blog/${post.slug}`} className="post-link">
                     <time
                       dateTime={post.created_at}
                       className="post-date"
@@ -147,13 +141,8 @@ export default async function HomePage() {
                         </p>
                       )}
                     </div>
-                    <span
-                      aria-hidden="true"
-                      className="post-arrow"
-                    >
-                      →
-                    </span>
-                  </Link>
+                    <AnimatedIcon name="arrow-right" size={16} className="post-arrow" />
+                  </HoverGroup>
                 </article>
               ))}
             </div>
@@ -170,15 +159,21 @@ export default async function HomePage() {
           </div>
           <div className="divide-y divide-border/70">
             {book && (
-              <p className="py-4 first:pt-1">
-                <span className="media-label">Reading</span>
+              <HoverGroup className="py-4 first:pt-1">
+                <span className="media-label">
+                  <AnimatedIcon name="book-text" size={14} className="media-icon" />
+                  Reading
+                </span>
                 <span className="text-foreground">{book.title}</span>
                 <span className="text-muted-foreground"> by {book.author}</span>
-              </p>
+              </HoverGroup>
             )}
             {lastPlayed && (
-              <p className="flex items-center py-4 first:pt-1">
-                <span className="media-label shrink-0">Last played</span>
+              <HoverGroup className="flex items-center py-4 first:pt-1">
+                <span className="media-label shrink-0">
+                  <AnimatedIcon name="disc-3" size={14} className="media-icon" />
+                  Last played
+                </span>
                 {lastPlayed.artworkUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -206,29 +201,39 @@ export default async function HomePage() {
                     {" "}by {lastPlayed.artistName}
                   </span>
                 </span>
-              </p>
+                <Equalizer className="ml-2.5 shrink-0 text-muted-foreground" />
+              </HoverGroup>
             )}
             {album && (
-              <p className="py-4">
-                <span className="media-label">Listening</span>
+              <HoverGroup className="py-4">
+                <span className="media-label">
+                  <AnimatedIcon name="disc-3" size={14} className="media-icon" />
+                  Listening
+                </span>
                 <span className="text-foreground">{album.title}</span>
                 <span className="text-muted-foreground"> by {album.artist}</span>
-              </p>
+                {!lastPlayed && (
+                  <Equalizer className="ml-2.5 text-muted-foreground" />
+                )}
+              </HoverGroup>
             )}
-            <p className="py-4 last:pb-1">
-              <span className="media-label">Also</span>
+            <HoverGroup className="py-4 last:pb-1">
+              <span className="media-label">
+                <AnimatedIcon name="compass" size={14} className="media-icon" />
+                Also
+              </span>
               <Link href="/photos" className="subtle-link">
                 Photographs
               </Link>
-              <span className="px-2 text-border">/</span>
+              <span aria-hidden="true" className="px-2 text-border">/</span>
               <Link href="/books" className="subtle-link">
                 Books
               </Link>
-              <span className="px-2 text-border">/</span>
+              <span aria-hidden="true" className="px-2 text-border">/</span>
               <Link href="/music" className="subtle-link">
                 Music
               </Link>
-            </p>
+            </HoverGroup>
           </div>
         </section>
 

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { format } from "date-fns"
 import type { Metadata } from "next"
+import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createClient } from "@/lib/supabase/server"
 import { getMarkdownPosts } from "@/lib/posts"
@@ -63,10 +64,7 @@ export default async function BlogPage() {
 
   return (
     <PageWrapper>
-      <header className="mb-12">
-        <p className="eyebrow mb-3">Notes on software, design & the web</p>
-        <h1 className="display-heading text-4xl">Writing</h1>
-      </header>
+      <PageHeader eyebrow="Notes on software, design & the web" title="Writing" />
 
       {posts.length > 0 ? (
         <div className="divide-y divide-border/70">
