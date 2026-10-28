@@ -6,6 +6,7 @@ import { Equalizer } from "@/components/equalizer"
 import { getLastPlayedSong } from "@/lib/apple-music"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Reveal } from "@/components/reveal"
+import { Waveform } from "@/components/waveform"
 import { createClient } from "@/lib/supabase/server"
 import { getMarkdownPosts } from "@/lib/posts"
 import type { Album, Book, Post } from "@/lib/types"
@@ -91,6 +92,7 @@ export default async function HomePage() {
     <PageWrapper>
       <Reveal className="space-y-16 sm:space-y-20">
         <section id="about" className="space-y-5">
+          <Waveform />
           <p className="eyebrow">Builder &amp; Crafter · Atlanta, GA</p>
           <AnimatedName text="Mark Babatunde" />
           <p className="max-w-xl text-lg leading-8 text-muted-foreground">

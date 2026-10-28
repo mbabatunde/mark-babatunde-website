@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator"
 import { CheckCircle2, AlertCircle, Database, Globe, Server, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { Navigation } from "@/components/navigation"
+import { SiteFooter } from "@/components/site-footer"
 import { StatusTimestamp } from "@/components/status-timestamp"
 
 export const metadata: Metadata = {
@@ -249,6 +250,7 @@ export default async function StatusPage() {
         </Card>
       </section>
     </main>
+    <SiteFooter />
     </>
   )
 }
