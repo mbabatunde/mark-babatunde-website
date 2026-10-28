@@ -6,18 +6,23 @@ import gsap from "gsap"
 const WIDTH = 600
 const HEIGHT = 80
 const MID = HEIGHT / 2
-// Few enough points that the straight segments between them read as sharp,
-// angular peaks rather than a smooth curve.
-const POINTS = 48
-const AMPLITUDE = 30
+// Enough points that the line reads as a smooth curve.
+const POINTS = 120
+const AMPLITUDE = 26
 const PULSE_LIFETIME = 2.2
 
-// Three sines at different frequencies and speeds give an irregular,
-// natural-looking wave; the envelope tapers it to flat at both ends.
-const LAYERS = [
-  { cycles: 5, speed: 2.2, weight: 0.55 },
-  { cycles: 9, speed: -3.1, weight: 0.3 },
-  { cycles: 2.5, speed: 1.4, weight: 0.25 },
+// A standing sine wave, like a plucked string: both ends are pinned, the
+// zero crossings stay put, and the peaks rise and fall in place.
+const CYCLES = 2
+const SPEED = 2.4 // radians per second of the up-and-down swing
+const MAX_Y = 1.5 // keeps the line inside its box, even mid-ripple
+
+// Red, green, and blue copies drawn beneath the main line, each a little
+// further behind in the swing.
+const CHANNELS = [
+  { color: "#ff3b4f", lag: 0.07, scale: 1.08 },
+  { color: "#2fe07a", lag: 0.14, scale: 1.0 },
+  { color: "#3b82ff", lag: 0.21, scale: 0.92 },
 ]
 
 // A click or tap sends a ripple outward from where it landed.
@@ -32,25 +37,28 @@ function pulseOffset(t: number, time: number, pulses: Pulse[]) {
   for (const { x, strength, start } of pulses) {
     const age = time - start
     if (age < 0 || age > PULSE_LIFETIME) continue
-    const distance = Math.abs(t - x)
+    // A softened |t - x| so the ripple has no sharp kink at its origin.
+    const distance = Math.sqrt((t - x) ** 2 + 0.0004)
     const front = distance - age * 0.45
-    const ring = Math.exp(-(front * front) / 0.006)
-    y += strength * Math.exp(-age * 2) * ring * Math.cos(front * 40)
+    const ring = Math.exp(-(front * front) / 0.01)
+    y += strength * Math.exp(-age * 2) * ring * Math.cos(front * 24)
   }
   return y
 }
 
-function wavePath(time: number, amplitude: number, phase = 0, pulses: Pulse[] = []) {
+function wavePath(time: number, amplitude: number, pulses: Pulse[] = []) {
+  const swing = Math.cos(SPEED * time)
   let d = ""
   for (let i = 0; i <= POINTS; i++) {
     const t = i / POINTS
-    const envelope = Math.sin(Math.PI * t) ** 1.5
-    let y = 0
-    for (const { cycles, speed, weight } of LAYERS) {
-      y += weight * Math.sin(Math.PI * 2 * cycles * t - speed * time + phase)
-    }
-    y += pulseOffset(t, time, pulses)
-    d += `${i === 0 ? "M" : "L"}${(t * WIDTH).toFixed(1)} ${(MID + y * envelope * amplitude).toFixed(2)}`
+    // Ripples fade out toward the edges so the pinned ends never lift.
+    const edge = Math.sqrt(Math.sin(Math.PI * t))
+    const y = gsap.utils.clamp(
+      -MAX_Y,
+      MAX_Y,
+      Math.sin(Math.PI * 2 * CYCLES * t) * swing + pulseOffset(t, time, pulses) * edge
+    )
+    d += `${i === 0 ? "M" : "L"}${(t * WIDTH).toFixed(1)} ${(MID + y * amplitude).toFixed(2)}`
   }
   return d
 }
@@ -63,7 +71,8 @@ export function Waveform() {
     if (!root) return
 
     const svg = root.querySelector("svg")!
-    const [echo, main] = Array.from(svg.querySelectorAll("path"))
+    const channels = Array.from(svg.querySelectorAll<SVGPathElement>("[data-channel]"))
+    const main = svg.querySelector<SVGPathElement>("[data-main]")!
     const mm = gsap.matchMedia()
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -73,9 +82,12 @@ export function Waveform() {
       let pulses: Pulse[] = []
       const tick = (time: number) => {
         pulses = pulses.filter((pulse) => time - pulse.start <= PULSE_LIFETIME)
-        main.setAttribute("d", wavePath(time, state.amplitude, 0, pulses))
-        // The echo trails slightly behind for a sense of depth.
-        echo.setAttribute("d", wavePath(time - 0.08, state.amplitude * 0.7, 1.3, pulses))
+        main.setAttribute("d", wavePath(time, state.amplitude, pulses))
+        // Each color channel trails a little further behind in the swing,
+        // fanning out like an RGB split at the peaks.
+        CHANNELS.forEach(({ lag, scale }, i) => {
+          channels[i].setAttribute("d", wavePath(time - lag, state.amplitude * scale, pulses))
+        })
       }
 
       // Where the click lands sets the ripple's origin; how far above or
@@ -123,25 +135,33 @@ export function Waveform() {
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="block h-9 w-full overflow-visible"
+        className="block h-20 w-full overflow-visible"
       >
+        {/* Additive blending on dark (overlaps turn white), subtractive on light. */}
+        <g className="mix-blend-multiply dark:mix-blend-screen">
+          {CHANNELS.map(({ color, lag, scale }) => (
+            <path
+              key={color}
+              data-channel
+              d={wavePath(-lag, AMPLITUDE * scale)}
+              fill="none"
+              stroke={color}
+              strokeOpacity="0.85"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </g>
         <path
-          d={wavePath(0, AMPLITUDE * 0.7, 1.3)}
-          fill="none"
-          stroke="var(--muted-foreground)"
-          strokeOpacity="0.45"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="miter"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
+          data-main
           d={wavePath(0, AMPLITUDE)}
           fill="none"
           stroke="var(--foreground)"
           strokeWidth="2"
           strokeLinecap="round"
-          strokeLinejoin="miter"
+          strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
         />
       </svg>
