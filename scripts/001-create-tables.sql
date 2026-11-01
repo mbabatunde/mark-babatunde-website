@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS books (
   title TEXT NOT NULL,
   author TEXT NOT NULL,
   cover_url TEXT,
-  status TEXT NOT NULL CHECK (status IN ('reading', 'completed', 'want-to-read')),
+  status TEXT NOT NULL CHECK (status IN ('reading', 'completed', 'want-to-read', 'dropped')),
   rating INTEGER CHECK (rating >= 1 AND rating <= 5),
   year INTEGER NOT NULL,
   notes TEXT,

@@ -22,7 +22,7 @@ export interface Book {
   title: string
   author: string
   cover_url: string | null
-  status: 'reading' | 'completed' | 'want-to-read'
+  status: 'reading' | 'completed' | 'want-to-read' | 'dropped'
   rating: number | null
   year: number
   notes: string | null

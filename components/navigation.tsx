@@ -1,58 +1,146 @@
 "use client"
 
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { motion } from "motion/react"
+import { Camera, Disc3, FolderOpen, LibraryBig, PenLine } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { LiquidGlassFilter } from "./liquid-glass-filter"
 import { ThemeToggle } from "./theme-toggle"
 
 const navItems = [
-  { href: "/blog", label: "Writing" },
-  { href: "/projects", label: "Projects" },
-  { href: "/books", label: "Books" },
-  { href: "/music", label: "Music" },
-  { href: "/photos", label: "Photos" },
+  { href: "/blog", label: "Writing", icon: PenLine },
+  { href: "/projects", label: "Projects", icon: FolderOpen },
+  { href: "/books", label: "Books", icon: LibraryBig },
+  { href: "/music", label: "Music", icon: Disc3 },
+  { href: "/photos", label: "Photos", icon: Camera },
 ]
+
+const lensSpring = { type: "spring", bounce: 0.25, duration: 0.5 } as const
+
+// The glass thickens once content starts sliding underneath it.
+function useScrolled(threshold = 8) {
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > threshold)
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
+  }, [threshold])
+
+  return scrolled
+}
 
 export function Navigation() {
   const pathname = usePathname()
+  const scrolled = useScrolled()
+  const [hovered, setHovered] = useState<string | null>(null)
+  const barRef = useRef<HTMLElement>(null)
+  const tabBarRef = useRef<HTMLElement>(null)
+
+  // The admin area has its own chrome.
+  if (pathname.startsWith("/admin")) return null
+
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <header className="w-full">
-      <nav className="mx-auto flex min-h-16 max-w-2xl items-center justify-between gap-3 px-5 sm:min-h-18 sm:gap-5 sm:px-8 lg:max-w-5xl lg:px-10">
-        <Link
-          href="/"
-          className="shrink-0 text-sm font-semibold tracking-tight text-foreground"
+    <>
+      <header className="site-nav sticky top-0 z-50 w-full px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
+        <LiquidGlassFilter id="nav-glass" targetRef={barRef} />
+        <nav
+          ref={barRef}
+          data-scrolled={scrolled || undefined}
+          className="liquid-glass relative mx-auto flex h-13 max-w-2xl items-center justify-between gap-4 rounded-full pl-5 pr-1.5 lg:max-w-5xl"
         >
-          <span className="sm:hidden">Mark</span>
-          <span className="hidden sm:inline">Mark Babatunde</span>
-        </Link>
-        {/* An auto margin (not justify-end) right-aligns the links but lets
-            them overflow to the right, where they can still be scrolled to. */}
-        <div className="flex min-w-0 flex-1 overflow-x-auto">
-          <div className="ml-auto flex items-center gap-2.5 sm:gap-5">
-          {navItems.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "whitespace-nowrap py-2 text-[0.8rem] transition-colors",
-                  isActive
-                    ? "font-medium text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
+          <Link
+            href="/"
+            className="shrink-0 text-sm font-semibold tracking-tight text-foreground"
+          >
+            Mark Babatunde
+          </Link>
+          {/* Phones get the bottom tab bar instead. */}
+          <div
+            className="ml-auto hidden items-center gap-0.5 sm:flex"
+            onPointerLeave={() => setHovered(null)}
+          >
+            {navItems.map((item) => {
+              const active = isActive(item.href)
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setHovered(item.href)
+                  }}
+                  className={cn(
+                    "relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.8rem] transition-colors",
+                    active
+                      ? "font-medium text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-lens"
+                      className="liquid-glass-lens absolute inset-0 rounded-full"
+                      transition={lensSpring}
+                    />
+                  )}
+                  {hovered === item.href && (
+                    <motion.span
+                      layoutId="nav-hover"
+                      className="liquid-glass-hover absolute inset-0 rounded-full"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={lensSpring}
+                    />
+                  )}
+                  <span className="relative">{item.label}</span>
+                </Link>
+              )
+            })}
           </div>
-        </div>
-        <ThemeToggle />
+          <ThemeToggle />
+        </nav>
+      </header>
+
+      <LiquidGlassFilter id="tab-glass" targetRef={tabBarRef} />
+      <nav
+        ref={tabBarRef}
+        aria-label="Sections"
+        data-scrolled={scrolled || undefined}
+        className="site-tabbar liquid-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex h-16 items-stretch rounded-full p-1.5 sm:hidden"
+      >
+        {navItems.map((item) => {
+          const active = isActive(item.href)
+          const Icon = item.icon
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] transition-[color,transform] duration-200 active:scale-90",
+                active ? "font-medium text-foreground" : "text-muted-foreground"
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="tab-lens"
+                  className="liquid-glass-lens absolute inset-0 rounded-full"
+                  transition={lensSpring}
+                />
+              )}
+              <Icon className="relative size-5" strokeWidth={active ? 2.2 : 1.8} />
+              <span className="relative">{item.label}</span>
+            </Link>
+          )
+        })}
       </nav>
-    </header>
+    </>
   )
 }

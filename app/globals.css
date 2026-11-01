@@ -4,81 +4,81 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.985 0.006 80);
-  --foreground: oklch(0.2 0.012 65);
-  --card: oklch(0.995 0.003 80);
-  --card-foreground: oklch(0.2 0.012 65);
-  --popover: oklch(0.995 0.003 80);
-  --popover-foreground: oklch(0.2 0.012 65);
-  --primary: oklch(0.3 0.015 65);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.95 0.008 80);
-  --secondary-foreground: oklch(0.2 0.012 65);
-  --muted: oklch(0.95 0.008 80);
-  --muted-foreground: oklch(0.51 0.012 65);
-  --accent: oklch(0.94 0.01 80);
-  --accent-foreground: oklch(0.2 0.012 65);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.01 80);
-  --input: oklch(0.9 0.01 80);
-  --ring: oklch(0.55 0.015 65);
-  --chart-1: oklch(0.55 0.2 260);
-  --chart-2: oklch(0.6 0.15 200);
-  --chart-3: oklch(0.65 0.18 320);
-  --chart-4: oklch(0.7 0.15 150);
-  --chart-5: oklch(0.6 0.2 30);
+  --background: oklab(0.985 0.001 0.0059);
+  --foreground: oklab(0.2 0.0051 0.0109);
+  --card: oklab(0.995 0.0005 0.003);
+  --card-foreground: oklab(0.2 0.0051 0.0109);
+  --popover: oklab(0.995 0.0005 0.003);
+  --popover-foreground: oklab(0.2 0.0051 0.0109);
+  --primary: oklab(0.3 0.0063 0.0136);
+  --primary-foreground: oklab(0.985 0 0);
+  --secondary: oklab(0.95 0.0014 0.0079);
+  --secondary-foreground: oklab(0.2 0.0051 0.0109);
+  --muted: oklab(0.95 0.0014 0.0079);
+  --muted-foreground: oklab(0.51 0.0051 0.0109);
+  --accent: oklab(0.94 0.0017 0.0098);
+  --accent-foreground: oklab(0.2 0.0051 0.0109);
+  --destructive: oklab(0.577 0.2177 0.1125);
+  --destructive-foreground: oklab(0.577 0.2177 0.1125);
+  --border: oklab(0.9 0.0017 0.0098);
+  --input: oklab(0.9 0.0017 0.0098);
+  --ring: oklab(0.55 0.0063 0.0136);
+  --chart-1: hsl(217 78% 50%);
+  --chart-2: hsl(184 100% 32%);
+  --chart-3: hsl(289 55% 61%);
+  --chart-4: hsl(137 43% 51%);
+  --chart-5: hsl(6 73% 52%);
   --radius: 0.75rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.13 0.02 260);
-  --sidebar-primary: oklch(0.55 0.2 260);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.96 0.01 260);
-  --sidebar-accent-foreground: oklch(0.13 0.02 260);
-  --sidebar-border: oklch(0.91 0.01 260);
-  --sidebar-ring: oklch(0.55 0.2 260);
+  --sidebar: oklab(0.985 0 0);
+  --sidebar-foreground: oklab(0.13 -0.0035 -0.0197);
+  --sidebar-primary: oklab(0.55 -0.0347 -0.197);
+  --sidebar-primary-foreground: oklab(0.985 0 0);
+  --sidebar-accent: oklab(0.96 -0.0017 -0.0098);
+  --sidebar-accent-foreground: oklab(0.13 -0.0035 -0.0197);
+  --sidebar-border: oklab(0.91 -0.0017 -0.0098);
+  --sidebar-ring: oklab(0.55 -0.0347 -0.197);
 }
 
 .dark {
   /* Near-black neutral palette. Every text/background pairing here is at
      least 7:1 (WCAG AAA); the lowest is muted-foreground on accent at 7.8:1. */
-  --background: #0a0a0a;
-  --foreground: #f4f4f5;
-  --card: #161618;
-  --card-foreground: #f4f4f5;
-  --popover: #161618;
-  --popover-foreground: #f4f4f5;
-  --primary: #ededef;
-  --primary-foreground: #0a0a0a;
-  --secondary: #1d1d20;
-  --secondary-foreground: #f4f4f5;
-  --muted: #1d1d20;
-  --muted-foreground: #b9b9c0;
-  --accent: #25252a;
-  --accent-foreground: #f4f4f5;
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: #fca5a5;
-  --border: #34343a;
-  --input: #5f5f66;
-  --ring: #d4d4d8;
-  --chart-1: oklch(0.7 0.18 260);
-  --chart-2: oklch(0.65 0.15 200);
-  --chart-3: oklch(0.7 0.18 320);
-  --chart-4: oklch(0.75 0.15 150);
-  --chart-5: oklch(0.65 0.2 30);
-  --sidebar: #111113;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #ededef;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #1d1d20;
-  --sidebar-accent-foreground: #f4f4f5;
-  --sidebar-border: #34343a;
-  --sidebar-ring: #d4d4d8;
+  --background: oklab(0.1448 0 0);
+  --foreground: oklab(0.9674 0.0004 -0.0013);
+  --card: oklab(0.2011 0.0011 -0.0038);
+  --card-foreground: oklab(0.9674 0.0004 -0.0013);
+  --popover: oklab(0.2011 0.0011 -0.0038);
+  --popover-foreground: oklab(0.9674 0.0004 -0.0013);
+  --primary: oklab(0.9467 0.0008 -0.0026);
+  --primary-foreground: oklab(0.1448 0 0);
+  --secondary: oklab(0.232 0.0016 -0.0055);
+  --secondary-foreground: oklab(0.9674 0.0004 -0.0013);
+  --muted: oklab(0.232 0.0016 -0.0055);
+  --muted-foreground: oklab(0.7879 0.0027 -0.0094);
+  --accent: oklab(0.2665 0.0025 -0.0089);
+  --accent-foreground: oklab(0.9674 0.0004 -0.0013);
+  --destructive: oklab(0.396 0.127 0.0612);
+  --destructive-foreground: oklab(0.8077 0.0975 0.0347);
+  --border: oklab(0.3274 0.0029 -0.0101);
+  --input: oklab(0.4879 0.003 -0.0106);
+  --ring: oklab(0.8711 0.0015 -0.0052);
+  --chart-1: hsl(216 100% 67%);
+  --chart-2: hsl(183 100% 35%);
+  --chart-3: hsl(289 66% 67%);
+  --chart-4: hsl(136 49% 58%);
+  --chart-5: hsl(6 86% 59%);
+  --sidebar: oklab(0.1785 0.0011 -0.0039);
+  --sidebar-foreground: oklab(0.9674 0.0004 -0.0013);
+  --sidebar-primary: oklab(0.9467 0.0008 -0.0026);
+  --sidebar-primary-foreground: oklab(0.1448 0 0);
+  --sidebar-accent: oklab(0.232 0.0016 -0.0055);
+  --sidebar-accent-foreground: oklab(0.9674 0.0004 -0.0013);
+  --sidebar-border: oklab(0.3274 0.0029 -0.0101);
+  --sidebar-ring: oklab(0.8711 0.0015 -0.0052);
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -254,11 +254,11 @@
 
 /* Selection styling */
 ::selection {
-  background-color: oklch(0.205 0 0 / 0.15);
+  background-color: oklab(0.205 0 0 / 0.15);
 }
 
 .dark ::selection {
-  background-color: oklch(0.985 0 0 / 0.15);
+  background-color: oklab(0.985 0 0 / 0.15);
 }
 
 /* Smooth scrolling */
@@ -270,4 +270,188 @@ html {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Liquid Glass navigation, after Apple's material: a translucent lens that
+   blurs and saturates what's behind it, rimmed by a specular highlight. */
+.liquid-glass {
+  --glass-tint: color-mix(in oklab, var(--background) 45%, transparent);
+  --glass-rim: oklab(1 0 0 / 0.7);
+  --glass-shade: oklab(0 0 0 / 0.08);
+  /* Positioning comes from utilities (relative, fixed) on each bar. */
+  isolation: isolate;
+  background: var(--glass-tint);
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-rim),
+    inset 0 -1px 1px oklab(1 0 0 / 0.15),
+    inset 0 0 0 0.5px oklab(0 0 0 / 0.06),
+    0 1px 2px var(--glass-shade),
+    0 10px 30px -6px var(--glass-shade);
+}
+
+/* Specular sheen: light catching the upper-left edge of the lens. */
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg in oklab,
+    oklab(1 0 0 / 0.75),
+    oklab(1 0 0 / 0) 35%,
+    oklab(1 0 0 / 0) 65%,
+    oklab(1 0 0 / 0.35)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.dark .liquid-glass {
+  --glass-tint: color-mix(in oklab, var(--card) 50%, transparent);
+  --glass-rim: oklab(1 0 0 / 0.18);
+  --glass-shade: oklab(0 0 0 / 0.5);
+}
+
+/* Once the page scrolls, thicken the glass so text passing beneath it
+   doesn't fight with the nav labels. */
+.liquid-glass[data-scrolled] {
+  --glass-tint: color-mix(in oklab, var(--background) 72%, transparent);
+  --glass-shade: oklab(0 0 0 / 0.12);
+}
+
+.dark .liquid-glass[data-scrolled] {
+  --glass-tint: color-mix(in oklab, var(--card) 74%, transparent);
+  --glass-shade: oklab(0 0 0 / 0.6);
+}
+
+.dark .liquid-glass::before {
+  background: linear-gradient(
+    135deg in oklab,
+    oklab(1 0 0 / 0.3),
+    oklab(1 0 0 / 0) 35%,
+    oklab(1 0 0 / 0) 65%,
+    oklab(1 0 0 / 0.12)
+  );
+}
+
+/* The smaller lens that slides between links to mark the current page. */
+.liquid-glass-lens {
+  background: oklab(1 0 0 / 0.6);
+  box-shadow:
+    inset 0 1px 0.5px oklab(1 0 0 / 0.9),
+    inset 0 -0.5px 1px oklab(0 0 0 / 0.06),
+    0 1px 3px oklab(0 0 0 / 0.08);
+}
+
+.dark .liquid-glass-lens {
+  background: oklab(1 0 0 / 0.1);
+  box-shadow:
+    inset 0 1px 0.5px oklab(1 0 0 / 0.22),
+    inset 0 -0.5px 1px oklab(1 0 0 / 0.05),
+    0 1px 3px oklab(0 0 0 / 0.4);
+}
+
+/* With refraction on (Chromium), the backdrop is barely blurred, so keep the
+   tint thinner: the page should read through the glass, bent at the rim. */
+.liquid-glass[data-refract] {
+  --glass-tint: color-mix(in oklab, var(--background) 22%, transparent);
+}
+
+.dark .liquid-glass[data-refract] {
+  --glass-tint: color-mix(in oklab, var(--card) 30%, transparent);
+}
+
+.liquid-glass[data-refract][data-scrolled] {
+  --glass-tint: color-mix(in oklab, var(--background) 52%, transparent);
+}
+
+.dark .liquid-glass[data-refract][data-scrolled] {
+  --glass-tint: color-mix(in oklab, var(--card) 58%, transparent);
+}
+
+/* A fainter lens that follows the pointer across the links. */
+.liquid-glass-hover,
+.liquid-glass-hoverable:hover {
+  background: oklab(1 0 0 / 0.35);
+  box-shadow:
+    inset 0 1px 0.5px oklab(1 0 0 / 0.7),
+    0 1px 2px oklab(0 0 0 / 0.05);
+}
+
+.dark .liquid-glass-hover,
+.dark .liquid-glass-hoverable:hover {
+  background: oklab(1 0 0 / 0.06);
+  box-shadow:
+    inset 0 1px 0.5px oklab(1 0 0 / 0.14),
+    0 1px 2px oklab(0 0 0 / 0.3);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Page transitions. The nav gets its own layer so it holds still while the
+   page beneath it fades and lifts into place. The names are applied only
+   mid-transition: a named element becomes a backdrop root, which would cut
+   the glass off from the page it's supposed to blur and bend. */
+:active-view-transition .site-nav {
+  view-transition-name: site-nav;
+}
+
+:active-view-transition .site-tabbar {
+  view-transition-name: site-tabbar;
+}
+
+::view-transition-group(site-nav),
+::view-transition-old(site-nav),
+::view-transition-new(site-nav),
+::view-transition-group(site-tabbar),
+::view-transition-old(site-tabbar),
+::view-transition-new(site-tabbar) {
+  animation: none;
+}
+
+::view-transition-old(.page-fade) {
+  animation: page-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(.page-fade) {
+  animation: page-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

@@ -17,7 +17,7 @@ export default function AdminBooksPage() {
   const [title, setTitle] = useState("")
   const [author, setAuthor] = useState("")
   const [coverUrl, setCoverUrl] = useState("")
-  const [status, setStatus] = useState<"reading" | "completed" | "want-to-read">("reading")
+  const [status, setStatus] = useState<Book["status"]>("reading")
   const [rating, setRating] = useState<number>(0)
   const [year, setYear] = useState(new Date().getFullYear())
   const [notes, setNotes] = useState("")
@@ -171,6 +171,7 @@ export default function AdminBooksPage() {
                   <option value="reading">Reading</option>
                   <option value="completed">Completed</option>
                   <option value="want-to-read">Want to Read</option>
+                  <option value="dropped">Dropped</option>
                 </select>
               </Field>
               <Field>
@@ -254,6 +255,8 @@ export default function AdminBooksPage() {
                       ? "Reading"
                       : book.status === "completed"
                       ? "Completed"
+                      : book.status === "dropped"
+                      ? "Dropped"
                       : "Want to Read"}
                   </span>
                   {book.rating && (

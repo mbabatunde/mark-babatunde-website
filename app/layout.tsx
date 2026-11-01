@@ -1,11 +1,15 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { ViewTransition } from 'react'
+import { Inter_Tight, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
+import { Navigation } from '@/components/navigation'
+import { ViewTransitionNoiseFilter } from '@/components/view-transition-noise-filter'
 import './globals.css'
 
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
+// Inter Tight stands in for Neue Montreal: a tight, neutral grotesk.
+const sans = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight' })
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
   title: {
@@ -33,16 +37,28 @@ export const metadata: Metadata = {
   },
 }
 
+// Lets the mobile tab bar sit above the home indicator via safe-area insets.
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="bg-background" suppressHydrationWarning>
-      <body className="font-sans antialiased min-h-screen">
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable} bg-background`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased min-h-screen pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-0">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          {children}
+          <ViewTransitionNoiseFilter />
+          <Navigation />
+          <ViewTransition default="page-fade">{children}</ViewTransition>
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

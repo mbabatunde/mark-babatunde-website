@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { CheckCircle2, AlertCircle, Database, Globe, Server, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
-import { Navigation } from "@/components/navigation"
 import { SiteFooter } from "@/components/site-footer"
 import { StatusTimestamp } from "@/components/status-timestamp"
 
@@ -143,7 +142,6 @@ export default async function StatusPage() {
 
   return (
     <>
-      <Navigation />
       <main className="mx-auto max-w-2xl px-4 pb-24 pt-8 lg:max-w-5xl lg:px-10">
       <header className="mb-8">
         <div className="flex items-center gap-3 mb-2">

@@ -13,16 +13,16 @@ const PULSE_LIFETIME = 2.2
 
 // A standing sine wave, like a plucked string: both ends are pinned, the
 // zero crossings stay put, and the peaks rise and fall in place.
-const CYCLES = 2
+const CYCLES = 2.5
 const SPEED = 2.4 // radians per second of the up-and-down swing
 const MAX_Y = 1.5 // keeps the line inside its box, even mid-ripple
 
 // Red, green, and blue copies drawn beneath the main line, each a little
 // further behind in the swing.
 const CHANNELS = [
-  { color: "#ff3b4f", lag: 0.07, scale: 1.08 },
-  { color: "#2fe07a", lag: 0.14, scale: 1.0 },
-  { color: "#3b82ff", lag: 0.21, scale: 0.92 },
+  { color: "hsl(353 100% 62%)", lag: 0.07, scale: 1.08 },
+  { color: "hsl(145 74% 53%)", lag: 0.14, scale: 1.0 },
+  { color: "hsl(219 100% 62%)", lag: 0.21, scale: 0.92 },
 ]
 
 // A click or tap sends a ripple outward from where it landed.
