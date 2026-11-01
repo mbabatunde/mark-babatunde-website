@@ -8,10 +8,13 @@ import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectList } from "@/components/project-list"
 import { Reveal } from "@/components/reveal"
 import { Waveform } from "@/components/waveform"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPosts } from "@/lib/posts"
 import { projects } from "@/lib/projects"
 import type { Album, Book, Post } from "@/lib/types"
+
+// Prerendered and refreshed in the background at most once a minute.
+export const revalidate = 60
 
 interface RecentPost {
   id: string
@@ -22,7 +25,7 @@ interface RecentPost {
 }
 
 async function getHomeContent() {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const [dbPostsResult, booksResult, albumsResult] = await Promise.all([
     supabase
       .from("posts")
@@ -192,6 +195,8 @@ export default async function HomePage() {
                 {lastPlayed.artworkUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={lastPlayed.artworkUrl}
                     alt=""
                     width={24}

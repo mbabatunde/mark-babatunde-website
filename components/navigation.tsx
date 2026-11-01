@@ -124,7 +124,7 @@ export function Navigation() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] transition-[color,transform] duration-200 active:scale-90",
+                "relative flex flex-1 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] transition-[color,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-90",
                 active ? "font-medium text-foreground" : "text-muted-foreground"
               )}
             >

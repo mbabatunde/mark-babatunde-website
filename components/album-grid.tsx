@@ -15,6 +15,8 @@ export function AlbumGrid({ albums }: AlbumGridProps) {
             <div className="relative mb-3 aspect-square overflow-hidden rounded-xl bg-muted shadow-sm transition-all group-hover:shadow-md">
               {album.cover_url ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={album.cover_url}
                   alt={album.title}
                   className="size-full object-cover transition-all duration-300 group-hover:scale-105 group-hover:brightness-105"

@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { AlbumGrid } from "@/components/album-grid"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -8,13 +8,16 @@ import { Music } from "lucide-react"
 import type { Metadata } from "next"
 import type { Album } from "@/lib/types"
 
+// Prerendered and refreshed in the background at most once a minute.
+export const revalidate = 60
+
 export const metadata: Metadata = {
   title: "Music",
   description: "Albums and music I've been listening to.",
 }
 
 async function getAlbums(): Promise<Album[]> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from("albums")
     .select("*")

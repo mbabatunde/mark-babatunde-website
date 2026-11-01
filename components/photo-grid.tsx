@@ -23,6 +23,8 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
             className="group w-full overflow-hidden rounded-xl bg-muted shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <img
+              loading="lazy"
+              decoding="async"
               src={photo.url}
               alt={photo.caption || "Photo"}
               className="w-full object-cover aspect-[4/5] transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-105"

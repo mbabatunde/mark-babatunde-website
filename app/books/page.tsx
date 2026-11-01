@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { BookList } from "@/components/book-list"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -8,13 +8,16 @@ import { BookOpen } from "lucide-react"
 import type { Metadata } from "next"
 import type { Book } from "@/lib/types"
 
+// Prerendered and refreshed in the background at most once a minute.
+export const revalidate = 60
+
 export const metadata: Metadata = {
   title: "Books",
   description: "Books I'm reading and have read throughout the year.",
 }
 
 async function getBooks(): Promise<Book[]> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from("books")
     .select("*")

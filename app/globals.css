@@ -424,27 +424,27 @@ html {
   animation: none;
 }
 
+/* Timed like an iOS tab switch: quick, overlapping, on Apple's ease-out
+   curve. Opacity and transform only, so the GPU does all the work (filters
+   like blur get re-rasterized every frame and stutter on phones). */
 ::view-transition-old(.page-fade) {
-  animation: page-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: page-out 160ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 ::view-transition-new(.page-fade) {
-  animation: page-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  animation: page-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes page-out {
   to {
     opacity: 0;
-    filter: blur(4px);
-    transform: translateY(-6px);
   }
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    filter: blur(4px);
-    transform: translateY(10px);
+    transform: translateY(8px) scale(0.995);
   }
 }
 

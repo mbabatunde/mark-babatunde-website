@@ -1,5 +1,5 @@
 import { PageWrapper } from "@/components/page-wrapper"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Music, Star } from "lucide-react"
@@ -8,12 +8,21 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import type { Album } from "@/lib/types"
 
+// Prerendered and refreshed in the background at most once a minute.
+export const revalidate = 60
+
+// No paths up front: each one is rendered on its first visit, then cached
+// and refreshed like the rest of the site.
+export async function generateStaticParams() {
+  return []
+}
+
 interface Props {
   params: Promise<{ id: string }>
 }
 
 async function getAlbum(id: string): Promise<Album | null> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from("albums")
     .select("*")
@@ -99,6 +108,8 @@ export default async function AlbumPage({ params }: Props) {
           <Card className="overflow-hidden border-0 shadow-xl">
             {album.cover_url ? (
               <img
+                loading="eager"
+                decoding="async"
                 src={album.cover_url}
                 alt={album.title}
                 className="size-64 object-cover md:size-80"

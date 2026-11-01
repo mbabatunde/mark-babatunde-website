@@ -1,11 +1,14 @@
 import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { PhotoGrid } from "@/components/photo-grid"
 import { Card, CardContent } from "@/components/ui/card"
 import { Camera } from "lucide-react"
 import type { Metadata } from "next"
 import type { Photo } from "@/lib/types"
+
+// Prerendered and refreshed in the background at most once a minute.
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: "Photos",
@@ -13,7 +16,7 @@ export const metadata: Metadata = {
 }
 
 async function getPhotos(): Promise<Photo[]> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from("photos")
     .select("*")

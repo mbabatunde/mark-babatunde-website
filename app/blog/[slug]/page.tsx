@@ -1,5 +1,5 @@
 import { PageWrapper } from "@/components/page-wrapper"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
 import { format } from "date-fns"
@@ -7,6 +7,15 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import type { Post } from "@/lib/types"
 import { MarkdownContent } from "@/components/mdx-content"
+
+// Prerendered and refreshed in the background at most once a minute.
+export const revalidate = 60
+
+// No paths up front: each one is rendered on its first visit, then cached
+// and refreshed like the rest of the site.
+export async function generateStaticParams() {
+  return []
+}
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -32,7 +41,7 @@ async function getPost(slug: string): Promise<CombinedPost | null> {
   }
   
   // Fall back to database
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from("posts")
     .select("*")

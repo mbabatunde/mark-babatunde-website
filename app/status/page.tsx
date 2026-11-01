@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { CheckCircle2, AlertCircle, Database, Globe, Server, Zap } from "lucide-react"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { SiteFooter } from "@/components/site-footer"
 import { StatusTimestamp } from "@/components/status-timestamp"
 
@@ -24,7 +24,7 @@ interface ServiceStatus {
 async function checkSupabaseHealth(): Promise<{ status: "operational" | "degraded" | "down"; latency: number }> {
   const start = Date.now()
   try {
-    const supabase = await createClient()
+    const supabase = createPublicClient()
     const { error } = await supabase.from("posts").select("id").limit(1)
     const latency = Date.now() - start
     
@@ -40,7 +40,7 @@ async function checkSupabaseHealth(): Promise<{ status: "operational" | "degrade
 
 async function getContentStats() {
   try {
-    const supabase = await createClient()
+    const supabase = createPublicClient()
     
     const [postsResult, photosResult, booksResult, albumsResult] = await Promise.all([
       supabase.from("posts").select("id", { count: "exact", head: true }),

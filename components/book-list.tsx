@@ -26,6 +26,8 @@ export function BookList({ books, showYear = false, variant = "default" }: BookL
           <CardContent className="flex gap-4 p-4">
             {book.cover_url ? (
               <img
+                loading="lazy"
+                decoding="async"
                 src={book.cover_url}
                 alt={book.title}
                 className={`size-20 shrink-0 rounded-lg object-cover shadow-sm transition-transform group-hover:scale-[1.02] ${

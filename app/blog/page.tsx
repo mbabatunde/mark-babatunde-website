@@ -3,9 +3,12 @@ import { format } from "date-fns"
 import type { Metadata } from "next"
 import { PageHeader } from "@/components/page-header"
 import { PageWrapper } from "@/components/page-wrapper"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPosts } from "@/lib/posts"
 import type { Post } from "@/lib/types"
+
+// Prerendered and refreshed in the background at most once a minute.
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -21,7 +24,7 @@ interface CombinedPost {
 }
 
 async function getPosts(): Promise<CombinedPost[]> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data: dbPosts, error } = await supabase
     .from("posts")
     .select("*")
