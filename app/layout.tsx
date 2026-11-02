@@ -58,7 +58,10 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <ViewTransitionNoiseFilter />
           <Navigation />
-          <ViewTransition default="page-fade">{children}</ViewTransition>
+          <ViewTransition default="page-fade">
+            {/* The glass bars mirror this on browsers without backdrop refraction. */}
+            <div data-glass-source>{children}</div>
+          </ViewTransition>
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

@@ -378,6 +378,51 @@ html {
   --glass-tint: color-mix(in oklab, var(--card) 58%, transparent);
 }
 
+/* Safari and Firefox: the bar can't bend its backdrop, so it hides it behind
+   an opaque layer holding a mirror of the page, bends that, and tints it. */
+.liquid-glass[data-refract='mirror'] {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.liquid-glass-mirror {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  border-radius: inherit;
+  /* Filters paint after overflow clipping, so clip the result to the pill. */
+  clip-path: inset(0 round 9999px);
+  background: var(--background);
+  pointer-events: none;
+  /* Reset what the bar would otherwise pass down to the mirrored page. */
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  white-space: normal;
+  color: var(--foreground);
+}
+
+.liquid-glass:not([data-refract='mirror']) > .liquid-glass-mirror {
+  display: none;
+}
+
+.liquid-glass-mirror > [inert] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.liquid-glass-mirror::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--glass-tint);
+}
+
 /* A fainter lens that follows the pointer across the links. */
 .liquid-glass-hover,
 .liquid-glass-hoverable:hover {

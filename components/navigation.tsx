@@ -49,12 +49,12 @@ export function Navigation() {
   return (
     <>
       <header className="site-nav sticky top-0 z-50 w-full px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
-        <LiquidGlassFilter id="nav-glass" targetRef={barRef} />
         <nav
           ref={barRef}
           data-scrolled={scrolled || undefined}
           className="liquid-glass relative mx-auto flex h-13 max-w-2xl items-center justify-between gap-4 rounded-full pl-5 pr-1.5 lg:max-w-5xl"
         >
+          <LiquidGlassFilter id="nav-glass" targetRef={barRef} />
           <Link
             href="/"
             className="shrink-0 text-sm font-semibold tracking-tight text-foreground"
@@ -108,13 +108,13 @@ export function Navigation() {
         </nav>
       </header>
 
-      <LiquidGlassFilter id="tab-glass" targetRef={tabBarRef} />
       <nav
         ref={tabBarRef}
         aria-label="Sections"
         data-scrolled={scrolled || undefined}
         className="site-tabbar liquid-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex h-16 items-stretch rounded-full p-1.5 sm:hidden"
       >
+        <LiquidGlassFilter id="tab-glass" targetRef={tabBarRef} />
         {navItems.map((item) => {
           const active = isActive(item.href)
           const Icon = item.icon
