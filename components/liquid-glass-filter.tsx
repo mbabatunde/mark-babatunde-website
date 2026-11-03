@@ -72,46 +72,72 @@ function mirrorPage(layer: HTMLElement) {
   if (!source) return () => {}
 
   let copy: HTMLElement | null = null
-  const twins = new Map<Node, Node>()
-  let rebuildFrame = 0
+  // Set when the page's structure changed and the copy no longer matches it.
+  let stale = false
+  let rebuildTimer = 0
+  let rebuildIdle = 0
 
   const place = () => {
     if (!copy) return
     const from = source.getBoundingClientRect()
     const to = layer.getBoundingClientRect()
     copy.style.width = `${from.width}px`
-    copy.style.transform = `translate3d(${from.left - to.left}px, ${from.top - to.top}px, 0)`
+    // A 2D translate, deliberately: a 3D one (or will-change) promotes the
+    // copy to its own GPU layer, which iOS Safari paints outside the filter.
+    copy.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px)`
   }
 
   const build = () => {
+    rebuildTimer = 0
     copy?.remove()
-    twins.clear()
     copy = source.cloneNode(true) as HTMLElement
     copy.removeAttribute("data-glass-source")
     copy.inert = true
-    // Clones are byte-for-byte, so walking both trees in step pairs each
-    // node with its twin.
-    const a = document.createTreeWalker(source)
-    const b = document.createTreeWalker(copy)
-    twins.set(source, copy)
-    while (a.nextNode() && b.nextNode()) twins.set(a.currentNode, b.currentNode)
     // The copy sits earlier in the document than the page, so duplicate ids
     // would hijack anchor links and getElementById.
     for (const el of copy.querySelectorAll("[id]")) el.removeAttribute("id")
     for (const el of copy.querySelectorAll("[style]")) unname(el)
     unname(copy)
+    stale = false
     layer.prepend(copy)
     place()
   }
 
+  // The copy is an exact clone, so a node's twin sits at the same child
+  // indexes below the copy's root as the node does below the page's root.
+  const twinOf = (node: Node) => {
+    if (!copy || node === source) return null
+    const path: number[] = []
+    for (let n = node; n !== source; n = n.parentNode!) {
+      if (!n.parentNode) return null
+      path.push(Array.prototype.indexOf.call(n.parentNode.childNodes, n))
+    }
+    let twin: Node | undefined = copy
+    for (let i = path.length - 1; i >= 0 && twin; i--) twin = twin.childNodes[path[i]]
+    return twin ?? null
+  }
+
+  // After a route change, hide the stale copy (the bar falls back to its
+  // frosted glass) and rebuild once the page transition is over and the
+  // browser is idle, so cloning never competes with the animation.
+  const scheduleRebuild = () => {
+    stale = true
+    if (copy) copy.style.visibility = "hidden"
+    if (rebuildTimer) return
+    rebuildTimer = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) rebuildIdle = requestIdleCallback(build, { timeout: 600 })
+      else build()
+    }, 350)
+  }
+
   const observer = new MutationObserver((records) => {
-    let rebuild = false
     for (const record of records) {
       if (record.type === "childList") {
-        rebuild = true
+        scheduleRebuild()
         continue
       }
-      const twin = twins.get(record.target)
+      if (stale) continue
+      const twin = twinOf(record.target)
       if (!twin) continue
       if (record.type === "characterData") {
         twin.nodeValue = record.target.nodeValue
@@ -121,10 +147,6 @@ function mirrorPage(layer: HTMLElement) {
         else (twin as Element).setAttribute(record.attributeName, value)
         if (record.attributeName === "style") unname(twin as Element)
       }
-    }
-    if (rebuild) {
-      cancelAnimationFrame(rebuildFrame)
-      rebuildFrame = requestAnimationFrame(build)
     }
   })
 
@@ -136,7 +158,8 @@ function mirrorPage(layer: HTMLElement) {
   resize.observe(source)
 
   return () => {
-    cancelAnimationFrame(rebuildFrame)
+    clearTimeout(rebuildTimer)
+    if (rebuildIdle) cancelIdleCallback(rebuildIdle)
     observer.disconnect()
     resize.disconnect()
     window.removeEventListener("scroll", place)
@@ -227,13 +250,16 @@ export function LiquidGlassFilter({
           </filter>
         </svg>
       )}
+      {/* The outer layer rounds the corners; the inner one carries the
+          filter. iOS Safari is unreliable when one element does both. */}
       {mode === "mirror" && (
-        <div
-          ref={layerRef}
-          aria-hidden="true"
-          className="liquid-glass-mirror"
-          style={lens ? { filter: `url(#${id})` } : undefined}
-        />
+        <div aria-hidden="true" className="liquid-glass-mirror">
+          <div
+            ref={layerRef}
+            className="liquid-glass-mirror-surface"
+            style={lens ? { filter: `url(#${id})` } : undefined}
+          />
+        </div>
       )}
     </>
   )

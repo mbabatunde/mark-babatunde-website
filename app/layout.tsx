@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next'
-import { ViewTransition } from 'react'
 import { Inter_Tight, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Navigation } from '@/components/navigation'
+import { PageTransition } from '@/components/page-transition'
 import { ViewTransitionNoiseFilter } from '@/components/view-transition-noise-filter'
 import './globals.css'
 
@@ -58,10 +58,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <ViewTransitionNoiseFilter />
           <Navigation />
-          <ViewTransition default="page-fade">
-            {/* The glass bars mirror this on browsers without backdrop refraction. */}
-            <div data-glass-source>{children}</div>
-          </ViewTransition>
+          <PageTransition>{children}</PageTransition>
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

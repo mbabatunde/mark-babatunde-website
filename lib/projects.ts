@@ -6,6 +6,16 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    name: "Cassette Player",
+    url: "https://cassette-cases.vercel.app/",
+    description: "A mixtape shelf of 3D cassettes: pick an album, spin the tape, and slide it into its case.",
+  },
+  {
+    name: "Credit Card Design",
+    url: "https://credit-card-wallet-design.vercel.app/",
+    description: "An interactive 3D viewer for credit card designs, with front and back views and auto-rotate.",
+  },
+  {
     name: "NBA Swaps",
     url: "https://nbaswaps.com/",
     description: "A live tracker for NBA trades and player movement.",

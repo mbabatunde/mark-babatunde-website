@@ -17,7 +17,8 @@ const navItems = [
   { href: "/photos", label: "Photos", icon: Camera },
 ]
 
-const lensSpring = { type: "spring", bounce: 0.25, duration: 0.5 } as const
+// Quick and only lightly springy, like the iOS tab bar selection.
+const lensSpring = { type: "spring", bounce: 0.18, duration: 0.32 } as const
 
 // The glass thickens once content starts sliding underneath it.
 function useScrolled(threshold = 8) {
@@ -39,12 +40,20 @@ export function Navigation() {
   const [hovered, setHovered] = useState<string | null>(null)
   const barRef = useRef<HTMLElement>(null)
   const tabBarRef = useRef<HTMLElement>(null)
+  // The tab tapped but not yet loaded. The selection moves to it right away
+  // instead of waiting for the new page, so the bar answers the tap instantly.
+  const [pending, setPending] = useState<string | null>(null)
+  useEffect(() => setPending(null), [pathname])
 
   // The admin area has its own chrome.
   if (pathname.startsWith("/admin")) return null
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`)
+  const isSelected = (href: string) => (pending ? pending === href : isActive(href))
+  const select = (href: string) => (e: React.MouseEvent) => {
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setPending(href)
+  }
 
   return (
     <>
@@ -67,12 +76,13 @@ export function Navigation() {
             onPointerLeave={() => setHovered(null)}
           >
             {navItems.map((item) => {
-              const active = isActive(item.href)
+              const active = isSelected(item.href)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  onClick={select(item.href)}
                   onPointerEnter={(e) => {
                     if (e.pointerType === "mouse") setHovered(item.href)
                   }}
@@ -116,13 +126,14 @@ export function Navigation() {
       >
         <LiquidGlassFilter id="tab-glass" targetRef={tabBarRef} />
         {navItems.map((item) => {
-          const active = isActive(item.href)
+          const active = isSelected(item.href)
           const Icon = item.icon
           return (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={active ? "page" : undefined}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              onClick={select(item.href)}
               className={cn(
                 "relative flex flex-1 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] transition-[color,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-90",
                 active ? "font-medium text-foreground" : "text-muted-foreground"

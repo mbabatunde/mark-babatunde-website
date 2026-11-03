@@ -378,23 +378,16 @@ html {
   --glass-tint: color-mix(in oklab, var(--card) 58%, transparent);
 }
 
-/* Safari and Firefox: the bar can't bend its backdrop, so it hides it behind
-   an opaque layer holding a mirror of the page, bends that, and tints it. */
-.liquid-glass[data-refract='mirror'] {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
+/* Safari and Firefox: the bar can't bend its backdrop, so it holds a mirror
+   of the page, bends that, and tints it. The mirrored page carries its own
+   opaque background, so if a browser ever fails to paint it, the bar's
+   regular frosted glass still shows underneath instead of a solid block. */
 .liquid-glass-mirror {
   position: absolute;
   inset: 0;
   z-index: -2;
   overflow: hidden;
   border-radius: inherit;
-  /* Filters paint after overflow clipping, so clip the result to the pill. */
-  clip-path: inset(0 round 9999px);
-  background: var(--background);
   pointer-events: none;
   /* Reset what the bar would otherwise pass down to the mirrored page. */
   font-size: 1rem;
@@ -409,11 +402,18 @@ html {
   display: none;
 }
 
-.liquid-glass-mirror > [inert] {
+.liquid-glass-mirror-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: paint;
+}
+
+.liquid-glass-mirror-surface > [inert] {
   position: absolute;
   top: 0;
   left: 0;
-  will-change: transform;
+  background: var(--background);
 }
 
 .liquid-glass-mirror::after {
