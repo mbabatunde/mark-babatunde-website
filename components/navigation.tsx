@@ -39,7 +39,6 @@ export function Navigation() {
   const scrolled = useScrolled()
   const [hovered, setHovered] = useState<string | null>(null)
   const barRef = useRef<HTMLElement>(null)
-  const tabBarRef = useRef<HTMLElement>(null)
   // The tab tapped but not yet loaded. The selection moves to it right away
   // instead of waiting for the new page, so the bar answers the tap instantly.
   const [pending, setPending] = useState<string | null>(null)
@@ -118,13 +117,11 @@ export function Navigation() {
         </nav>
       </header>
 
+      {/* Solid, not glass: on phones the bar stays fully opaque. */}
       <nav
-        ref={tabBarRef}
         aria-label="Sections"
-        data-scrolled={scrolled || undefined}
-        className="site-tabbar liquid-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex h-16 items-stretch rounded-full p-1.5 sm:hidden"
+        className="site-tabbar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex h-16 items-stretch rounded-full border border-border bg-background p-1.5 shadow-[0_4px_16px_oklab(0_0_0/0.12)] sm:hidden"
       >
-        <LiquidGlassFilter id="tab-glass" targetRef={tabBarRef} />
         {navItems.map((item) => {
           const active = isSelected(item.href)
           const Icon = item.icon
@@ -142,7 +139,7 @@ export function Navigation() {
               {active && (
                 <motion.span
                   layoutId="tab-lens"
-                  className="liquid-glass-lens absolute inset-0 rounded-full"
+                  className="absolute inset-0 rounded-full bg-muted"
                   transition={lensSpring}
                 />
               )}
