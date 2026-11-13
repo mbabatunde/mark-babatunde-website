@@ -6,6 +6,11 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    name: "Learn Cursive",
+    url: "https://learn-cursive.vercel.app/",
+    description: "Interactive cursive lessons: watch every letter written stroke by stroke in 3D or 2D, then practice tracing it.",
+  },
+  {
     name: "Cassette Player",
     url: "https://cassette-cases.vercel.app/",
     description: "A mixtape shelf of 3D cassettes: pick an album, spin the tape, and slide it into its case.",
