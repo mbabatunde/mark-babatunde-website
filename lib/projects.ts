@@ -6,6 +6,16 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    name: "Mechanical Keyboard Lab",
+    url: "https://keyboards-lab.vercel.app/",
+    description: "An interactive 3D mechanical keyboard that lights up as you type.",
+  },
+  {
+    name: "Market Watch",
+    url: "https://stock-tickers-info.vercel.app/",
+    description: "A live stock ticker board with real-time prices, daily moves, and a quick-look summary for 30 major US stocks.",
+  },
+  {
     name: "Learn Cursive",
     url: "https://learn-cursive.vercel.app/",
     description: "Interactive cursive lessons: watch every letter written stroke by stroke in 3D or 2D, then practice tracing it.",
