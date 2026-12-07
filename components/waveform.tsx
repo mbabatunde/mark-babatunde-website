@@ -17,12 +17,12 @@ const CYCLES = 2.5
 const SPEED = 2.4 // radians per second of the up-and-down swing
 const MAX_Y = 1.5 // keeps the line inside its box, even mid-ripple
 
-// Red, green, and blue copies drawn beneath the main line, each a little
-// further behind in the swing.
+// Trace echoes drawn beneath the main line, each a little further behind in
+// the swing: the signal red first, then two fading greys, like phosphor decay.
 const CHANNELS = [
-  { color: "hsl(353 100% 62%)", lag: 0.07, scale: 1.08 },
-  { color: "hsl(145 74% 53%)", lag: 0.14, scale: 1.0 },
-  { color: "hsl(219 100% 62%)", lag: 0.21, scale: 0.92 },
+  { color: "var(--signal)", lag: 0.07, scale: 1.08, opacity: 0.9 },
+  { color: "var(--muted-foreground)", lag: 0.14, scale: 1.0, opacity: 0.45 },
+  { color: "var(--muted-foreground)", lag: 0.21, scale: 0.92, opacity: 0.2 },
 ]
 
 // A click or tap sends a ripple outward from where it landed.
@@ -63,7 +63,7 @@ function wavePath(time: number, amplitude: number, pulses: Pulse[] = []) {
   return d
 }
 
-export function Waveform() {
+export function Waveform({ className }: { className?: string }) {
   const ref = useRef<HTMLButtonElement>(null)
 
   useLayoutEffect(() => {
@@ -129,7 +129,7 @@ export function Waveform() {
       ref={ref}
       type="button"
       aria-label="Animated waveform. Press to send a ripple through it."
-      className="mb-14 block w-full max-w-xl cursor-pointer touch-manipulation rounded-md py-3 sm:mb-19"
+      className={`block w-full cursor-pointer touch-manipulation py-3 ${className ?? ""}`}
     >
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -137,16 +137,15 @@ export function Waveform() {
         aria-hidden="true"
         className="block h-20 w-full overflow-visible"
       >
-        {/* Additive blending on dark (overlaps turn white), subtractive on light. */}
-        <g className="mix-blend-multiply dark:mix-blend-screen">
-          {CHANNELS.map(({ color, lag, scale }) => (
+        <g>
+          {CHANNELS.map(({ color, lag, scale, opacity }) => (
             <path
-              key={color}
+              key={lag}
               data-channel
               d={wavePath(-lag, AMPLITUDE * scale)}
               fill="none"
               stroke={color}
-              strokeOpacity="0.85"
+              strokeOpacity={opacity}
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"

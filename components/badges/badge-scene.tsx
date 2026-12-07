@@ -52,19 +52,28 @@ function finishTexture(canvas: HTMLCanvasElement) {
   return texture
 }
 
-// Draws the shape twice: a light copy just below, then the ink on top, so
+const INKS = {
+  dark: { highlight: "rgba(255,255,255,0.45)", ink: "rgba(22,22,26,0.82)" },
+  light: { highlight: "rgba(0,0,0,0.45)", ink: "rgba(236,237,240,0.9)" },
+}
+
+// Draws the shape twice: an offset copy just below, then the ink on top, so
 // it reads as cut into the metal.
-function engrave(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, color: string) => void) {
+function engrave(
+  canvas: HTMLCanvasElement,
+  ink: keyof typeof INKS,
+  draw: (ctx: CanvasRenderingContext2D, color: string) => void
+) {
   const ctx = canvas.getContext("2d")!
   ctx.clearRect(0, 0, TEXTURE_SIZE, TEXTURE_SIZE)
   ctx.save()
   ctx.translate(0, 3)
-  draw(ctx, "rgba(255,255,255,0.45)")
+  draw(ctx, INKS[ink].highlight)
   ctx.restore()
-  draw(ctx, "rgba(22,22,26,0.82)")
+  draw(ctx, INKS[ink].ink)
 }
 
-function createIconTexture(svgMarkup: string, invalidate: () => void) {
+function createIconTexture(svgMarkup: string, ink: keyof typeof INKS, invalidate: () => void) {
   const canvas = createCanvas()
   const texture = finishTexture(canvas)
   const load = (color: string) =>
@@ -79,11 +88,11 @@ function createIconTexture(svgMarkup: string, invalidate: () => void) {
 
   const size = TEXTURE_SIZE * 0.5
   const offset = (TEXTURE_SIZE - size) / 2
-  Promise.all([load("rgba(255,255,255,0.45)"), load("rgba(22,22,26,0.82)")])
-    .then(([highlight, ink]) => {
+  Promise.all([load(INKS[ink].highlight), load(INKS[ink].ink)])
+    .then(([highlightImage, inkImage]) => {
       const ctx = canvas.getContext("2d")!
-      ctx.drawImage(highlight, offset, offset + 3, size, size)
-      ctx.drawImage(ink, offset, offset, size, size)
+      ctx.drawImage(highlightImage, offset, offset + 3, size, size)
+      ctx.drawImage(inkImage, offset, offset, size, size)
       texture.needsUpdate = true
       invalidate()
     })
@@ -93,9 +102,9 @@ function createIconTexture(svgMarkup: string, invalidate: () => void) {
   return texture
 }
 
-function createTextTexture(lines: [string, string], fontFamily: string) {
+function createTextTexture(lines: [string, string], ink: keyof typeof INKS, fontFamily: string) {
   const canvas = createCanvas()
-  engrave(canvas, (ctx, color) => {
+  engrave(canvas, ink, (ctx, color) => {
     ctx.fillStyle = color
     ctx.textAlign = "center"
     ctx.textBaseline = "middle"
@@ -231,8 +240,8 @@ function BadgeGrid({
   const textures = useMemo(() => {
     const fontFamily = getComputedStyle(document.body).fontFamily || "sans-serif"
     return BADGES.map((badge, i) => ({
-      front: createIconTexture(icons[i], invalidate),
-      back: createTextTexture(badge.back, fontFamily),
+      front: createIconTexture(icons[i], badge.ink, invalidate),
+      back: createTextTexture(badge.back, badge.ink, fontFamily),
     }))
   }, [icons, invalidate])
 

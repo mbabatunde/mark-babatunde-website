@@ -54,7 +54,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="font-sans antialiased min-h-screen pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+      <body className="font-sans antialiased min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <ViewTransitionNoiseFilter />
           <Navigation />

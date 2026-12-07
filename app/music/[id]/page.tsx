@@ -58,21 +58,21 @@ function StarRating({ rating }: { rating: number | null }) {
         return (
           <div key={star} className="relative">
             {/* Background star (empty) */}
-            <Star className="size-6 text-muted-foreground/30" />
+            <Star className="size-5 text-border" strokeWidth={1.5} />
             {/* Filled star overlay clipped to the fill fraction */}
             {fillFraction > 0 && (
               <div
                 className="absolute inset-0 overflow-hidden"
                 style={{ width: `${fillFraction * 100}%` }}
               >
-                <Star className="size-6 fill-yellow-400 text-yellow-400" />
+                <Star className="size-5 fill-signal text-signal" strokeWidth={1.5} />
               </div>
             )}
           </div>
         )
       })}
       {rating !== null && (
-        <span className="ml-2 text-sm text-muted-foreground">{rating}/5</span>
+        <span className="ml-2 font-mono text-[0.6875rem] tabular-nums text-muted-foreground">{rating}/5</span>
       )}
     </div>
   )
@@ -105,17 +105,17 @@ export default async function AlbumPage({ params }: Props) {
       <div className="flex flex-col gap-8 md:flex-row md:gap-12">
         {/* Album Cover */}
         <div className="shrink-0">
-          <Card className="overflow-hidden border-0 shadow-xl">
+          <Card className="overflow-hidden rounded-sm border border-border p-0 shadow-none">
             {album.cover_url ? (
               <img
                 loading="eager"
                 decoding="async"
                 src={album.cover_url}
                 alt={album.title}
-                className="size-64 object-cover md:size-80"
+                className="size-64 object-cover md:size-72"
               />
             ) : (
-              <div className="flex size-64 items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5 md:size-80">
+              <div className="flex size-64 items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5 md:size-72">
                 <Music className="size-20 text-primary/50" />
               </div>
             )}
@@ -124,18 +124,14 @@ export default async function AlbumPage({ params }: Props) {
 
         {/* Album Info */}
         <div className="flex flex-col justify-center">
-          <p className="mb-2 text-sm font-medium uppercase tracking-wider text-muted-foreground">
-            Album
-          </p>
-          <h1 className="mb-2 text-3xl font-medium tracking-tight md:text-4xl">
+          <p className="eyebrow mb-3">Album log</p>
+          <h1 className="mb-2 text-3xl font-semibold tracking-tight">
             {album.title}
           </h1>
           <p className="mb-6 text-xl text-muted-foreground">{album.artist}</p>
 
           <div className="mb-6">
-            <p className="mb-2 text-sm font-medium text-muted-foreground">
-              My Rating
-            </p>
+            <p className="spec-label mb-2">Rating</p>
             <StarRating rating={album.rating} />
             {!album.rating && (
               <p className="mt-1 text-sm text-muted-foreground">Not rated yet</p>
@@ -143,13 +139,11 @@ export default async function AlbumPage({ params }: Props) {
           </div>
 
           <div>
-            <p className="text-sm text-muted-foreground">
-              Listened in {listenedDate}
-            </p>
+            <p className="spec-label">Listened · {listenedDate}</p>
           </div>
 
           {album.notes && (
-            <div className="mt-6 rounded-lg bg-muted/50 p-4">
+            <div className="mt-6 border-l-2 border-signal pl-4">
               <p className="text-sm leading-relaxed text-foreground/80">
                 {album.notes}
               </p>

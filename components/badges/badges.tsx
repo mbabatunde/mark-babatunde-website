@@ -138,7 +138,7 @@ export function Badges() {
                       <Icon className="size-1/2" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                   )}
-                  <span className="text-xs text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground">
+                  <span className="font-mono text-[0.625rem] uppercase tracking-[0.1em] text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground">
                     {badge.label}
                   </span>
                 </button>

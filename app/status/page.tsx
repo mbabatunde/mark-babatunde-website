@@ -142,7 +142,7 @@ export default async function StatusPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-2xl px-4 pb-24 pt-8 lg:max-w-5xl lg:px-10">
+      <main className="mx-auto max-w-2xl px-5 pb-24 pt-8 sm:px-8">
       <header className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           {overallStatus === "operational" ? (

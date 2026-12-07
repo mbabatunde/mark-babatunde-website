@@ -97,30 +97,50 @@ export default async function HomePage() {
   return (
     <PageWrapper>
       <Reveal className="space-y-16 sm:space-y-20">
-        <section id="about" className="space-y-5">
-          <Waveform />
-          <p className="eyebrow">Builder &amp; Crafter · Atlanta, GA</p>
-          <AnimatedName text="Mark Babatunde" />
-          <p className="max-w-xl text-lg leading-8 text-muted-foreground">
-            I build for the web and write about the details that make software
-            feel good to use. Outside of work, I take photos, run, and keep
-            track of what I read and listen to.
-          </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
+        <section id="about" className="space-y-10">
+          <div className="panel overflow-hidden">
+            <div className="flex items-center justify-between px-6 pt-3 spec-label">
+              <span>Signal · 01</span>
+              <span className="tabular-nums">33.75° N &nbsp;84.39° W</span>
+            </div>
+            {/* A faint graticule, like the screen of a scope. */}
+            <div className="bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:2.5rem_100%,100%_1.5rem] bg-center px-4 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
+              <Waveform />
+            </div>
+            <div className="flex items-center justify-between border-t border-border px-6 py-2.5 spec-label">
+              <span>Tap to send a ripple</span>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="signal-led" data-live />
+                Live
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            <p className="eyebrow">Builder &amp; Crafter · Atlanta, GA</p>
+            <AnimatedName text="Mark Babatunde" />
+            <p className="max-w-lg text-[0.95rem] leading-7 text-muted-foreground">
+              I build for the web and write about the details that make software
+              feel good to use. Outside of work, I take photos, run, and keep
+              track of what I read and listen to.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[0.6875rem] uppercase tracking-[0.1em]">
             <HoverGroup href="https://github.com/mbabatunde" external className="subtle-link">
-              <AnimatedIcon name="github" size={15} />
+              <AnimatedIcon name="github" size={14} />
               GitHub
-              <AnimatedIcon name="arrow-up-right" size={14} />
+              <AnimatedIcon name="arrow-up-right" size={13} />
             </HoverGroup>
             <HoverGroup href="https://linkedin.com/in/markbabatunde" external className="subtle-link">
-              <AnimatedIcon name="linkedin" size={15} />
+              <AnimatedIcon name="linkedin" size={14} />
               LinkedIn
-              <AnimatedIcon name="arrow-up-right" size={14} />
+              <AnimatedIcon name="arrow-up-right" size={13} />
             </HoverGroup>
             <HoverGroup href={APPLE_MUSIC_PROFILE_URL} external className="subtle-link">
-              <AnimatedIcon name="disc-3" size={15} />
+              <AnimatedIcon name="disc-3" size={14} />
               Apple Music
-              <AnimatedIcon name="arrow-up-right" size={14} />
+              <AnimatedIcon name="arrow-up-right" size={13} />
             </HoverGroup>
           </div>
         </section>
@@ -128,7 +148,7 @@ export default async function HomePage() {
         <section aria-labelledby="badges-heading">
           <div className="section-heading">
             <h2 id="badges-heading">Badges</h2>
-            <p className="text-sm text-muted-foreground">Tap one to flip it</p>
+            <p className="text-muted-foreground">Tap to flip</p>
           </div>
           <Badges />
         </section>
@@ -142,7 +162,7 @@ export default async function HomePage() {
             </HoverGroup>
           </div>
           {posts.length > 0 ? (
-            <div className="divide-y divide-border/70">
+            <div className="divide-y divide-border">
               {posts.map((post) => (
                 <article key={post.id} className="py-5 first:pt-1">
                   <HoverGroup href={`/blog/${post.slug}`} className="post-link">
@@ -150,10 +170,10 @@ export default async function HomePage() {
                       dateTime={post.created_at}
                       className="post-date"
                     >
-                      {format(new Date(post.created_at), "MMM d, yyyy")}
+                      {format(new Date(post.created_at), "yyyy.MM.dd")}
                     </time>
                     <div className="min-w-0">
-                      <h3 className="text-[1.05rem] font-medium tracking-tight">
+                      <h3 className="text-[0.95rem] font-medium tracking-tight">
                         {post.title}
                       </h3>
                       {post.excerpt && (
@@ -189,7 +209,7 @@ export default async function HomePage() {
           <div className="section-heading">
             <h2 id="recent-heading">Lately</h2>
           </div>
-          <div className="divide-y divide-border/70">
+          <div className="divide-y divide-border">
             {book && (
               <HoverGroup className="py-4 first:pt-1">
                 <span className="media-label">
@@ -271,9 +291,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <footer className="border-t border-border/70 pt-6 text-sm text-muted-foreground">
-          Keep Learning, Building, and Growing
-        </footer>
+        <p className="spec-label">Keep learning, building, and growing</p>
       </Reveal>
     </PageWrapper>
   )
