@@ -6,6 +6,11 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    name: "Soccer Stats Terminal",
+    url: "https://github.com/mbabatunde/soccer-stats-terminal",
+    description: "Live European soccer in the terminal: scores that update as you watch, plus a match centre with stats, lineups on a pitch, shot maps, and league tables.",
+  },
+  {
     name: "Mechanical Keyboard Lab",
     url: "https://keyboards-lab.vercel.app/",
     description: "An interactive 3D mechanical keyboard that lights up as you type.",

@@ -59,22 +59,25 @@ export function createDeveloperToken(): string | null {
   return value
 }
 
-export async function getLastPlayedSong(): Promise<RecentSong | null> {
+export const APPLE_MUSIC_PROFILE_URL = "https://music.apple.com/profile/realbabs"
+
+// Most recent first. Apple caps this endpoint at 30 tracks per request.
+export async function getRecentlyPlayedSongs(limit = 10): Promise<RecentSong[]> {
   const userToken = process.env.APPLE_MUSIC_USER_TOKEN
-  if (!userToken) return null
+  if (!userToken) return []
 
   let developerToken: string | null
   try {
     developerToken = createDeveloperToken()
   } catch (error) {
     console.error("Could not sign Apple Music developer token:", error)
-    return null
+    return []
   }
-  if (!developerToken) return null
+  if (!developerToken) return []
 
   try {
     const response = await fetch(
-      `${APPLE_MUSIC_API_URL}/me/recent/played/tracks?limit=1&types=songs`,
+      `${APPLE_MUSIC_API_URL}/me/recent/played/tracks?limit=${Math.min(limit, 30)}&types=songs`,
       {
         headers: {
           Authorization: `Bearer ${developerToken}`,
@@ -88,24 +91,39 @@ export async function getLastPlayedSong(): Promise<RecentSong | null> {
       console.error(
         `Could not load Apple Music recently played: ${response.status} ${response.statusText}`
       )
-      return null
+      return []
     }
 
     const { data } = await response.json()
-    const attributes = data?.[0]?.attributes
-    if (!attributes) return null
+    if (!Array.isArray(data)) return []
 
-    return {
-      name: attributes.name,
-      artistName: attributes.artistName,
-      albumName: attributes.albumName ?? null,
-      url: attributes.url ?? null,
-      artworkUrl: attributes.artwork?.url
-        ? attributes.artwork.url.replace("{w}", "96").replace("{h}", "96")
-        : null,
-    }
+    return data
+      .map((item: { attributes?: AppleMusicSongAttributes }) => item.attributes)
+      .filter((attributes): attributes is AppleMusicSongAttributes => Boolean(attributes))
+      .map((attributes) => ({
+        name: attributes.name,
+        artistName: attributes.artistName,
+        albumName: attributes.albumName ?? null,
+        url: attributes.url ?? null,
+        artworkUrl: attributes.artwork?.url
+          ? attributes.artwork.url.replace("{w}", "96").replace("{h}", "96")
+          : null,
+      }))
   } catch (error) {
     console.error("Could not load Apple Music recently played:", error)
-    return null
+    return []
   }
+}
+
+interface AppleMusicSongAttributes {
+  name: string
+  artistName: string
+  albumName?: string
+  url?: string
+  artwork?: { url?: string }
+}
+
+export async function getLastPlayedSong(): Promise<RecentSong | null> {
+  const [song] = await getRecentlyPlayedSongs(1)
+  return song ?? null
 }

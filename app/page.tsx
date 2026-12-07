@@ -2,8 +2,9 @@ import Link from "next/link"
 import { format } from "date-fns"
 import { AnimatedIcon, HoverGroup } from "@/components/animated-icon"
 import { AnimatedName } from "@/components/animated-name"
+import { Badges } from "@/components/badges/badges"
 import { Equalizer } from "@/components/equalizer"
-import { getLastPlayedSong } from "@/lib/apple-music"
+import { APPLE_MUSIC_PROFILE_URL, getLastPlayedSong } from "@/lib/apple-music"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectList } from "@/components/project-list"
 import { Reveal } from "@/components/reveal"
@@ -116,7 +117,20 @@ export default async function HomePage() {
               LinkedIn
               <AnimatedIcon name="arrow-up-right" size={14} />
             </HoverGroup>
+            <HoverGroup href={APPLE_MUSIC_PROFILE_URL} external className="subtle-link">
+              <AnimatedIcon name="disc-3" size={15} />
+              Apple Music
+              <AnimatedIcon name="arrow-up-right" size={14} />
+            </HoverGroup>
           </div>
+        </section>
+
+        <section aria-labelledby="badges-heading">
+          <div className="section-heading">
+            <h2 id="badges-heading">Badges</h2>
+            <p className="text-sm text-muted-foreground">Tap one to flip it</p>
+          </div>
+          <Badges />
         </section>
 
         <section aria-labelledby="writing-heading">
