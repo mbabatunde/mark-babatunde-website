@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { createContext, useCallback, useContext, useEffect, useRef } from "react"
-import { MotionConfig } from "motion/react"
+import { domAnimation, LazyMotion, MotionConfig } from "motion/react"
 import { cn } from "@/lib/utils"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right"
@@ -55,7 +55,11 @@ export function HoverGroup({ children, className, href, external }: HoverGroupPr
 
   const content = (
     <HoverGroupContext.Provider value={register}>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      {/* The icons use the lightweight `m` components; this loads just the
+          animation features they need instead of all of Motion. */}
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      </LazyMotion>
     </HoverGroupContext.Provider>
   )
 

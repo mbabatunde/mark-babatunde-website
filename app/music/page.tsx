@@ -3,8 +3,7 @@ import Link from "next/link"
 import { format } from "date-fns"
 import { Disc3 } from "lucide-react"
 import { AnimatedIcon, HoverGroup } from "@/components/animated-icon"
-import { Equalizer } from "@/components/equalizer"
-import { PageHeader } from "@/components/page-header"
+import { PageHero } from "@/components/hero"
 import { PageWrapper } from "@/components/page-wrapper"
 import {
   APPLE_MUSIC_PROFILE_URL,
@@ -15,6 +14,7 @@ import {
   type RecentSong,
 } from "@/lib/apple-music"
 import { createPublicClient } from "@/lib/supabase/public"
+import { IMAGES } from "@/lib/imagery"
 import type { Album } from "@/lib/types"
 
 // Prerendered and refreshed in the background at most once a minute.
@@ -58,10 +58,10 @@ function Artwork({ src, className }: { src: string | null; className: string }) 
       decoding="async"
       src={src}
       alt=""
-      className={`${className} border border-border bg-muted object-cover`}
+      className={`${className} media-frame bg-muted object-cover`}
     />
   ) : (
-    <span className={`${className} grid place-items-center border border-border bg-muted text-muted-foreground`}>
+    <span className={`${className} grid place-items-center bg-muted text-muted-foreground`}>
       <Disc3 className="size-1/3" strokeWidth={1.5} aria-hidden="true" />
     </span>
   )
@@ -76,72 +76,73 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
   )
 }
 
-function Deck({ song, songs }: { song: RecentSong | undefined; songs: RecentSong[] }) {
+function LastPlayed({ song, songs }: { song: RecentSong | undefined; songs: RecentSong[] }) {
   const artists = new Set(songs.map((s) => s.artistName)).size
-  const minutes = Math.round(songs.reduce((sum, s) => sum + (s.durationMs ?? 0), 0) / 60000)
   const [topGenre] = tally(songs.flatMap((s) => s.genres))
+  const stats = [
+    ["Tracks", songs.length],
+    ["Artists", artists],
+    ...(topGenre ? [["Top genre", topGenre[0]]] : []),
+  ] as const
 
   return (
-    <section aria-label={song ? "Last played" : "Apple Music"} className="panel overflow-hidden">
-      <div className="flex items-center justify-between px-6 pt-3 spec-label">
-        <span>Deck · A</span>
+    <section aria-labelledby="last-played-heading">
+      <div className="section-heading">
+        <h2 id="last-played-heading">{song ? "Last played" : "Apple Music"}</h2>
         <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="signal-led" data-live={song ? true : undefined} data-off={song ? undefined : true} />
-          {song ? "Last played" : "Offline"}
+          <span
+            aria-hidden="true"
+            className="signal-dot"
+            data-live={song ? true : undefined}
+            data-off={song ? undefined : true}
+          />
+          {song ? "Live from Apple Music" : "Offline"}
         </span>
       </div>
 
-      <div className="grid gap-6 p-6 pt-5 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
-        <Artwork src={song?.artworkUrl ?? null} className="aspect-square w-32 rounded-sm sm:w-full" />
-        <div className="flex min-w-0 flex-col justify-between gap-6">
-          {song ? (
-            <div className="min-w-0">
-              <p className="truncate text-xl font-semibold tracking-tight">
-                {song.url ? (
-                  <a href={song.url} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-border hover:underline-offset-4">
-                    {song.name}
-                  </a>
-                ) : (
-                  song.name
-                )}
-              </p>
-              <p className="mt-1 truncate text-muted-foreground">{song.artistName}</p>
-              {song.albumName && (
-                <p className="mt-2 truncate spec-label">{song.albumName}</p>
+      <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+        <Artwork src={song?.artworkUrl ?? null} className="aspect-square w-full rounded-md" />
+        {song ? (
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold tracking-[-0.01em]">
+              {song.url ? (
+                <a href={song.url} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-border hover:underline-offset-4">
+                  {song.name}
+                </a>
+              ) : (
+                song.name
               )}
-            </div>
-          ) : (
-            <div>
-              <p className="text-xl font-semibold tracking-tight">Listening on Apple Music</p>
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                The live feed is offline right now. Follow along on my profile instead.
-              </p>
-            </div>
-          )}
-
-          {songs.length > 0 && (
-            <dl className="grid grid-cols-3 gap-4 border-t border-border pt-4">
-              {[
-                ["Tracks", songs.length],
-                ["Artists", artists],
-                [topGenre ? "Genre" : "Minutes", topGenre ? topGenre[0] : minutes],
-              ].map(([label, value]) => (
-                <div key={label} className="min-w-0">
-                  <dt className="spec-label">{label}</dt>
-                  <dd className="mt-1 truncate font-mono text-sm tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-4 border-t border-border px-6 py-2.5 spec-label">
-        <span className="flex items-center gap-2.5">
-          {song && <Equalizer className="text-signal" />}
-          {song ? "Recent plays" : "music.apple.com"}
-        </span>
-        <ExternalLink href={APPLE_MUSIC_PROFILE_URL}>Profile</ExternalLink>
+            </p>
+            <p className="truncate text-muted-foreground">{song.artistName}</p>
+            {song.albumName && <p className="mt-0.5 truncate meta">{song.albumName}</p>}
+            {songs.length > 1 && (
+              <dl className="mt-4 flex gap-6">
+                {stats.map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="meta">{label}</dt>
+                    <dd className="truncate text-sm font-medium tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        ) : (
+          <div className="min-w-0">
+            <p className="font-medium">The live feed is offline right now.</p>
+            <p className="mt-1 text-sm leading-6 text-pretty text-muted-foreground">
+              Follow along on my{" "}
+              <a
+                href={APPLE_MUSIC_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline decoration-border underline-offset-4"
+              >
+                Apple Music profile
+              </a>
+              .
+            </p>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -161,7 +162,7 @@ function OnRepeat({ songs }: { songs: RecentSong[] }) {
           <li key={artist}>
             <div className="flex items-baseline justify-between gap-4 text-sm">
               <span className="truncate">{artist}</span>
-              <span className="shrink-0 font-mono text-[0.6875rem] tabular-nums text-muted-foreground">
+              <span className="shrink-0 meta-mono">
                 {String(plays).padStart(2, "0")}
               </span>
             </div>
@@ -196,14 +197,12 @@ function Shelf({ title, items }: { title: string; items: MusicCollection[] }) {
             >
               <Artwork
                 src={item.artworkUrl}
-                className="aspect-square w-full rounded-sm transition-[filter] duration-300 group-hover:brightness-110"
+                className="aspect-square w-full rounded-md transition-[filter] duration-300 group-hover:brightness-110"
               />
               <p className="mt-2.5 truncate text-sm font-medium group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
                 {item.name}
               </p>
-              <p className="mt-0.5 truncate spec-label">
-                {item.subtitle ?? item.kind}
-              </p>
+              <p className="truncate meta">{item.subtitle ?? item.kind}</p>
             </a>
           </li>
         ))}
@@ -221,6 +220,9 @@ function Tracklist({ songs }: { songs: RecentSong[] }) {
       </div>
       <ol className="divide-y divide-border">
         {songs.map((song, i) => (
+          // The same song can be played twice in a row, and this list never
+          // reorders, so its position is part of its identity.
+          // eslint-disable-next-line react-doctor/no-array-index-as-key
           <li key={`${song.url ?? song.name}-${i}`}>
             <a
               href={song.url ?? APPLE_MUSIC_PROFILE_URL}
@@ -228,10 +230,10 @@ function Tracklist({ songs }: { songs: RecentSong[] }) {
               rel="noopener noreferrer"
               className="group grid grid-cols-[1.75rem_2.25rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5"
             >
-              <span className="font-mono text-[0.6875rem] tabular-nums text-muted-foreground transition-colors group-hover:text-signal">
+              <span className="meta-mono transition-colors group-hover:text-signal">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <Artwork src={song.artworkUrl} className="size-9 rounded-[3px]" />
+              <Artwork src={song.artworkUrl} className="size-9 rounded" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
                   {song.name}
@@ -240,7 +242,7 @@ function Tracklist({ songs }: { songs: RecentSong[] }) {
                   {song.artistName}
                 </span>
               </span>
-              <span className="font-mono text-[0.6875rem] tabular-nums text-muted-foreground">
+              <span className="meta-mono">
                 {duration(song.durationMs)}
               </span>
             </a>
@@ -263,12 +265,12 @@ function AlbumLog({ albums }: { albums: Album[] }) {
           <li key={album.id}>
             <Link
               href={`/music/${album.id}`}
-              className="group grid grid-cols-[4rem_2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5"
+              className="group grid grid-cols-[4.5rem_2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5"
             >
-              <time dateTime={album.listened_at} className="post-date pt-0">
-                {format(new Date(album.listened_at), "yyyy.MM")}
+              <time dateTime={album.listened_at} className="meta-mono">
+                {format(new Date(album.listened_at), "MMM yyyy")}
               </time>
-              <Artwork src={album.cover_url} className="size-10 rounded-[3px]" />
+              <Artwork src={album.cover_url} className="size-10 rounded" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
                   {album.title}
@@ -277,7 +279,7 @@ function AlbumLog({ albums }: { albums: Album[] }) {
                   {album.artist}
                 </span>
               </span>
-              <span className="font-mono text-[0.6875rem] tabular-nums text-muted-foreground">
+              <span className="meta-mono">
                 {album.rating !== null ? `${album.rating.toFixed(1)}/5` : "—"}
               </span>
             </Link>
@@ -300,10 +302,11 @@ export default async function MusicPage() {
   const shelf = rotation.length > 0 ? rotation : recentCollections
 
   return (
-    <PageWrapper>
-      <PageHeader eyebrow="Listening log · via Apple Music" title="Music" />
+    <PageWrapper
+      hero={<PageHero image={IMAGES.speakerGrille} eyebrow="What I've been listening to on Apple Music" title="Music" />}
+    >
       <div className="space-y-16">
-        <Deck song={songs[0]} songs={songs} />
+        <LastPlayed song={songs[0]} songs={songs} />
         {songs.length > 1 && <OnRepeat songs={songs} />}
         {shelf.length > 0 && (
           <Shelf title={rotation.length > 0 ? "Heavy rotation" : "Recently started"} items={shelf} />

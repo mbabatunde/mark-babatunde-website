@@ -1,7 +1,7 @@
 "use client";
 
 import type { Variants } from "motion/react";
-import { motion, useAnimation } from "motion/react";
+import { m, useAnimation } from "motion/react";
 import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
@@ -84,11 +84,11 @@ const ArrowUpRightIcon = forwardRef<
         width={size}
         xmlns="http://www.w3.org/2000/svg"
       >
-        <motion.g animate={controls} variants={ARROW_VARIANTS}>
+        <m.g animate={controls} variants={ARROW_VARIANTS}>
           <path d="M7 7H17" />
           <path d="M17 7V17" />
           <path d="M7 17L17 7" />
-        </motion.g>
+        </m.g>
       </svg>
     </div>
   );

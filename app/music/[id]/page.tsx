@@ -1,7 +1,5 @@
 import { PageWrapper } from "@/components/page-wrapper"
 import { createPublicClient } from "@/lib/supabase/public"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { ArrowLeft, Music, Star } from "lucide-react"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -49,7 +47,7 @@ function StarRating({ rating }: { rating: number | null }) {
   const stars = [1, 2, 3, 4, 5]
   
   return (
-    <div className="flex items-center gap-1">
+    <div role="img" className="flex items-center gap-1" aria-label={rating === null ? "Not rated" : `Rated ${rating} out of 5`}>
       {stars.map((star) => {
         // Fraction of this star that should be filled (0 to 1)
         const fillFraction =
@@ -72,7 +70,7 @@ function StarRating({ rating }: { rating: number | null }) {
         )
       })}
       {rating !== null && (
-        <span className="ml-2 font-mono text-[0.6875rem] tabular-nums text-muted-foreground">{rating}/5</span>
+        <span className="meta-mono ml-2">{rating}/5</span>
       )}
     </div>
   )
@@ -93,64 +91,43 @@ export default async function AlbumPage({ params }: Props) {
 
   return (
     <PageWrapper>
-      <div className="mb-8">
-        <Button variant="ghost" size="sm" asChild className="-ml-2">
-          <Link href="/music" className="gap-2">
-            <ArrowLeft className="size-4" />
-            Back to Music
-          </Link>
-        </Button>
-      </div>
+      <Link href="/music" className="subtle-link mb-10 text-sm">
+        <ArrowLeft className="size-4" strokeWidth={1.5} aria-hidden="true" />
+        Music
+      </Link>
 
-      <div className="flex flex-col gap-8 md:flex-row md:gap-12">
-        {/* Album Cover */}
-        <div className="shrink-0">
-          <Card className="overflow-hidden rounded-sm border border-border p-0 shadow-none">
-            {album.cover_url ? (
-              <img
-                loading="eager"
-                decoding="async"
-                src={album.cover_url}
-                alt={album.title}
-                className="size-64 object-cover md:size-72"
-              />
+      <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:gap-10">
+        {album.cover_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            decoding="async"
+            src={album.cover_url}
+            alt={`Cover of ${album.title}`}
+            className="media-frame size-56 shrink-0 rounded-md bg-muted object-cover sm:size-64"
+          />
+        ) : (
+          <div className="grid size-56 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground sm:size-64">
+            <Music className="size-12" strokeWidth={1.5} aria-hidden="true" />
+          </div>
+        )}
+
+        <div className="min-w-0">
+          <p className="eyebrow">Album log · {listenedDate}</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance">{album.title}</h1>
+          <p className="mt-1 text-lg text-muted-foreground">{album.artist}</p>
+          <div className="mt-5">
+            {album.rating !== null ? (
+              <StarRating rating={album.rating} />
             ) : (
-              <div className="flex size-64 items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5 md:size-72">
-                <Music className="size-20 text-primary/50" />
-              </div>
-            )}
-          </Card>
-        </div>
-
-        {/* Album Info */}
-        <div className="flex flex-col justify-center">
-          <p className="eyebrow mb-3">Album log</p>
-          <h1 className="mb-2 text-3xl font-semibold tracking-tight">
-            {album.title}
-          </h1>
-          <p className="mb-6 text-xl text-muted-foreground">{album.artist}</p>
-
-          <div className="mb-6">
-            <p className="spec-label mb-2">Rating</p>
-            <StarRating rating={album.rating} />
-            {!album.rating && (
-              <p className="mt-1 text-sm text-muted-foreground">Not rated yet</p>
+              <p className="meta">Not rated yet</p>
             )}
           </div>
-
-          <div>
-            <p className="spec-label">Listened · {listenedDate}</p>
-          </div>
-
-          {album.notes && (
-            <div className="mt-6 border-l-2 border-signal pl-4">
-              <p className="text-sm leading-relaxed text-foreground/80">
-                {album.notes}
-              </p>
-            </div>
-          )}
         </div>
       </div>
+
+      {album.notes && (
+        <p className="mt-10 max-w-prose text-[0.9375rem] leading-7 text-pretty">{album.notes}</p>
+      )}
     </PageWrapper>
   )
 }

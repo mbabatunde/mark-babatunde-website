@@ -181,6 +181,7 @@ export function PostEditor({ post }: { post?: Post }) {
               <input
                 ref={fileInput}
                 type="file"
+                aria-label="Upload an image"
                 accept="image/*"
                 className="sr-only"
                 onChange={(event) => {

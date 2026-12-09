@@ -164,6 +164,7 @@ export default function AdminBooksPage() {
               <Field>
                 <FieldLabel>Status</FieldLabel>
                 <select
+                  aria-label="Status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value as typeof status)}
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -193,6 +194,8 @@ export default function AdminBooksPage() {
                       key={star}
                       type="button"
                       onClick={() => setRating(rating === star ? 0 : star)}
+                      aria-label={`${star} star${star === 1 ? "" : "s"}`}
+                      aria-pressed={star <= rating}
                       className="p-0.5"
                     >
                       <Star
@@ -276,6 +279,7 @@ export default function AdminBooksPage() {
                   variant="ghost"
                   size="icon"
                   onClick={() => handleEdit(book)}
+                  aria-label={`Edit ${book.title}`}
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -283,6 +287,7 @@ export default function AdminBooksPage() {
                   variant="ghost"
                   size="icon"
                   onClick={() => handleDelete(book)}
+                  aria-label={`Delete ${book.title}`}
                   className="text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />

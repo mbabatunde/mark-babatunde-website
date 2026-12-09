@@ -36,8 +36,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
   return (
     <ViewTransition default={phone ? "none" : "page-fade"}>
-      {/* The glass bars mirror this on browsers without backdrop refraction. */}
-      <div ref={ref} data-glass-source>
+      <div ref={ref}>
         {children}
       </div>
     </ViewTransition>

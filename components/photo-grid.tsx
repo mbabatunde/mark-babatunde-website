@@ -1,81 +1,64 @@
 "use client"
 
 import { useState } from "react"
-import { X, Calendar } from "lucide-react"
 import { format } from "date-fns"
-import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import type { Photo } from "@/lib/types"
 
-interface PhotoGridProps {
-  photos: Photo[]
+function photoLabel(photo: Photo) {
+  return photo.caption || (photo.taken_at ? `Photo from ${format(new Date(photo.taken_at), "MMMM d, yyyy")}` : "Photo")
 }
 
-export function PhotoGrid({ photos }: PhotoGridProps) {
-  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null)
+export function PhotoGrid({ photos }: { photos: Photo[] }) {
+  const [selected, setSelected] = useState<Photo | null>(null)
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((photo) => (
-          <button
-            key={photo.id}
-            onClick={() => setSelectedPhoto(photo)}
-            className="group w-full overflow-hidden rounded-xl bg-muted shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          >
-            <img
-              loading="lazy"
-              decoding="async"
-              src={photo.url}
-              alt={photo.caption || "Photo"}
-              className="w-full object-cover aspect-[4/5] transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-105"
-            />
-            {photo.taken_at && (
-              <div className="p-2 text-left">
-                <p className="text-xs text-muted-foreground">
-                  {format(new Date(photo.taken_at), "MMMM d, yyyy")}
-                </p>
-              </div>
-            )}
-          </button>
+          <li key={photo.id}>
+            <button
+              type="button"
+              onClick={() => setSelected(photo)}
+              className="group block w-full text-left"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo.url}
+                alt={photoLabel(photo)}
+                className="media-frame aspect-4/5 w-full rounded-md bg-muted object-cover transition-[filter] duration-300 group-hover:brightness-110"
+              />
+              {photo.taken_at && (
+                <time dateTime={photo.taken_at} className="meta mt-2 block">
+                  {format(new Date(photo.taken_at), "MMM d, yyyy")}
+                </time>
+              )}
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      {/* Lightbox */}
-      {selectedPhoto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-xl"
-          onClick={() => setSelectedPhoto(null)}
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSelectedPhoto(null)}
-            className="absolute right-4 top-4 size-10 rounded-xl"
-          >
-            <X className="size-5" />
-            <span className="sr-only">Close</span>
-          </Button>
-          
-          <div
-            className="max-h-[85vh] max-w-[90vw]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={selectedPhoto.url}
-              alt={selectedPhoto.caption || "Photo"}
-              className="max-h-[80vh] rounded-xl object-contain shadow-2xl"
-            />
-            {selectedPhoto.taken_at && (
-              <div className="mt-4 text-center">
-                <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-                  <Calendar className="size-3.5" />
-                  {format(new Date(selectedPhoto.taken_at), "MMMM d, yyyy")}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="max-w-[min(92vw,64rem)] gap-3 border-0 bg-transparent p-0 shadow-none sm:max-w-[min(92vw,64rem)] [&>button]:text-white">
+          {selected && (
+            <>
+              <DialogTitle className="sr-only">{photoLabel(selected)}</DialogTitle>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selected.url}
+                alt={photoLabel(selected)}
+                className="max-h-[80svh] w-full rounded-md object-contain"
+              />
+              <DialogDescription className="text-center text-white/80">
+                {selected.caption ??
+                  (selected.taken_at ? format(new Date(selected.taken_at), "MMMM d, yyyy") : "")}
+              </DialogDescription>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

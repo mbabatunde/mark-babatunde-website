@@ -85,24 +85,21 @@ export default async function BlogPostPage({ params }: Props) {
     <PageWrapper>
       <article className="mx-auto max-w-xl lg:max-w-2xl">
         <header className="mb-10">
-          <Link
-            href="/blog"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
+          <Link href="/blog" className="subtle-link mb-10 text-sm">
             <span aria-hidden="true">←</span>
-            Back to blog
+            Writing
           </Link>
-          <h1 className="mb-4 font-sans text-4xl font-medium leading-tight tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mb-4 text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
             {post.title}
           </h1>
           {post.excerpt && (
-            <p className="mb-5 text-lg leading-7 text-muted-foreground">
+            <p className="mb-5 text-lg leading-7 text-pretty text-muted-foreground">
               {post.excerpt}
             </p>
           )}
           <time
             dateTime={post.created_at}
-            className="text-xs text-muted-foreground"
+            className="meta-mono"
           >
             {format(new Date(post.created_at), "MMMM d, yyyy")}
           </time>

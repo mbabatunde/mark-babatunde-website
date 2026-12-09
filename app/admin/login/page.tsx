@@ -20,13 +20,19 @@ export default function AdminLoginPage() {
     setError("")
     setLoading(true)
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
-
-    if (error) {
-      setError(error.message)
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+      if (error) {
+        setError(error.message)
+        setLoading(false)
+        return
+      }
+    } catch (err) {
+      // A network failure rejects instead of returning an error.
+      setError(err instanceof Error ? err.message : "Could not sign in.")
       setLoading(false)
       return
     }

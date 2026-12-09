@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { motion } from "motion/react"
 import { Camera, Disc3, FolderOpen, LibraryBig, PenLine } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ThemeToggle } from "./theme-toggle"
@@ -16,61 +15,67 @@ const navItems = [
   { href: "/photos", label: "Photos", icon: Camera },
 ]
 
-// Quick and only lightly springy, like a needle settling on a gauge.
-const indicatorSpring = { type: "spring", bounce: 0.18, duration: 0.32 } as const
+// Pages that open on a photo. The bar starts clear on these, so it's right
+// on the first paint instead of flashing solid until the page measures.
+const HERO_PATHS = new Set(["/", "/blog", "/projects", "/books", "/music", "/photos", "/activity"])
 
-// The bar gains a hairline once content starts sliding underneath it.
-function useScrolled(threshold = 8) {
-  const [scrolled, setScrolled] = useState(false)
+const NAV_HEIGHT = 56
+
+// True while the page's photo hero is still under the bar.
+function useOverHero(pathname: string) {
+  const [pastHero, setPastHero] = useState<{ path: string; past: boolean } | null>(null)
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > threshold)
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-    return () => window.removeEventListener("scroll", update)
-  }, [threshold])
+    const hero = document.querySelector("[data-hero]")
+    if (!hero) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setPastHero({ path: pathname, past: !entry.isIntersecting }),
+      { rootMargin: `-${NAV_HEIGHT}px 0px 0px 0px` }
+    )
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [pathname])
 
-  return scrolled
+  const past = pastHero?.path === pathname && pastHero.past
+  return HERO_PATHS.has(pathname) && !past
 }
 
 export function Navigation() {
   const pathname = usePathname()
-  const scrolled = useScrolled()
-  const [hovered, setHovered] = useState<string | null>(null)
+  const overHero = useOverHero(pathname)
   // The tab tapped but not yet loaded. The selection moves to it right away
-  // instead of waiting for the new page, so the bar answers the tap instantly.
-  const [pending, setPending] = useState<string | null>(null)
-  useEffect(() => setPending(null), [pathname])
+  // instead of waiting for the new page, and is dropped once the route moves.
+  const [pending, setPending] = useState<{ href: string; from: string } | null>(null)
+  const pendingHref = pending?.from === pathname ? pending.href : null
 
   // The admin area has its own chrome.
   if (pathname.startsWith("/admin")) return null
 
-  const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`)
-  const isSelected = (href: string) => (pending ? pending === href : isActive(href))
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+  const isSelected = (href: string) => (pendingHref ? pendingHref === href : isActive(href))
   const select = (href: string) => (e: React.MouseEvent) => {
-    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setPending(href)
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      setPending({ href, from: pathname })
+    }
   }
 
   return (
     <>
       <header
-        data-scrolled={scrolled || undefined}
-        className="site-nav sticky top-0 z-50 w-full border-b border-transparent bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-colors duration-300 data-[scrolled]:border-border"
+        data-over-hero={overHero || undefined}
+        className={cn(
+          "site-nav sticky top-0 z-50 w-full border-b pt-[env(safe-area-inset-top)] transition-colors duration-200",
+          overHero
+            ? "border-transparent bg-transparent text-white"
+            : "border-border bg-background text-foreground"
+        )}
       >
         <nav className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link
-            href="/"
-            className="flex shrink-0 items-center gap-2 text-[0.8rem] font-bold uppercase tracking-[-0.01em] text-foreground"
-          >
-            <span aria-hidden="true" className="signal-led" />
+          <Link href="/" className="shrink-0 text-[0.9375rem] font-semibold tracking-[-0.01em]">
             Mark Babatunde
           </Link>
           {/* Phones get the bottom tab bar instead. */}
-          <div
-            className="ml-auto hidden items-center sm:flex"
-            onPointerLeave={() => setHovered(null)}
-          >
+          <div className="ml-auto hidden items-center gap-1 sm:flex">
             {navItems.map((item) => {
               const active = isSelected(item.href)
               return (
@@ -79,29 +84,25 @@ export function Navigation() {
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
                   onClick={select(item.href)}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType === "mouse") setHovered(item.href)
-                  }}
                   className={cn(
-                    "relative whitespace-nowrap px-2.5 py-2 font-mono text-[0.6875rem] uppercase tracking-[0.1em] transition-colors",
-                    active || hovered === item.href
-                      ? "text-foreground"
-                      : "text-muted-foreground"
+                    "relative whitespace-nowrap px-2.5 py-2 text-sm transition-colors",
+                    active
+                      ? "font-medium"
+                      : overHero
+                        ? "text-white/75 hover:text-white"
+                        : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-indicator"
-                      className="absolute inset-x-2.5 -bottom-[0.6875rem] h-px bg-signal"
-                      transition={indicatorSpring}
-                    />
-                  )}
+                  {/* Moves instantly: tab switches shouldn't animate. */}
+                  {active && <span aria-hidden="true" className="absolute inset-x-2.5 -bottom-2.25 h-0.5 bg-signal" />}
                   {item.label}
                 </Link>
               )
             })}
           </div>
-          <ThemeToggle />
+          <ThemeToggle
+            className={overHero ? "text-white/80 hover:bg-white/10 hover:text-white" : undefined}
+          />
         </nav>
       </header>
 
@@ -119,18 +120,12 @@ export function Navigation() {
               aria-current={isActive(item.href) ? "page" : undefined}
               onClick={select(item.href)}
               className={cn(
-                "relative flex flex-1 touch-manipulation flex-col items-center justify-center gap-1 font-mono text-[0.6rem] uppercase tracking-[0.08em] transition-[color,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-95",
-                active ? "text-foreground" : "text-muted-foreground"
+                "relative flex flex-1 touch-manipulation flex-col items-center justify-center gap-1 text-[0.6875rem] transition-[color,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-95",
+                active ? "font-medium text-foreground" : "text-muted-foreground"
               )}
             >
-              {active && (
-                <motion.span
-                  layoutId="tab-indicator"
-                  className="absolute inset-x-4 top-0 h-0.5 bg-signal"
-                  transition={indicatorSpring}
-                />
-              )}
-              <Icon className="size-5" strokeWidth={active ? 2 : 1.6} />
+              {active && <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 bg-signal" />}
+              <Icon className="size-5" strokeWidth={active ? 2 : 1.5} aria-hidden="true" />
               <span>{item.label}</span>
             </Link>
           )

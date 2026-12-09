@@ -164,8 +164,10 @@ export default function AdminPhotosPage() {
                 />
               </div>
               <button
+                type="button"
+                aria-label={photo.caption ? `Delete photo: ${photo.caption}` : "Delete photo"}
                 onClick={() => handleDelete(photo)}
-                className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5 opacity-0 transition-opacity group-hover:opacity-100"
+                className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
               >
                 <Trash2 className="h-4 w-4 text-destructive" />
               </button>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter_Tight, Geist_Mono } from 'next/font/google'
+import { Inter, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Navigation } from '@/components/navigation'
@@ -7,8 +7,7 @@ import { PageTransition } from '@/components/page-transition'
 import { ViewTransitionNoiseFilter } from '@/components/view-transition-noise-filter'
 import './globals.css'
 
-// Inter Tight stands in for Neue Montreal: a tight, neutral grotesk.
-const sans = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight' })
+const sans = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {

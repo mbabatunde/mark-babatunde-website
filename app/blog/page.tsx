@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { format } from "date-fns"
 import type { Metadata } from "next"
-import { PageHeader } from "@/components/page-header"
+import { PageHero } from "@/components/hero"
+import { IMAGES } from "@/lib/imagery"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPosts } from "@/lib/posts"
@@ -66,8 +67,7 @@ export default async function BlogPage() {
   const posts = await getPosts()
 
   return (
-    <PageWrapper>
-      <PageHeader eyebrow="Notes on software, design & the web" title="Writing" />
+    <PageWrapper hero={<PageHero image={IMAGES.brushedMetal} eyebrow="Notes on software, design & the web" title="Writing" />}>
 
       {posts.length > 0 ? (
         <div className="divide-y divide-border/70">

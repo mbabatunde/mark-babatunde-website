@@ -166,8 +166,7 @@ export async function getActivities(limit = 30): Promise<StravaActivity[]> {
 }
 
 export async function getAthleteStats() {
-  const tokens = await getStoredTokens()
-  const accessToken = await getValidAccessToken()
+  const [tokens, accessToken] = await Promise.all([getStoredTokens(), getValidAccessToken()])
 
   if (!accessToken || !tokens?.athlete_id) {
     return null
@@ -216,19 +215,4 @@ export function formatPace(metersPerSecond: number): string {
   const mins = Math.floor(minutesPerKm)
   const secs = Math.round((minutesPerKm - mins) * 60)
   return `${mins}:${secs.toString().padStart(2, "0")} /km`
-}
-
-export function getActivityIcon(type: string): string {
-  const icons: Record<string, string> = {
-    Run: "🏃",
-    Ride: "🚴",
-    Swim: "🏊",
-    Walk: "🚶",
-    Hike: "🥾",
-    WeightTraining: "🏋️",
-    Workout: "💪",
-    Yoga: "🧘",
-    default: "🏃",
-  }
-  return icons[type] || icons.default
 }

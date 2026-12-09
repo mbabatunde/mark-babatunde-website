@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useAnimation } from "motion/react";
+import { m, useAnimation } from "motion/react";
 import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 import { cn } from "@/lib/utils";
@@ -70,7 +70,7 @@ const Disc3Icon = forwardRef<Disc3IconHandle, Disc3IconProps>(
           <circle cx="12" cy="12" r="10" />
           <circle cx="12" cy="12" r="2" />
 
-          <motion.g
+          <m.g
             animate={controls}
             style={{ transformOrigin: "12px 12px" }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
@@ -81,7 +81,7 @@ const Disc3Icon = forwardRef<Disc3IconHandle, Disc3IconProps>(
           >
             <path d="M6 12c0-1.7.7-3.2 1.8-4.2" />
             <path d="M18 12c0 1.7-.7 3.2-1.8 4.2" />
-          </motion.g>
+          </m.g>
         </svg>
       </div>
     );

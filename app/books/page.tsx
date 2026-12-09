@@ -1,9 +1,9 @@
-import { PageHeader } from "@/components/page-header"
+import { PageHero } from "@/components/hero"
+import { IMAGES } from "@/lib/imagery"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createPublicClient } from "@/lib/supabase/public"
 import { BookList } from "@/components/book-list"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { BookOpen } from "lucide-react"
 import type { Metadata } from "next"
 import type { Book } from "@/lib/types"
@@ -25,6 +25,24 @@ async function getBooks(): Promise<Book[]> {
   return data || []
 }
 
+function BookSection({
+  title,
+  books,
+  ...listProps
+}: { title: string } & React.ComponentProps<typeof BookList>) {
+  if (books.length === 0) return null
+  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+  return (
+    <section aria-labelledby={id}>
+      <div className="section-heading">
+        <h2 id={id}>{title}</h2>
+        <span className="meta-mono">{books.length}</span>
+      </div>
+      <BookList books={books} {...listProps} />
+    </section>
+  )
+}
+
 export default async function BooksPage() {
   const books = await getBooks()
   
@@ -36,73 +54,26 @@ export default async function BooksPage() {
   const dropped = books.filter((b) => b.status === "dropped")
 
   return (
-    <PageWrapper>
-      <PageHeader eyebrow="Tracking what I read throughout the year" title="Books" />
+    <PageWrapper hero={<PageHero image={IMAGES.whiteMesh} eyebrow="Tracking what I read throughout the year" title="Books" />}>
 
-      {reading.length > 0 && (
-        <section className="mb-10">
-          <div className="mb-4 flex items-center gap-2">
-            <h2 className="section-title">Currently Reading</h2>
-            <Badge variant="default" className="gap-1">
-              <span className="size-1.5 animate-pulse rounded-full bg-white" />
-              {reading.length}
-            </Badge>
-          </div>
-          <BookList books={reading} />
-        </section>
-      )}
-
-      {completed.length > 0 && (
-        <section className="mb-10">
-          <div className="mb-4 flex items-center gap-2">
-            <h2 className="section-title">Read in {currentYear}</h2>
-            <Badge variant="secondary">{completed.length} books</Badge>
-          </div>
-          <BookList books={completed} />
-        </section>
-      )}
-
-      {wantToRead.length > 0 && (
-        <section className="mb-10">
-          <div className="mb-4 flex items-center gap-2">
-            <h2 className="section-title">Want to Read</h2>
-            <Badge variant="outline">{wantToRead.length}</Badge>
-          </div>
-          <BookList books={wantToRead} />
-        </section>
-      )}
-
-      {previousYears.length > 0 && (
-        <section className="mb-10">
-          <h2 className="section-title mb-4">Previous Years</h2>
-          <BookList books={previousYears} showYear />
-        </section>
-      )}
-
-      {dropped.length > 0 && (
-        <section className="mb-10">
-          <div className="mb-4 flex items-center gap-2">
-            <h2 className="section-title">Dropped</h2>
-            <Badge className="border-red-200 bg-red-100 text-red-700 hover:bg-red-100 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-300">
-              {dropped.length}
-            </Badge>
-          </div>
-          <BookList books={dropped} variant="dropped" />
-        </section>
-      )}
-
-      {books.length === 0 && (
-        <Card className="border-dashed bg-transparent">
-          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-muted">
-              <BookOpen className="size-6 text-muted-foreground" />
-            </div>
-            <p className="mb-1 font-medium">No books yet</p>
-            <p className="text-sm text-muted-foreground">
-              Start tracking your reading journey.
-            </p>
-          </CardContent>
-        </Card>
+      {books.length > 0 ? (
+        <div className="space-y-14">
+          <BookSection title="Currently reading" books={reading} />
+          <BookSection title={`Read in ${currentYear}`} books={completed} />
+          <BookSection title="Want to read" books={wantToRead} />
+          <BookSection title="Previous years" books={previousYears} showYear />
+          <BookSection title="Dropped" books={dropped} variant="dropped" />
+        </div>
+      ) : (
+        <Empty className="border border-dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <BookOpen aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle>No books yet</EmptyTitle>
+            <EmptyDescription>Books will show up here as I log them.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
     </PageWrapper>
   )

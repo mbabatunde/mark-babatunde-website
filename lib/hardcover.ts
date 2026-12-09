@@ -56,8 +56,13 @@ export async function searchBooks(query: string): Promise<HardcoverBook[]> {
       }),
     })
 
+    if (!response.ok) {
+      console.error(`HardCover API error: ${response.status} ${response.statusText}`)
+      return []
+    }
+
     const data = await response.json()
-    
+
     if (data.errors) {
       console.error("HardCover API error:", data.errors)
       return []

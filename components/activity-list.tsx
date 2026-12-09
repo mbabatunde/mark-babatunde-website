@@ -1,105 +1,31 @@
 import { formatDistanceToNow } from "date-fns"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Clock, MapPin, TrendingUp, Heart } from "lucide-react"
-import {
-  formatDistance,
-  formatDuration,
-  formatPace,
-  getActivityIcon,
-  type StravaActivity,
-} from "@/lib/strava"
+import { formatDistance, formatDuration, formatPace, type StravaActivity } from "@/lib/strava"
 
-interface ActivityListProps {
-  activities: StravaActivity[]
+function details(activity: StravaActivity) {
+  const parts = [formatDistance(activity.distance), formatDuration(activity.moving_time)]
+  if (activity.type === "Run" || activity.type === "Walk") parts.push(`${formatPace(activity.average_speed)} /km`)
+  if (activity.total_elevation_gain > 0) parts.push(`${activity.total_elevation_gain.toFixed(0)} m up`)
+  if (activity.average_heartrate) parts.push(`${Math.round(activity.average_heartrate)} bpm avg`)
+  return parts
 }
 
-export function ActivityList({ activities }: ActivityListProps) {
+export function ActivityList({ activities }: { activities: StravaActivity[] }) {
   return (
-    <div className="space-y-3">
+    <ul className="divide-y divide-border">
       {activities.map((activity) => (
-        <Card key={activity.id} className="overflow-hidden border-0 bg-card/50 py-0 shadow-none transition-all hover:bg-card hover:shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-lg">
-                  {getActivityIcon(activity.type)}
-                </div>
-                <div>
-                  <h3 className="font-medium text-foreground">{activity.name}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {formatDistanceToNow(new Date(activity.start_date_local), {
-                      addSuffix: true,
-                    })}
-                  </p>
-                </div>
-              </div>
-              <Badge variant="secondary" className="shrink-0 text-xs">
-                {activity.type}
-              </Badge>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="flex items-center gap-2">
-                <MapPin className="size-3.5 text-muted-foreground" />
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Distance</p>
-                  <p className="font-semibold text-foreground">
-                    {formatDistance(activity.distance)}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="size-3.5 text-muted-foreground" />
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Duration</p>
-                  <p className="font-semibold text-foreground">
-                    {formatDuration(activity.moving_time)}
-                  </p>
-                </div>
-              </div>
-              {(activity.type === "Run" || activity.type === "Walk") && (
-                <div className="flex items-center gap-2">
-                  <span className="size-3.5 text-center text-[10px] font-bold text-muted-foreground">/km</span>
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Pace</p>
-                    <p className="font-semibold text-foreground">
-                      {formatPace(activity.average_speed)}
-                    </p>
-                  </div>
-                </div>
-              )}
-              {activity.total_elevation_gain > 0 && (
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="size-3.5 text-muted-foreground" />
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Elevation</p>
-                    <p className="font-semibold text-foreground">
-                      {activity.total_elevation_gain.toFixed(0)} m
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {activity.average_heartrate && (
-              <div className="mt-3 flex items-center gap-4 border-t border-border/50 pt-3">
-                <div className="flex items-center gap-1.5">
-                  <Heart className="size-3.5 fill-red-500 text-red-500" />
-                  <span className="text-sm text-muted-foreground">
-                    {Math.round(activity.average_heartrate)} bpm avg
-                  </span>
-                </div>
-                {activity.max_heartrate && (
-                  <span className="text-sm text-muted-foreground">
-                    {Math.round(activity.max_heartrate)} bpm max
-                  </span>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <li key={activity.id} className="py-4 first:pt-1">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 className="truncate text-[0.9375rem] font-medium">{activity.name}</h3>
+            <span className="meta shrink-0">{activity.type}</span>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+            {details(activity).join(" · ")}
+          </p>
+          <time dateTime={activity.start_date_local} className="meta mt-1 block">
+            {formatDistanceToNow(new Date(activity.start_date_local), { addSuffix: true })}
+          </time>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

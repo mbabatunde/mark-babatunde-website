@@ -71,6 +71,7 @@ export function AppleMusicConnect({ developerToken }: { developerToken: string }
             restart or redeploy.
           </p>
           <textarea
+            aria-label="Apple Music user token"
             readOnly
             value={userToken}
             rows={4}

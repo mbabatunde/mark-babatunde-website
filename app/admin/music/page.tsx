@@ -18,7 +18,7 @@ export default function AdminMusicPage() {
   const [artist, setArtist] = useState("")
   const [coverUrl, setCoverUrl] = useState("")
   const [appleMusicUrl, setAppleMusicUrl] = useState("")
-  const [listenedAt, setListenedAt] = useState(new Date().toISOString().split("T")[0])
+  const [listenedAt, setListenedAt] = useState(() => new Date().toISOString().split("T")[0])
   const [notes, setNotes] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -214,14 +214,18 @@ export default function AdminMusicPage() {
                   </div>
                 )}
               </div>
-              <div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+              <div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 <button
+                  type="button"
+                  aria-label={`Edit ${album.title}`}
                   onClick={() => handleEdit(album)}
                   className="rounded-full bg-background/80 p-1.5"
                 >
                   <Pencil className="h-4 w-4 text-foreground" />
                 </button>
                 <button
+                  type="button"
+                  aria-label={`Delete ${album.title}`}
                   onClick={() => handleDelete(album)}
                   className="rounded-full bg-background/80 p-1.5"
                 >
