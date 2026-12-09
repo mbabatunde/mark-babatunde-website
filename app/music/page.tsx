@@ -1,20 +1,15 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { format } from "date-fns"
-import { Disc3 } from "lucide-react"
-import { AnimatedIcon, HoverGroup } from "@/components/animated-icon"
-import { PageHero } from "@/components/hero"
 import { PageWrapper } from "@/components/page-wrapper"
+import { Note, Row, Rows, Section, Sections } from "@/components/section"
 import {
   APPLE_MUSIC_PROFILE_URL,
   getHeavyRotation,
   getRecentlyPlayedCollections,
   getRecentlyPlayedSongs,
-  type MusicCollection,
   type RecentSong,
 } from "@/lib/apple-music"
 import { createPublicClient } from "@/lib/supabase/public"
-import { IMAGES } from "@/lib/imagery"
 import type { Album } from "@/lib/types"
 
 // Prerendered and refreshed in the background at most once a minute.
@@ -27,10 +22,7 @@ export const metadata: Metadata = {
 
 async function getAlbumLog(): Promise<Album[]> {
   const supabase = createPublicClient()
-  const { data, error } = await supabase
-    .from("albums")
-    .select("*")
-    .order("listened_at", { ascending: false })
+  const { data, error } = await supabase.from("albums").select("*").order("listened_at", { ascending: false })
   if (error) console.error("Could not load the album log:", error.message)
   return data || []
 }
@@ -45,248 +37,70 @@ function tally(values: string[]) {
 }
 
 function duration(ms: number | null) {
-  if (!ms) return "–:––"
+  if (!ms) return null
   const seconds = Math.round(ms / 1000)
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
 }
 
-function Artwork({ src, className }: { src: string | null; className: string }) {
-  return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      loading="lazy"
-      decoding="async"
-      src={src}
-      alt=""
-      className={`${className} media-frame bg-muted object-cover`}
-    />
-  ) : (
-    <span className={`${className} grid place-items-center bg-muted text-muted-foreground`}>
-      <Disc3 className="size-1/3" strokeWidth={1.5} aria-hidden="true" />
-    </span>
-  )
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`
 }
 
-function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <HoverGroup href={href} external className="subtle-link">
-      {children}
-      <AnimatedIcon name="arrow-up-right" size={13} />
-    </HoverGroup>
-  )
-}
-
-function LastPlayed({ song, songs }: { song: RecentSong | undefined; songs: RecentSong[] }) {
-  const artists = new Set(songs.map((s) => s.artistName)).size
-  const [topGenre] = tally(songs.flatMap((s) => s.genres))
-  const stats = [
-    ["Tracks", songs.length],
-    ["Artists", artists],
-    ...(topGenre ? [["Top genre", topGenre[0]]] : []),
-  ] as const
-
-  return (
-    <section aria-labelledby="last-played-heading">
-      <div className="section-heading">
-        <h2 id="last-played-heading">{song ? "Last played" : "Apple Music"}</h2>
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="signal-dot"
-            data-live={song ? true : undefined}
-            data-off={song ? undefined : true}
+function Now({ songs }: { songs: RecentSong[] }) {
+  const [song] = songs
+  if (!song) {
+    return (
+      <Section title="Now">
+        <Rows>
+          <Row
+            href={APPLE_MUSIC_PROFILE_URL}
+            title="Apple Music"
+            description="the live feed is offline, follow along on my profile"
+            meta="@realbabs"
           />
-          {song ? "Live from Apple Music" : "Offline"}
-        </span>
-      </div>
+        </Rows>
+      </Section>
+    )
+  }
 
-      <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
-        <Artwork src={song?.artworkUrl ?? null} className="aspect-square w-full rounded-md" />
-        {song ? (
-          <div className="min-w-0">
-            <p className="truncate text-lg font-semibold tracking-[-0.01em]">
-              {song.url ? (
-                <a href={song.url} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-border hover:underline-offset-4">
-                  {song.name}
-                </a>
-              ) : (
-                song.name
-              )}
-            </p>
-            <p className="truncate text-muted-foreground">{song.artistName}</p>
-            {song.albumName && <p className="mt-0.5 truncate meta">{song.albumName}</p>}
-            {songs.length > 1 && (
-              <dl className="mt-4 flex gap-6">
-                {stats.map(([label, value]) => (
-                  <div key={label} className="min-w-0">
-                    <dt className="meta">{label}</dt>
-                    <dd className="truncate text-sm font-medium tabular-nums">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-        ) : (
-          <div className="min-w-0">
-            <p className="font-medium">The live feed is offline right now.</p>
-            <p className="mt-1 text-sm leading-6 text-pretty text-muted-foreground">
-              Follow along on my{" "}
-              <a
-                href={APPLE_MUSIC_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground underline decoration-border underline-offset-4"
-              >
-                Apple Music profile
-              </a>
-              .
-            </p>
-          </div>
+  const [topGenre] = tally(songs.flatMap((s) => s.genres))
+  const artists = new Set(songs.map((s) => s.artistName)).size
+  return (
+    <Section title="Now">
+      <div className="flex items-start gap-4">
+        {song.artworkUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={song.artworkUrl}
+            alt=""
+            width={64}
+            height={64}
+            decoding="async"
+            className="media-frame size-16 shrink-0 rounded-md bg-muted object-cover"
+          />
         )}
+        <div className="min-w-0">
+          <p className="truncate">
+            {song.url ? (
+              <a href={song.url} target="_blank" rel="noopener noreferrer" className="row-link">
+                {song.name}
+              </a>
+            ) : (
+              song.name
+            )}
+          </p>
+          <p className="truncate text-muted-foreground">
+            {song.artistName}
+            {song.albumName && `, ${song.albumName}`}
+          </p>
+          {songs.length > 1 && (
+            <p className="tabular mt-2 text-muted-foreground">
+              {[plural(songs.length, "track"), plural(artists, "artist"), topGenre?.[0]].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </div>
       </div>
-    </section>
-  )
-}
-
-function OnRepeat({ songs }: { songs: RecentSong[] }) {
-  const artists = tally(songs.map((s) => s.artistName)).slice(0, 5)
-  const most = artists[0]?.[1] ?? 1
-  return (
-    <section aria-labelledby="on-repeat-heading">
-      <div className="section-heading">
-        <h2 id="on-repeat-heading">On repeat</h2>
-        <p className="text-muted-foreground">Last {songs.length} plays</p>
-      </div>
-      <ol className="space-y-3.5">
-        {artists.map(([artist, plays], i) => (
-          <li key={artist}>
-            <div className="flex items-baseline justify-between gap-4 text-sm">
-              <span className="truncate">{artist}</span>
-              <span className="shrink-0 meta-mono">
-                {String(plays).padStart(2, "0")}
-              </span>
-            </div>
-            <div className="mt-1.5 h-[3px] rounded-full bg-muted">
-              <div
-                className={`h-full rounded-full ${i === 0 ? "bg-signal" : "bg-foreground/60"}`}
-                style={{ width: `${(plays / most) * 100}%` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-function Shelf({ title, items }: { title: string; items: MusicCollection[] }) {
-  return (
-    <section aria-labelledby="shelf-heading">
-      <div className="section-heading">
-        <h2 id="shelf-heading">{title}</h2>
-        <p className="text-muted-foreground">{items.length} titles</p>
-      </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
-        {items.map((item) => (
-          <li key={`${item.kind}-${item.id}`} className="min-w-0">
-            <a
-              href={item.url ?? APPLE_MUSIC_PROFILE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group block"
-            >
-              <Artwork
-                src={item.artworkUrl}
-                className="aspect-square w-full rounded-md transition-[filter] duration-300 group-hover:brightness-110"
-              />
-              <p className="mt-2.5 truncate text-sm font-medium group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
-                {item.name}
-              </p>
-              <p className="truncate meta">{item.subtitle ?? item.kind}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function Tracklist({ songs }: { songs: RecentSong[] }) {
-  return (
-    <section aria-labelledby="recent-tracks-heading">
-      <div className="section-heading">
-        <h2 id="recent-tracks-heading">Recently played</h2>
-        <ExternalLink href={APPLE_MUSIC_PROFILE_URL}>Apple Music</ExternalLink>
-      </div>
-      <ol className="divide-y divide-border">
-        {songs.map((song, i) => (
-          // The same song can be played twice in a row, and this list never
-          // reorders, so its position is part of its identity.
-          // eslint-disable-next-line react-doctor/no-array-index-as-key
-          <li key={`${song.url ?? song.name}-${i}`}>
-            <a
-              href={song.url ?? APPLE_MUSIC_PROFILE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group grid grid-cols-[1.75rem_2.25rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5"
-            >
-              <span className="meta-mono transition-colors group-hover:text-signal">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <Artwork src={song.artworkUrl} className="size-9 rounded" />
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-medium group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
-                  {song.name}
-                </span>
-                <span className="block truncate text-[0.8rem] text-muted-foreground">
-                  {song.artistName}
-                </span>
-              </span>
-              <span className="meta-mono">
-                {duration(song.durationMs)}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-function AlbumLog({ albums }: { albums: Album[] }) {
-  return (
-    <section aria-labelledby="album-log-heading">
-      <div className="section-heading">
-        <h2 id="album-log-heading">Album log</h2>
-        <p className="text-muted-foreground">{albums.length} entries</p>
-      </div>
-      <ol className="divide-y divide-border">
-        {albums.map((album) => (
-          <li key={album.id}>
-            <Link
-              href={`/music/${album.id}`}
-              className="group grid grid-cols-[4.5rem_2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5"
-            >
-              <time dateTime={album.listened_at} className="meta-mono">
-                {format(new Date(album.listened_at), "MMM yyyy")}
-              </time>
-              <Artwork src={album.cover_url} className="size-10 rounded" />
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-medium group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
-                  {album.title}
-                </span>
-                <span className="block truncate text-[0.8rem] text-muted-foreground">
-                  {album.artist}
-                </span>
-              </span>
-              <span className="meta-mono">
-                {album.rating !== null ? `${album.rating.toFixed(1)}/5` : "—"}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
+    </Section>
   )
 }
 
@@ -300,20 +114,84 @@ export default async function MusicPage() {
   // Heavy rotation needs a few weeks of history; until then, show what was
   // started most recently.
   const shelf = rotation.length > 0 ? rotation : recentCollections
+  const onRepeat = tally(songs.map((s) => s.artistName)).slice(0, 5)
 
   return (
-    <PageWrapper
-      hero={<PageHero image={IMAGES.speakerGrille} eyebrow="What I've been listening to on Apple Music" title="Music" />}
-    >
-      <div className="space-y-16">
-        <LastPlayed song={songs[0]} songs={songs} />
-        {songs.length > 1 && <OnRepeat songs={songs} />}
-        {shelf.length > 0 && (
-          <Shelf title={rotation.length > 0 ? "Heavy rotation" : "Recently started"} items={shelf} />
+    <PageWrapper title="Music">
+      <Sections>
+        <Section>
+          <Note>
+            What I&apos;ve been listening to, live from{" "}
+            <a href={APPLE_MUSIC_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="text-link text-foreground">
+              Apple Music
+            </a>
+            , and a log of albums worth writing down.
+          </Note>
+        </Section>
+
+        <Now songs={songs} />
+
+        {songs.length > 1 && (
+          <Section title="On repeat">
+            <Rows>
+              {onRepeat.map(([artist, plays]) => (
+                <Row key={artist} title={artist} meta={plural(plays, "play")} />
+              ))}
+            </Rows>
+          </Section>
         )}
-        {songs.length > 1 && <Tracklist songs={songs.slice(0, 20)} />}
-        {albums.length > 0 && <AlbumLog albums={albums} />}
-      </div>
+
+        {shelf.length > 0 && (
+          <Section title={rotation.length > 0 ? "Rotation" : "Started"}>
+            <Rows>
+              {shelf.map((item) => (
+                <Row
+                  key={`${item.kind}-${item.id}`}
+                  href={item.url ?? APPLE_MUSIC_PROFILE_URL}
+                  title={item.name}
+                  description={item.subtitle}
+                  meta={item.kind[0].toUpperCase() + item.kind.slice(1)}
+                />
+              ))}
+            </Rows>
+          </Section>
+        )}
+
+        {songs.length > 1 && (
+          <Section title="Recent">
+            <Rows>
+              {songs.slice(1, 20).map((song, i) => (
+                <Row
+                  // The same song can be played twice in a row, and this list
+                  // never reorders, so its position is part of its identity.
+                  // eslint-disable-next-line react-doctor/no-array-index-as-key
+                  key={`${song.url ?? song.name}-${i}`}
+                  href={song.url ?? APPLE_MUSIC_PROFILE_URL}
+                  title={song.name}
+                  description={song.artistName}
+                  meta={duration(song.durationMs)}
+                />
+              ))}
+            </Rows>
+          </Section>
+        )}
+
+        {albums.length > 0 && (
+          <Section title="Album log">
+            <Rows>
+              {albums.map((album) => (
+                <Row
+                  key={album.id}
+                  href={`/music/${album.id}`}
+                  title={album.title}
+                  description={album.artist}
+                  meta={<time dateTime={album.listened_at}>{format(new Date(album.listened_at), "MMM yyyy")}</time>}
+                />
+              ))}
+            </Rows>
+          </Section>
+        )}
+      </Sections>
     </PageWrapper>
   )
 }

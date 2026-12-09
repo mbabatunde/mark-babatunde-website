@@ -1,9 +1,9 @@
 "use client"
 
 import { useTheme } from "next-themes"
-import { Moon, Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
 
+// A small half-filled disc: the filled side flips with the theme.
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme()
 
@@ -12,12 +12,14 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className={cn(
-        "relative grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+        "-mr-1.5 grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground",
         className
       )}
     >
-      <Sun className="size-4 transition-transform dark:scale-0" strokeWidth={1.5} aria-hidden="true" />
-      <Moon className="absolute size-4 scale-0 transition-transform dark:scale-100" strokeWidth={1.5} aria-hidden="true" />
+      <svg viewBox="0 0 16 16" className="size-3.5 transition-transform duration-300 dark:rotate-180" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
+        <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" />
+      </svg>
       <span className="sr-only">Toggle theme</span>
     </button>
   )

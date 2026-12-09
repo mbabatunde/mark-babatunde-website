@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
-import { Navigation } from '@/components/navigation'
 import { PageTransition } from '@/components/page-transition'
 import { ViewTransitionNoiseFilter } from '@/components/view-transition-noise-filter'
 import './globals.css'
@@ -36,9 +35,11 @@ export const metadata: Metadata = {
   },
 }
 
-// Lets the mobile tab bar sit above the home indicator via safe-area insets.
 export const viewport: Viewport = {
-  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fdfdfc' },
+    { media: '(prefers-color-scheme: dark)', color: '#111110' },
+  ],
 }
 
 export default function RootLayout({
@@ -53,10 +54,9 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="font-sans antialiased min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+      <body className="font-sans antialiased">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <ViewTransitionNoiseFilter />
-          <Navigation />
           <PageTransition>{children}</PageTransition>
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}

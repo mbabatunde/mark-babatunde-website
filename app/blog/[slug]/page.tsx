@@ -3,7 +3,6 @@ import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
 import { format } from "date-fns"
-import Link from "next/link"
 import type { Metadata } from "next"
 import type { Post } from "@/lib/types"
 import { MarkdownContent } from "@/components/mdx-content"
@@ -82,32 +81,15 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   return (
-    <PageWrapper>
-      <article className="mx-auto max-w-xl lg:max-w-2xl">
-        <header className="mb-10">
-          <Link href="/blog" className="subtle-link mb-10 text-sm">
-            <span aria-hidden="true">←</span>
-            Writing
-          </Link>
-          <h1 className="mb-4 text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
-            {post.title}
-          </h1>
-          {post.excerpt && (
-            <p className="mb-5 text-lg leading-7 text-pretty text-muted-foreground">
-              {post.excerpt}
-            </p>
-          )}
-          <time
-            dateTime={post.created_at}
-            className="meta-mono"
-          >
-            {format(new Date(post.created_at), "MMMM d, yyyy")}
+    <PageWrapper parents={[{ href: "/blog", label: "Writing" }]}>
+      <article>
+        <header className="mb-8 flex items-baseline justify-between gap-4">
+          <h1 className="text-pretty">{post.title}</h1>
+          <time dateTime={post.created_at} className="tabular shrink-0 text-muted-foreground">
+            {format(new Date(post.created_at), "d MMMM, yyyy")}
           </time>
         </header>
-
-        <div className="prose max-w-none">
-          <MarkdownContent content={post.content} />
-        </div>
+        <MarkdownContent content={post.content} />
       </article>
     </PageWrapper>
   )

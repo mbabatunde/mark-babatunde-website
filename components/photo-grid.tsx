@@ -14,7 +14,7 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {photos.map((photo) => (
           <li key={photo.id}>
             <button
@@ -28,10 +28,10 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
                 decoding="async"
                 src={photo.url}
                 alt={photoLabel(photo)}
-                className="media-frame aspect-4/5 w-full rounded-md bg-muted object-cover transition-[filter] duration-300 group-hover:brightness-110"
+                className="media-frame aspect-4/5 w-full rounded-sm bg-muted object-cover transition-opacity duration-200 group-hover:opacity-90"
               />
               {photo.taken_at && (
-                <time dateTime={photo.taken_at} className="meta mt-2 block">
+                <time dateTime={photo.taken_at} className="tabular mt-1.5 block text-[0.8125rem] text-muted-foreground">
                   {format(new Date(photo.taken_at), "MMM d, yyyy")}
                 </time>
               )}

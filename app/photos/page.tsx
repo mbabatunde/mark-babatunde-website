@@ -1,11 +1,8 @@
-import { PageHero } from "@/components/hero"
-import { IMAGES } from "@/lib/imagery"
-import { PageWrapper } from "@/components/page-wrapper"
-import { createPublicClient } from "@/lib/supabase/public"
-import { PhotoGrid } from "@/components/photo-grid"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Camera } from "lucide-react"
 import type { Metadata } from "next"
+import { PageWrapper } from "@/components/page-wrapper"
+import { PhotoGrid } from "@/components/photo-grid"
+import { Note, Section, Sections } from "@/components/section"
+import { createPublicClient } from "@/lib/supabase/public"
 import type { Photo } from "@/lib/types"
 
 // Prerendered and refreshed in the background at most once a minute.
@@ -18,10 +15,8 @@ export const metadata: Metadata = {
 
 async function getPhotos(): Promise<Photo[]> {
   const supabase = createPublicClient()
-  const { data } = await supabase
-    .from("photos")
-    .select("*")
-    .order("taken_at", { ascending: false })
+  const { data, error } = await supabase.from("photos").select("*").order("taken_at", { ascending: false })
+  if (error) console.error("Could not load photos:", error.message)
   return data || []
 }
 
@@ -29,21 +24,17 @@ export default async function PhotosPage() {
   const photos = await getPhotos()
 
   return (
-    <PageWrapper hero={<PageHero image={IMAGES.lens} eyebrow="A collection of moments captured through my lens" title="Photos" />}>
-
-      {photos.length > 0 ? (
-        <PhotoGrid photos={photos} />
-      ) : (
-        <Empty className="border border-dashed">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Camera aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>No photos yet</EmptyTitle>
-            <EmptyDescription>Photos will show up here once they're uploaded.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      )}
+    <PageWrapper title="Photos">
+      <Sections>
+        <Section>
+          <Note>
+            {photos.length > 0
+              ? "Moments through the lens. Tap one to see it larger."
+              : "Photos will show up here once they're uploaded."}
+          </Note>
+        </Section>
+        {photos.length > 0 && <PhotoGrid photos={photos} />}
+      </Sections>
     </PageWrapper>
   )
 }

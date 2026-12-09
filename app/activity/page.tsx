@@ -1,17 +1,34 @@
-import { PageHero } from "@/components/hero"
-import { IMAGES } from "@/lib/imagery"
-import { PageWrapper } from "@/components/page-wrapper"
-import { ActivityList } from "@/components/activity-list"
-import { ActivityStats } from "@/components/activity-stats"
-import { StravaConnect } from "@/components/strava-connect"
-import { getActivities, getAthleteStats, getValidAccessToken } from "@/lib/strava"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Activity } from "lucide-react"
 import type { Metadata } from "next"
+import { formatDistanceToNow } from "date-fns"
+import { PageWrapper } from "@/components/page-wrapper"
+import { Note, Row, Rows, Section, Sections } from "@/components/section"
+import {
+  formatDistance,
+  formatDuration,
+  formatPace,
+  getActivities,
+  getAthleteStats,
+  getValidAccessToken,
+  type StravaActivity,
+} from "@/lib/strava"
 
 export const metadata: Metadata = {
   title: "Activity",
   description: "Running, cycling, and workout activities from Strava.",
+}
+
+const ERRORS: Record<string, string> = {
+  token_error: "Couldn't connect to Strava. Please try again.",
+  config_error: "Strava isn't configured properly.",
+  db_insert_error: "Couldn't save the Strava connection.",
+  db_update_error: "Couldn't update the Strava connection.",
+}
+
+function details(activity: StravaActivity) {
+  const parts = [formatDistance(activity.distance), formatDuration(activity.moving_time)]
+  if (activity.type === "Run" || activity.type === "Walk") parts.push(`${formatPace(activity.average_speed)} /km`)
+  if (activity.total_elevation_gain > 0) parts.push(`${activity.total_elevation_gain.toFixed(0)} m up`)
+  return parts.join(" · ")
 }
 
 export default async function ActivityPage({
@@ -27,53 +44,80 @@ export default async function ActivityPage({
     isConnected ? getAthleteStats() : Promise.resolve(null),
   ])
 
-  return (
-    <PageWrapper hero={<PageHero image={IMAGES.shutterDial} eyebrow="Running, cycling, and workout activities from Strava" title="Activity" />}>
-      {(params.error || params.success) && (
-        <div className="mb-10">
-        {params.error && (
-          <div className="rounded-md border border-destructive/40 p-3 text-sm text-destructive-foreground">
-            {params.error === "token_error" && "Failed to connect to Strava. Please try again."}
-            {params.error === "config_error" && "Strava is not configured properly."}
-            {params.error === "db_insert_error" && "Failed to save Strava connection."}
-            {params.error === "db_update_error" && "Failed to update Strava connection."}
-            {!["token_error", "config_error", "db_insert_error", "db_update_error"].includes(params.error) && `Error: ${params.error}`}
-          </div>
-        )}
-        {params.success && (
-          <div className="rounded-md border border-border p-3 text-sm">
-            Successfully connected to Strava!
-          </div>
-        )}
-        </div>
-      )}
+  const totals = stats
+    ? [
+        { label: "Running", totals: stats.ytd_run_totals },
+        { label: "Cycling", totals: stats.ytd_ride_totals },
+      ]
+    : []
 
-      {!isConnected ? (
-        <StravaConnect />
-      ) : (
-        <>
-          {stats && <ActivityStats stats={stats} />}
-          
-          {activities.length > 0 ? (
-            <section aria-labelledby="recent-activities-heading">
-              <div className="section-heading">
-                <h2 id="recent-activities-heading">Recent activities</h2>
-              </div>
-              <ActivityList activities={activities} />
-            </section>
+  return (
+    <PageWrapper title="Activity">
+      <Sections>
+        <Section>
+          {params.error ? (
+            <p role="alert" className="text-destructive-foreground">
+              {ERRORS[params.error] ?? `Something went wrong: ${params.error}`}
+            </p>
+          ) : params.success ? (
+            <p role="status">Connected to Strava.</p>
           ) : (
-            <Empty className="border border-dashed">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Activity aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>No activities yet</EmptyTitle>
-                <EmptyDescription>Strava activities will show up here.</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <Note>Running, cycling, and workouts, from Strava.</Note>
           )}
-        </>
-      )}
+        </Section>
+
+        {!isConnected ? (
+          <Section title="Strava">
+            <Rows>
+              {/* A full page load: this starts an OAuth redirect, so it must not be prefetched. */}
+              <li>
+                {/* eslint-disable-next-line react-doctor/nextjs-no-a-element */}
+                <a href="/api/strava/auth" className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-[3px]">
+                  <span>
+                    <span className="row-link">Connect Strava</span>
+                    <span className="text-muted-foreground"> to show activities here</span>
+                  </span>
+                  <span className="text-muted-foreground">→</span>
+                </a>
+              </li>
+            </Rows>
+          </Section>
+        ) : (
+          <>
+            {totals.length > 0 && (
+              <Section title={String(new Date().getFullYear())}>
+                <Rows>
+                  {totals.map(({ label, totals }) => (
+                    <Row
+                      key={label}
+                      title={label}
+                      description={`${totals.count} activities, ${formatDuration(totals.moving_time)}`}
+                      meta={formatDistance(totals.distance)}
+                    />
+                  ))}
+                </Rows>
+              </Section>
+            )}
+            <Section title="Recent">
+              {activities.length > 0 ? (
+                <Rows className="space-y-3 sm:space-y-3">
+                  {activities.map((activity) => (
+                    <Row
+                      key={activity.id}
+                      title={activity.name}
+                      description={details(activity)}
+                      meta={formatDistanceToNow(new Date(activity.start_date_local), { addSuffix: true })}
+                      wrap
+                    />
+                  ))}
+                </Rows>
+              ) : (
+                <Note>Strava activities will show up here.</Note>
+              )}
+            </Section>
+          </>
+        )}
+      </Sections>
     </PageWrapper>
   )
 }
