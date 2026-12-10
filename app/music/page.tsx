@@ -127,7 +127,7 @@ export default async function MusicPage() {
             href={APPLE_MUSIC_PROFILE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-link inline-flex items-center gap-1 whitespace-nowrap text-foreground"
+            className="text-link inline-flex items-center gap-1 text-foreground"
           >
             <BrandIcon brand="AppleMusic" colored className="size-3.5" />
             Apple Music

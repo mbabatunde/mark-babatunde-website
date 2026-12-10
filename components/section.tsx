@@ -15,7 +15,7 @@ export function Section({ title, href, className, children }: SectionProps) {
   return (
     <section aria-labelledby={id} className={className}>
       {title && (
-        <div className="mb-5 flex items-baseline justify-between gap-4">
+        <div className="mb-6 flex items-baseline justify-between gap-4">
           <h2 id={id} className="text-xl font-semibold tracking-[-0.02em]">
             {title}
           </h2>
@@ -41,7 +41,7 @@ export function Section({ title, href, className, children }: SectionProps) {
 
 /** Sections stacked with the page's standard rhythm. */
 export function Sections({ children }: { children: React.ReactNode }) {
-  return <div className="space-y-20">{children}</div>
+  return <div className="space-y-20 sm:space-y-28">{children}</div>
 }
 
 function isExternal(href: string) {
@@ -76,11 +76,11 @@ export function Row({ title, description, meta, href }: RowProps) {
           <span className="tabular shrink-0 text-sm text-muted-foreground">{meta}</span>
         )}
       </span>
-      {description && <span className="mt-1 block text-sm text-pretty text-muted-foreground">{description}</span>}
+      {description && <span className="mt-1.5 block text-sm text-muted-foreground">{description}</span>}
     </>
   )
 
-  const className = "block py-4"
+  const className = "block py-5"
   if (!href) return <li className={className}>{body}</li>
   return (
     <li>

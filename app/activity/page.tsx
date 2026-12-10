@@ -74,7 +74,7 @@ export default async function ActivityPage({
             {/* eslint-disable-next-line react-doctor/nextjs-no-a-element */}
             <a
               href="/api/strava/auth"
-              className="mt-5 inline-flex h-9 items-center gap-2 rounded-full bg-[#FC4C02] px-4 text-sm font-medium text-white transition-opacity hover:opacity-85"
+              className="mt-6 inline-flex min-h-9 items-center gap-2 rounded-full bg-[#FC4C02] px-4 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-85"
             >
               <BrandIcon brand="Strava" className="size-3.5" />
               Connect with Strava

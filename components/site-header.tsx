@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { COLUMN } from "@/lib/layout"
 import { cn } from "@/lib/utils"
 import { ThemeToggle } from "./theme-toggle"
 
@@ -18,16 +19,16 @@ export function SiteHeader() {
   const current = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-5 sm:px-8 sm:py-6">
+    <header className={cn(COLUMN, "flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-6 sm:py-8")}>
       <Link href="/" className="font-medium tracking-tight">
         Mark Babatunde
       </Link>
-      <div className="flex items-center gap-1 sm:order-last">
+      <div className="-mr-2 flex items-center sm:order-last">
         <ThemeToggle />
       </div>
       {/* On phones the links take their own row under the name. */}
-      <nav aria-label="Sections" className="-mx-2 w-full overflow-x-auto sm:mx-0 sm:ml-auto sm:w-auto">
-        <ul className="flex items-center gap-1 text-sm">
+      <nav aria-label="Sections" className="-mx-3 w-full overflow-x-auto sm:mx-0 sm:ml-auto sm:w-auto">
+        <ul className="flex items-center gap-0.5 text-sm">
           {LINKS.map((link) => (
             <li key={link.href}>
               <Link

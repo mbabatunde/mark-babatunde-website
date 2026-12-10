@@ -3,85 +3,59 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Flat and neutral, so the photography carries the mood. One accent, an
-   industrial orange, marks what's active, focused, or live. */
 /* Soft neutrals and a single orange accent, used on shapes and markers but
-   never on text (it's under 4.5:1 on the light page). */
+   never on text (it's under 4.5:1 on the light page). Each token holds both
+   themes through light-dark(). */
 :root {
-  --background: #f7f7f5;
-  --foreground: #151514;
-  --card: #ffffff;
-  --card-foreground: #151514;
-  --popover: #ffffff;
-  --popover-foreground: #151514;
-  --primary: #151514;
-  --primary-foreground: #f7f7f5;
-  --secondary: #efefec;
-  --secondary-foreground: #151514;
-  --muted: #efefec;
-  --muted-foreground: #686864;
-  --accent: #ecece8;
-  --accent-foreground: #151514;
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.55 0.2 27);
-  --border: #e3e3df;
-  --input: #d6d6d1;
-  --ring: #ff5a26;
-  --signal: #ff5a26;
-  --chart-1: #ff5a26;
-  --chart-2: #151514;
-  --chart-3: #686864;
-  --chart-4: #a8a8a3;
-  --chart-5: #d6d6d1;
+  /* Follows the system until the visitor picks a theme; the toggle sets the
+     class, and color-scheme drives every light-dark() token below. */
+  color-scheme: light dark;
+  --background: light-dark(#f7f7f5, #0e0e0d);
+  --foreground: light-dark(#151514, #eeeeec);
+  --card: light-dark(#ffffff, #151514);
+  --card-foreground: light-dark(#151514, #eeeeec);
+  --popover: light-dark(#ffffff, #181817);
+  --popover-foreground: light-dark(#151514, #eeeeec);
+  --primary: light-dark(#151514, #eeeeec);
+  --primary-foreground: light-dark(#f7f7f5, #0e0e0d);
+  --secondary: light-dark(#efefec, #1c1c1b);
+  --secondary-foreground: light-dark(#151514, #eeeeec);
+  --muted: light-dark(#efefec, #1c1c1b);
+  --muted-foreground: light-dark(#686864, #9b9b97);
+  --accent: light-dark(#ecece8, #202020);
+  --accent-foreground: light-dark(#151514, #eeeeec);
+  --destructive: light-dark(oklch(0.55 0.2 27), oklch(0.45 0.16 27));
+  --destructive-foreground: light-dark(oklch(0.55 0.2 27), oklch(0.8 0.1 27));
+  --border: light-dark(#e3e3df, #242422);
+  --input: light-dark(#d6d6d1, #30302e);
+  --ring: light-dark(#ff5a26, #ff6a3d);
+  --signal: light-dark(#ff5a26, #ff6a3d);
+  --chart-1: light-dark(#ff5a26, #ff6a3d);
+  --chart-2: light-dark(#151514, #eeeeec);
+  --chart-3: light-dark(#686864, #9b9b97);
+  --chart-4: light-dark(#a8a8a3, #4a4a47);
+  --chart-5: light-dark(#d6d6d1, #30302e);
   --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #151514;
-  --sidebar-primary: #151514;
-  --sidebar-primary-foreground: #f7f7f5;
-  --sidebar-accent: #efefec;
-  --sidebar-accent-foreground: #151514;
-  --sidebar-border: #e3e3df;
-  --sidebar-ring: #ff5a26;
+  --sidebar: light-dark(#ffffff, #151514);
+  --sidebar-foreground: light-dark(#151514, #eeeeec);
+  --sidebar-primary: light-dark(#151514, #eeeeec);
+  --sidebar-primary-foreground: light-dark(#f7f7f5, #0e0e0d);
+  --sidebar-accent: light-dark(#efefec, #1c1c1b);
+  --sidebar-accent-foreground: light-dark(#151514, #eeeeec);
+  --sidebar-border: light-dark(#e3e3df, #242422);
+  --sidebar-ring: light-dark(#ff5a26, #ff6a3d);
 }
 
-.dark {
-  --background: #0e0e0d;
-  --foreground: #eeeeec;
-  --card: #151514;
-  --card-foreground: #eeeeec;
-  --popover: #181817;
-  --popover-foreground: #eeeeec;
-  --primary: #eeeeec;
-  --primary-foreground: #0e0e0d;
-  --secondary: #1c1c1b;
-  --secondary-foreground: #eeeeec;
-  --muted: #1c1c1b;
-  --muted-foreground: #9b9b97;
-  --accent: #202020;
-  --accent-foreground: #eeeeec;
-  --destructive: oklch(0.45 0.16 27);
-  --destructive-foreground: oklch(0.8 0.1 27);
-  --border: #242422;
-  --input: #30302e;
-  --ring: #ff6a3d;
-  --signal: #ff6a3d;
-  --chart-1: #ff6a3d;
-  --chart-2: #eeeeec;
-  --chart-3: #9b9b97;
-  --chart-4: #4a4a47;
-  --chart-5: #30302e;
-  --sidebar: #151514;
-  --sidebar-foreground: #eeeeec;
-  --sidebar-primary: #eeeeec;
-  --sidebar-primary-foreground: #0e0e0d;
-  --sidebar-accent: #1c1c1b;
-  --sidebar-accent-foreground: #eeeeec;
-  --sidebar-border: #242422;
-  --sidebar-ring: #ff6a3d;
+:root.light {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -128,14 +102,47 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    accent-color: var(--foreground);
   }
   body {
     @apply bg-background text-foreground;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
   }
 }
 
 body {
-  letter-spacing: -0.011em;
+  letter-spacing: -0.005em;
+}
+
+/* Fluid display sizes: they grow with the viewport but never more than
+   2.5 times their smallest size. */
+.text-display {
+  font-size: clamp(2.5rem, 1.75rem + 3vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.text-title {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* Comfortable reading measure for long-form text. */
+.measure {
+  max-width: 60ch;
 }
 
 .tabular {
@@ -199,6 +206,13 @@ body {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+/* Full page loads cross-fade too, where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 /* Page transitions: a quick cross-fade, opacity only. */

@@ -1,9 +1,11 @@
 import { BrandIcon } from "@/components/brand-icons"
+import { COLUMN } from "@/lib/layout"
 import { SOCIAL_LINKS } from "@/lib/social"
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground sm:px-8">
+    <footer className={`${COLUMN} text-sm text-muted-foreground`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border py-8">
       <span>&copy; {new Date().getFullYear()} Mark Babatunde &middot; Atlanta, GA</span>
       <ul className="-mr-2 flex items-center">
         {SOCIAL_LINKS.map((link) => (
@@ -20,6 +22,7 @@ export function SiteFooter() {
           </li>
         ))}
       </ul>
+      </div>
     </footer>
   )
 }

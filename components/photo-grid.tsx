@@ -5,6 +5,8 @@ import { format } from "date-fns"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import type { Photo } from "@/lib/types"
 
+const FIRST_ROW = 3
+
 function photoLabel(photo: Photo) {
   return photo.caption || (photo.taken_at ? `Photo from ${format(new Date(photo.taken_at), "MMMM d, yyyy")}` : "Photo")
 }
@@ -14,8 +16,8 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {photos.map((photo) => (
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+        {photos.map((photo, i) => (
           <li key={photo.id}>
             <button
               type="button"
@@ -24,14 +26,19 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                loading="lazy"
+                // The first row is above the fold: load it right away, the
+                // first photo (the likely largest paint) ahead of the rest.
+                loading={i < FIRST_ROW ? undefined : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined}
                 decoding="async"
+                width={400}
+                height={500}
                 src={photo.url}
                 alt={photoLabel(photo)}
-                className="media-frame aspect-4/5 w-full rounded-lg bg-muted object-cover transition-opacity duration-200 group-hover:opacity-90"
+                className="media-frame aspect-4/5 h-auto w-full rounded-lg bg-muted object-cover transition-opacity duration-200 group-hover:opacity-90"
               />
               {photo.taken_at && (
-                <time dateTime={photo.taken_at} className="tabular mt-1.5 block text-[0.8125rem] text-muted-foreground">
+                <time dateTime={photo.taken_at} className="tabular mt-2 block text-sm text-muted-foreground">
                   {format(new Date(photo.taken_at), "MMM d, yyyy")}
                 </time>
               )}

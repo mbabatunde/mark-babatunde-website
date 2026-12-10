@@ -48,7 +48,7 @@ function Tile({
   brand?: Brand
 }) {
   return (
-    <Link href={href} className="lift flex h-full flex-col rounded-xl border border-border bg-card p-5">
+    <Link href={href} className="lift flex h-full flex-col rounded-xl border border-border bg-card p-6">
       <span className="flex min-h-7 items-center justify-between gap-3 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           {brand && <BrandIcon brand={brand} colored className="size-3.5" />}
@@ -59,8 +59,8 @@ function Tile({
           <img src={art} alt="" width={28} height={28} loading="lazy" className="media-frame size-7 rounded-md object-cover" />
         )}
       </span>
-      <span className="mt-6 line-clamp-2 font-medium">{title}</span>
-      <span className="mt-0.5 truncate text-sm text-muted-foreground">{detail}</span>
+      <span className="mt-8 line-clamp-2 font-medium">{title}</span>
+      <span className="mt-1 truncate text-sm text-muted-foreground">{detail}</span>
     </Link>
   )
 }
@@ -74,20 +74,20 @@ export default async function HomePage() {
 
   return (
     <PageWrapper>
-      <div className="flex flex-col items-center pt-16 pb-20 text-center sm:pt-28 sm:pb-24">
-        <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Mark Babatunde</h1>
-        <p className="mt-4 max-w-sm text-pretty text-muted-foreground">
+      <div className="flex flex-col items-center pt-20 pb-24 text-center sm:pt-32 sm:pb-32">
+        <h1 className="text-display font-semibold">Mark Babatunde</h1>
+        <p className="mt-6 max-w-md text-lg text-muted-foreground">
           Builder and crafter in Atlanta. I make things for the web and write about the details that
           make software feel good to use.
         </p>
-        <ul className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
+        <ul className="mt-8 flex flex-wrap justify-center gap-2 text-sm">
           {SOCIAL_LINKS.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3.5 transition-colors hover:border-input"
+                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 transition-colors hover:border-input"
               >
                 <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-3.5" />
                 {link.label}
@@ -121,7 +121,7 @@ export default async function HomePage() {
         </Section>
 
         <Section title="Lately">
-          <ul className="grid gap-3 sm:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-3">
             <li>
               <Tile
                 href="/music"

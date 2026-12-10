@@ -28,14 +28,14 @@ function ProjectLogo({ project }: { project: Project }) {
 
 export function ProjectGrid({ projects, full = false }: { projects: Project[]; full?: boolean }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-4 sm:grid-cols-2">
       {projects.map((project) => (
         <li key={project.url}>
           <a
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="lift group flex h-full flex-col rounded-xl border border-border bg-card p-5"
+            className="lift group flex h-full flex-col rounded-xl border border-border bg-card p-6"
           >
             <span className="flex items-start justify-between gap-3">
               <ProjectLogo project={project} />
@@ -45,11 +45,11 @@ export function ProjectGrid({ projects, full = false }: { projects: Project[]; f
                 aria-hidden="true"
               />
             </span>
-            <span className="mt-4 font-medium">{project.name}</span>
-            <span className="mt-1 flex-1 text-sm text-pretty text-muted-foreground">
+            <span className="mt-5 font-medium">{project.name}</span>
+            <span className="mt-1.5 flex-1 text-sm text-muted-foreground">
               {full ? project.description : project.summary[0].toUpperCase() + project.summary.slice(1) + "."}
             </span>
-            <span className="mt-4 text-xs text-muted-foreground">{project.kind}</span>
+            <span className="mt-5 text-xs text-muted-foreground">{project.kind}</span>
           </a>
         </li>
       ))}

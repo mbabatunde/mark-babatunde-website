@@ -2,10 +2,10 @@ import ReactMarkdown, { type Components } from "react-markdown"
 
 // Long-form text: comfortable leading, plain subheads, quiet links.
 const components: Components = {
-  h1: ({ children }) => <h2 className="mt-12 mb-4 text-2xl font-semibold tracking-[-0.02em]">{children}</h2>,
-  h2: ({ children }) => <h2 className="mt-12 mb-4 text-xl font-semibold tracking-[-0.02em]">{children}</h2>,
+  h1: ({ children }) => <h2 className="mt-14 mb-4 text-2xl font-semibold tracking-[-0.02em]">{children}</h2>,
+  h2: ({ children }) => <h2 className="mt-14 mb-4 text-xl font-semibold tracking-[-0.02em]">{children}</h2>,
   h3: ({ children }) => <h3 className="mt-8 mb-2 font-semibold">{children}</h3>,
-  p: ({ children }) => <p className="mb-4 leading-7 text-pretty">{children}</p>,
+  p: ({ children }) => <p className="mb-5 leading-7">{children}</p>,
   ul: ({ children }) => <ul className="mb-4 list-disc space-y-1 pl-5 leading-7 marker:text-muted-foreground">{children}</ul>,
   ol: ({ children }) => <ol className="mb-4 list-decimal space-y-1 pl-5 leading-7 marker:text-muted-foreground">{children}</ol>,
   blockquote: ({ children }) => (

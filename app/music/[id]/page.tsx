@@ -59,12 +59,15 @@ export default async function AlbumPage({ params }: Props) {
 
   return (
     <PageWrapper>
-      <div className="flex flex-col items-center pt-10 text-center sm:pt-16">
+      <div className="flex flex-col items-center pt-16 text-center sm:pt-24">
         {album.cover_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            decoding="async"
             src={album.cover_url}
+            width={256}
+            height={256}
+            // The cover is this page's largest element: fetch it first.
+            fetchPriority="high"
             alt={`Cover of ${album.title}`}
             className="media-frame aspect-square w-full max-w-64 rounded-xl bg-muted object-cover"
           />
@@ -73,11 +76,11 @@ export default async function AlbumPage({ params }: Props) {
             No cover
           </div>
         )}
-        <h1 className="mt-8 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{album.title}</h1>
+        <h1 className="text-title mt-10 font-semibold">{album.title}</h1>
         <p className="mt-2 text-muted-foreground">{album.artist}</p>
       </div>
 
-      <dl className="mt-12 divide-y divide-border border-y border-border">
+      <dl className="mt-16 divide-y divide-border border-y border-border">
         {details.map(([term, value]) => (
           <div key={term} className="flex justify-between gap-4 py-3.5 text-sm">
             <dt className="text-muted-foreground">{term}</dt>
@@ -86,9 +89,9 @@ export default async function AlbumPage({ params }: Props) {
         ))}
       </dl>
 
-      {album.notes && <p className="mt-10 leading-7 text-pretty">{album.notes}</p>}
+      {album.notes && <p className="measure mx-auto mt-12 leading-7">{album.notes}</p>}
 
-      <p className="mt-10 flex justify-center gap-6 text-sm">
+      <p className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
         <Link href="/music" className="text-link text-muted-foreground">
           Back to Music
         </Link>
