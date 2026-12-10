@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { format } from "date-fns"
+import { formatDate } from "@/lib/dates"
 import { getLastPlayedSong } from "@/lib/apple-music"
 import { BrandIcon, type Brand } from "@/components/brand-icons"
 import { SOCIAL_LINKS } from "@/lib/social"
@@ -48,7 +48,7 @@ function Tile({
   brand?: Brand
 }) {
   return (
-    <Link href={href} className="lift flex h-full flex-col rounded-xl border border-border bg-card p-6">
+    <Link href={href} className="lift group flex h-full flex-col rounded-xl border border-border bg-card p-6">
       <span className="flex min-h-7 items-center justify-between gap-3 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           {brand && <BrandIcon brand={brand} colored className="size-3.5" />}
@@ -56,10 +56,12 @@ function Tile({
         </span>
         {art && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={art} alt="" width={28} height={28} loading="lazy" className="media-frame size-7 rounded-md object-cover" />
+          <img src={art} alt="" width={28} height={28} loading="lazy" className="logo media-frame size-7 rounded-md object-cover" />
         )}
       </span>
-      <span className="mt-8 line-clamp-2 font-medium">{title}</span>
+      <span className="mt-8 line-clamp-2 font-medium">
+        <span className="row-link">{title}</span>
+      </span>
       <span className="mt-1 truncate text-sm text-muted-foreground">{detail}</span>
     </Link>
   )
@@ -76,7 +78,7 @@ export default async function HomePage() {
     <PageWrapper>
       <div className="flex flex-col items-center pt-20 pb-24 text-center sm:pt-32 sm:pb-32">
         <h1 className="text-display font-semibold">Mark Babatunde</h1>
-        <p className="mt-6 max-w-md text-lg text-muted-foreground">
+        <p className="mt-6 max-w-md text-lg text-foreground/80">
           Builder and crafter in Atlanta. I make things for the web and write about the details that
           make software feel good to use.
         </p>
@@ -87,7 +89,7 @@ export default async function HomePage() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 transition-colors hover:border-input"
+                className="press inline-flex min-h-9 items-center gap-2 rounded-full border pointer-coarse:min-h-11 border-border bg-card px-4 py-1.5 hover:border-input hover:bg-secondary/60 active:bg-secondary"
               >
                 <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-3.5" />
                 {link.label}
@@ -111,7 +113,7 @@ export default async function HomePage() {
                   href={`/blog/${post.slug}`}
                   title={post.title}
                   description={post.excerpt}
-                  meta={<time dateTime={post.created_at}>{format(new Date(post.created_at), "MMM d, yyyy")}</time>}
+                  meta={<time dateTime={post.created_at}>{formatDate(post.created_at)}</time>}
                 />
               ))}
             </Rows>

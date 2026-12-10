@@ -3,6 +3,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Hover styles only for a precise pointer that can hover, so a tap on a phone
+   never leaves one stuck on (some Android screens claim hover). */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 /* Soft neutrals and a single orange accent, used on shapes and markers but
    never on text (it's under 4.5:1 on the light page). Each token holds both
    themes through light-dark(). */
@@ -102,7 +112,21 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
     accent-color: var(--foreground);
+  }
+  /* No 300ms wait for a possible double-tap zoom. */
+  a,
+  button,
+  [role="button"],
+  summary {
+    touch-action: manipulation;
+  }
+  /* A long press on a control shouldn't select its label. */
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
   }
   body {
     @apply bg-background text-foreground;
@@ -167,7 +191,7 @@ body {
 }
 
 /* Hover only where a pointer can hover, so taps don't leave it stuck on. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .row-link:hover,
   a:hover .row-link {
     text-decoration-color: currentColor;
@@ -176,14 +200,153 @@ body {
   .text-link:hover {
     text-decoration-color: currentColor;
   }
+}
 
-  .lift {
-    transition: border-color 200ms ease, transform 200ms ease;
-  }
+.text-link:active {
+  opacity: 0.65;
+}
 
+/* Interaction feedback. Hover styles apply only where a pointer can hover;
+   every click or tap gets a short press. Movement is a few pixels at most and
+   drops out for reduced motion, leaving the colour changes. */
+:root {
+  /* A strong ease-out: movement starts at once, so feedback feels immediate. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.press,
+.lift {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
   .lift:hover {
     border-color: var(--input);
     transform: translateY(-2px);
+  }
+
+  /* A card's logo tips slightly toward the pointer. */
+  .lift:hover .logo {
+    transform: rotate(-4deg) scale(1.06);
+  }
+}
+
+.logo {
+  transition: transform 200ms var(--ease-out);
+}
+
+.lift:active {
+  border-color: var(--input);
+  transform: translateY(0) scale(0.985);
+}
+
+/* An arrow or icon that leans in the direction it leads on hover. */
+.nudge-x,
+.nudge-xy {
+  transition: transform 160ms var(--ease-out), color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover > .nudge-x,
+  :is(a, button):hover .nudge-x {
+    transform: translateX(2px);
+  }
+
+  :is(a, button):hover .nudge-xy {
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active,
+  .lift:hover,
+  .lift:active,
+  .lift:hover .logo,
+  :is(a, button):hover .nudge-x,
+  :is(a, button):hover .nudge-xy {
+    transform: none;
+  }
+}
+
+/* Skip link: hidden until focused from the keyboard. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: 9999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.875rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* A sideways-scrolling nav fades at the edge it can still scroll toward, so
+   the cut-off link reads as "more this way". Scroll-driven, no script. */
+.nav-scroller {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.nav-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .nav-scroller {
+    --fade-start: 0px;
+    --fade-end: 0px;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: nav-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  @keyframes nav-fade {
+    0% {
+      --fade-start: 0px;
+      --fade-end: 2rem;
+    }
+    10%,
+    90% {
+      --fade-start: 2rem;
+      --fade-end: 2rem;
+    }
+    100% {
+      --fade-start: 2rem;
+      --fade-end: 0px;
+    }
   }
 }
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { format } from "date-fns"
+import { formatDate } from "@/lib/dates"
 import { BrandIcon } from "@/components/brand-icons"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Row, Rows, Section, Sections } from "@/components/section"
@@ -194,7 +194,7 @@ export default async function MusicPage() {
                   href={`/music/${album.id}`}
                   title={album.title}
                   description={album.artist}
-                  meta={<time dateTime={album.listened_at}>{format(new Date(album.listened_at), "MMM yyyy")}</time>}
+                  meta={<time dateTime={album.listened_at}>{formatDate(album.listened_at, "monthYear")}</time>}
                 />
               ))}
             </Rows>

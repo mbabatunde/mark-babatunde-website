@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { formatDistanceToNow } from "date-fns"
+import { formatRelative } from "@/lib/dates"
 import { BrandIcon } from "@/components/brand-icons"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
@@ -74,7 +74,7 @@ export default async function ActivityPage({
             {/* eslint-disable-next-line react-doctor/nextjs-no-a-element */}
             <a
               href="/api/strava/auth"
-              className="mt-6 inline-flex min-h-9 items-center gap-2 rounded-full bg-[#FC4C02] px-4 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-85"
+              className="press mt-6 inline-flex min-h-9 items-center gap-2 rounded-full bg-[#FC4C02] px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
             >
               <BrandIcon brand="Strava" className="size-3.5" />
               Connect with Strava
@@ -104,7 +104,7 @@ export default async function ActivityPage({
                       key={activity.id}
                       title={activity.name}
                       description={details(activity)}
-                      meta={formatDistanceToNow(new Date(activity.start_date_local), { addSuffix: true })}
+                      meta={formatRelative(activity.start_date)}
                     />
                   ))}
                 </Rows>

@@ -6,13 +6,13 @@ function ProjectLogo({ project }: { project: Project }) {
   if (project.logo) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={project.logo} alt="" width={36} height={36} loading="lazy" className="size-9 rounded-[10px]" />
+      <img src={project.logo} alt="" width={36} height={36} loading="lazy" className="logo size-9 rounded-[10px]" />
     )
   }
   // A project that lives on GitHub wears its mark; anything else, its initials.
   const onGitHub = new URL(project.url).hostname === "github.com"
   return (
-    <span aria-hidden="true" className="grid size-9 place-items-center rounded-[10px] bg-foreground text-xs font-semibold text-background">
+    <span aria-hidden="true" className="logo grid size-9 place-items-center rounded-[10px] bg-foreground text-xs font-semibold text-background">
       {onGitHub ? (
         <BrandIcon brand="GitHub" className="size-5" />
       ) : (
@@ -40,7 +40,7 @@ export function ProjectGrid({ projects, full = false }: { projects: Project[]; f
             <span className="flex items-start justify-between gap-3">
               <ProjectLogo project={project} />
               <ArrowUpRight
-                className="size-4 shrink-0 text-muted-foreground transition-[color,transform] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                className="nudge-xy size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />

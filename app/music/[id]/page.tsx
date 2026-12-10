@@ -1,6 +1,6 @@
 import { PageWrapper } from "@/components/page-wrapper"
+import { formatDate } from "@/lib/dates"
 import { createPublicClient } from "@/lib/supabase/public"
-import { format } from "date-fns"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
@@ -53,7 +53,7 @@ export default async function AlbumPage({ params }: Props) {
 
   const details = [
     ["Artist", album.artist],
-    ["Listened", format(new Date(album.listened_at), "MMMM yyyy")],
+    ["Listened", formatDate(album.listened_at, "longMonthYear")],
     ["Rating", album.rating !== null ? `${album.rating} out of 5` : "Not rated yet"],
   ]
 

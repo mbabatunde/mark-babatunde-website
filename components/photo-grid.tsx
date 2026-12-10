@@ -1,14 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { format } from "date-fns"
+import { formatDate } from "@/lib/dates"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import type { Photo } from "@/lib/types"
 
 const FIRST_ROW = 3
 
 function photoLabel(photo: Photo) {
-  return photo.caption || (photo.taken_at ? `Photo from ${format(new Date(photo.taken_at), "MMMM d, yyyy")}` : "Photo")
+  return photo.caption || (photo.taken_at ? `Photo from ${formatDate(photo.taken_at, "long")}` : "Photo")
 }
 
 export function PhotoGrid({ photos }: { photos: Photo[] }) {
@@ -22,8 +22,9 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
             <button
               type="button"
               onClick={() => setSelected(photo)}
-              className="group block w-full text-left"
+              className="press group block w-full rounded-lg text-left"
             >
+              <span className="media-frame block overflow-hidden rounded-lg bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 // The first row is above the fold: load it right away, the
@@ -35,11 +36,12 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
                 height={500}
                 src={photo.url}
                 alt={photoLabel(photo)}
-                className="media-frame aspect-4/5 h-auto w-full rounded-lg bg-muted object-cover transition-opacity duration-200 group-hover:opacity-90"
+                className="aspect-4/5 h-auto w-full object-cover transition-transform duration-300 ease-(--ease-out) motion-safe:group-hover:scale-[1.03]"
               />
+              </span>
               {photo.taken_at && (
-                <time dateTime={photo.taken_at} className="tabular mt-2 block text-sm text-muted-foreground">
-                  {format(new Date(photo.taken_at), "MMM d, yyyy")}
+                <time dateTime={photo.taken_at} className="tabular mt-2 block text-sm text-muted-foreground transition-colors group-hover:text-foreground">
+                  {formatDate(photo.taken_at)}
                 </time>
               )}
             </button>
@@ -60,7 +62,7 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
               />
               <DialogDescription className="text-center text-white/80">
                 {selected.caption ??
-                  (selected.taken_at ? format(new Date(selected.taken_at), "MMMM d, yyyy") : "")}
+                  (selected.taken_at ? formatDate(selected.taken_at, "long") : "")}
               </DialogDescription>
             </>
           )}

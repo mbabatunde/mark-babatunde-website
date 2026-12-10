@@ -1,9 +1,9 @@
 import Link from "next/link"
+import { formatDate } from "@/lib/dates"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
-import { format } from "date-fns"
 import type { Metadata } from "next"
 import type { Post } from "@/lib/types"
 import { MarkdownContent } from "@/components/mdx-content"
@@ -86,7 +86,7 @@ export default async function BlogPostPage({ params }: Props) {
       <article>
         <header className="pt-16 pb-14 text-center sm:pt-24 sm:pb-16">
           <time dateTime={post.created_at} className="tabular text-sm text-muted-foreground">
-            {format(new Date(post.created_at), "MMMM d, yyyy")}
+            {formatDate(post.created_at, "long")}
           </time>
           <h1 className="text-title mt-4 font-semibold">{post.title}</h1>
           {post.excerpt && <p className="mx-auto mt-5 max-w-md text-muted-foreground">{post.excerpt}</p>}

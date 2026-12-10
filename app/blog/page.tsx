@@ -1,5 +1,5 @@
-import { format } from "date-fns"
 import type { Metadata } from "next"
+import { formatDate } from "@/lib/dates"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
 import { getAllPosts, type PostSummary } from "@/lib/all-posts"
@@ -37,7 +37,7 @@ export default async function BlogPage() {
                     href={`/blog/${post.slug}`}
                     title={post.title}
                     description={post.excerpt}
-                    meta={<time dateTime={post.created_at}>{format(new Date(post.created_at), "MMM d")}</time>}
+                    meta={<time dateTime={post.created_at}>{formatDate(post.created_at, "dayMonth")}</time>}
                   />
                 ))}
               </Rows>

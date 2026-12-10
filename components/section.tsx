@@ -22,11 +22,11 @@ export function Section({ title, href, className, children }: SectionProps) {
           {href && (
             <Link
               href={href}
-              className="group inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="press -mx-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm pointer-coarse:min-h-11 text-muted-foreground hover:bg-secondary/60 hover:text-foreground active:bg-secondary"
             >
               View all
               <ArrowRight
-                className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                className="nudge-x size-3.5"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -64,24 +64,36 @@ export function Row({ title, description, meta, href }: RowProps) {
       <span className="flex items-baseline justify-between gap-4">
         <span className="min-w-0 font-medium">
           <span className={href ? "row-link" : undefined}>{title}</span>
-          {external && (
+          {external ? (
             <ArrowUpRight
-              className="ml-1 inline size-3.5 align-[-0.1em] text-muted-foreground"
+              className="nudge-xy ml-1 inline size-3.5 align-[-0.1em] text-muted-foreground group-hover:text-foreground"
               strokeWidth={1.75}
               aria-hidden="true"
             />
+          ) : (
+            href && (
+              // Slides in on hover to show where the row goes.
+              <ArrowRight
+                className="ml-1 inline size-3.5 -translate-x-1 align-[-0.1em] text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:translate-x-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            )
           )}
         </span>
         {meta != null && meta !== "" && (
-          <span className="tabular shrink-0 text-sm text-muted-foreground">{meta}</span>
+          <span className="tabular shrink-0 text-sm text-muted-foreground transition-colors group-hover:text-foreground">
+            {meta}
+          </span>
         )}
       </span>
       {description && <span className="mt-1.5 block text-sm text-muted-foreground">{description}</span>}
     </>
   )
 
-  const className = "block py-5"
-  if (!href) return <li className={className}>{body}</li>
+  if (!href) return <li className="block py-5">{body}</li>
+  // Pressing dims the row briefly, so a tap reads as a tap.
+  const className = "group block py-5 transition-opacity active:opacity-60"
   return (
     <li>
       {external ? (

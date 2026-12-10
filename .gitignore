@@ -16,3 +16,6 @@ node_modules
 .next/
 .DS_Store
 .vercel
+
+# Large binary assets of the taste skill (39MB); restore with `npx skills install`
+.claude/skills/design-taste-frontend/assets/

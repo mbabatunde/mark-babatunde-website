@@ -15,7 +15,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={link.label}
-              className="grid size-9 place-items-center rounded-full transition-colors hover:bg-secondary hover:text-foreground"
+              className="press grid size-9 place-items-center rounded-full pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary"
             >
               <BrandIcon brand={link.brand} />
             </a>
