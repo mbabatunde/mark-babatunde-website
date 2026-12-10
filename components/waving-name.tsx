@@ -4,15 +4,19 @@ import { Fragment, useRef } from "react";
 
 const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/* The hand tilts back and forth from its wrist; the letters hop one after another. */
+/* The hand swings from the wrist like a real wave: three swings that each
+   ease in and out at the turn and get smaller as they settle. */
+const SWING = "cubic-bezier(0.45, 0, 0.55, 1)";
 const HAND: Keyframe[] = [
-  { transform: "rotate(0deg)" },
-  { transform: "rotate(9deg)" },
-  { transform: "rotate(-3deg)" },
-  { transform: "rotate(7deg)" },
-  { transform: "rotate(0deg)" },
-  { transform: "rotate(0deg)" },
-];
+  [0, 0],
+  [0.12, 14],
+  [0.26, -6],
+  [0.4, 12],
+  [0.54, -4],
+  [0.68, 8],
+  [0.84, -1],
+  [1, 0],
+].map(([offset, deg]) => ({ offset, transform: `rotate(${deg}deg)`, easing: SWING }));
 const HOP: Keyframe[] = [
   { transform: "translateY(0)", easing: EASE },
   {
@@ -30,7 +34,7 @@ export function WavingName({ name }: { name: string }) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Starting again mid-wave restarts from rest rather than stacking.
     hand.current?.getAnimations().forEach((a) => a.cancel());
-    hand.current?.animate(HAND, { duration: 1000, easing: "ease-in-out" });
+    hand.current?.animate(HAND, { duration: 1300 });
     letters.current.forEach((letter, i) => {
       letter.getAnimations().forEach((a) => a.cancel());
       letter.animate(HOP, { duration: 420, delay: 120 + i * 38 });
