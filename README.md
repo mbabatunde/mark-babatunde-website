@@ -38,8 +38,10 @@ as well on a phone as on a desktop.
 ## Design and interaction
 
 - **Type:** Instrument Sans for everything, Geist Mono for small labels. The
-  favicon and the Open Graph image are drawn in the same face.
-- **Colour:** soft neutrals with one orange accent, written with
+  Open Graph image is drawn in the same face.
+- **Favicon:** the waving hand from the homepage, using Noto Emoji's artwork
+  (© Google, Apache License 2.0) so it looks the same on every system.
+- **Colour:** warm neutrals with one orange accent, written with
   `light-dark()` so a single set of tokens covers both themes. The theme
   follows the system until you pick one, and the browser bar follows it too.
 - **Navigation:** a header that stays put between pages, with a pill that
