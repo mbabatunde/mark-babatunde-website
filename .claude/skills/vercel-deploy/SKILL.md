@@ -48,12 +48,19 @@ scripts/vercel-status.sh <sha>      # a specific commit
 SMOKE=0 scripts/vercel-status.sh    # preview branch: wait only, skip the production smoke test
 ```
 
-The script polls `gh api repos/:owner/:repo/commits/<sha>/statuses` for the
-`Vercel` context, for up to 10 minutes:
+The script waits up to 10 minutes for the commit's Vercel deployment in the
+right environment (`Production`, or `Preview` with `SMOKE=0`), read from
+`gh api repos/:owner/:repo/deployments?sha=<sha>&environment=...`. It doesn't
+rely on the commit's status alone: when a branch is pushed before `main`, the
+same commit is built as a preview first. That preview's green status can show up
+before the production deploy even exists.
 
-- `success`: it fetches `/`, `/blog`, `/projects`, `/music`, `/photos` and
-  `/opengraph-image` on markbabatunde.com and fails on any non-200 response.
-- `failure` / `error`: it prints the Vercel target URL. Open it (or ask the user)
+- `success`: it fetches `/`, `/blog`, `/projects`, `/books`, `/music`,
+  `/photos`, `/activity` and `/opengraph-image` on markbabatunde.com and fails
+  on any non-200 response. Also confirm a change you expect is in the live HTML
+  (`curl -s https://markbabatunde.com/ | grep "<new text>"`), since a 200
+  alone doesn't prove the new build is serving.
+- `failure` / `error`: it prints the Vercel URL. Open it (or ask the user)
   for build logs. Common causes are a lockfile mismatch, a missing env var, or a type error.
 
 ## 4. Roll back
