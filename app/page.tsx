@@ -4,7 +4,6 @@ import { getLastPlayedSong } from "@/lib/apple-music"
 import { BrandIcon, type Brand } from "@/components/brand-icons"
 import { SOCIAL_LINKS } from "@/lib/social"
 import { getAllPosts } from "@/lib/all-posts"
-import { Crystal } from "@/components/crystal"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectGrid } from "@/components/project-grid"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
@@ -75,9 +74,8 @@ export default async function HomePage() {
 
   return (
     <PageWrapper>
-      <div className="flex flex-col items-center pb-20 text-center sm:pb-24">
-        <Crystal className="aspect-square w-full max-w-[24rem] sm:max-w-[28rem]" />
-        <h1 className="-mt-2 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Mark Babatunde</h1>
+      <div className="flex flex-col items-center pt-16 pb-20 text-center sm:pt-28 sm:pb-24">
+        <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Mark Babatunde</h1>
         <p className="mt-4 max-w-sm text-pretty text-muted-foreground">
           Builder and crafter in Atlanta. I make things for the web and write about the details that
           make software feel good to use.
