@@ -26,7 +26,7 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          background: "#f7f7f5",
+          background: "#fcf4e7",
           color: "#151514",
           fontFamily: "Instrument Sans",
           textAlign: "center",

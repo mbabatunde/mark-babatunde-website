@@ -45,8 +45,8 @@ export const viewport: Viewport = {
   // Android Chrome shrinks the page when the keyboard opens, so fixed panels stay above it.
   interactiveWidget: 'resizes-content',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f7f5' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e0e0d' },
+    { media: '(prefers-color-scheme: light)', color: '#fcf4e7' },
+    { media: '(prefers-color-scheme: dark)', color: '#13100c' },
   ],
 }
 

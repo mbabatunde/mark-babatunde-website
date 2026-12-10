@@ -7,6 +7,7 @@ import { SOCIAL_LINKS } from "@/lib/social"
 import { getAllPosts } from "@/lib/all-posts"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectList } from "@/components/project-list"
+import { WavingName } from "@/components/waving-name"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
 import { createPublicClient } from "@/lib/supabase/public"
@@ -89,7 +90,7 @@ export default async function HomePage() {
     <PageWrapper>
       <div className="pt-12 pb-20 sm:pt-24 sm:pb-28">
         <p className="font-mono text-xs text-muted-foreground">Atlanta, GA · Building for the web</p>
-        <h1 className="mt-5 text-display font-semibold">Mark Babatunde</h1>
+        <WavingName name="Mark Babatunde" />
         <p className="mt-5 max-w-lg text-lg text-pretty text-foreground/80">
           Design Engineer. I make things for the web and write about the details that make software
           feel good to use.
