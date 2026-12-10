@@ -109,7 +109,6 @@ placeholder when they aren't.
 | Variable | Used for |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Content and admin sign-in (public; protect data with Row Level Security) |
-| `NEXT_PUBLIC_SITE_URL` | Where signing out of the admin redirects (defaults to localhost) |
 | `APPLE_MUSIC_TEAM_ID`, `APPLE_MUSIC_KEY_ID`, `APPLE_MUSIC_PRIVATE_KEY` | Signing MusicKit requests (server only) |
 | `APPLE_MUSIC_USER_TOKEN` | Recently played tracks; get it from `/admin/apple-music` |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | The Activity page |

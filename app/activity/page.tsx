@@ -23,6 +23,7 @@ const ERRORS: Record<string, string> = {
   config_error: "Strava isn't configured properly.",
   db_insert_error: "Couldn't save the Strava connection.",
   db_update_error: "Couldn't update the Strava connection.",
+  state_mismatch: "That Strava sign-in didn't start here. Please try again.",
 }
 
 function details(activity: StravaActivity) {
@@ -57,7 +58,7 @@ export default async function ActivityPage({
       <Sections>
         {params.error ? (
           <p role="alert" className="rounded-xl border border-border p-4 text-sm text-destructive-foreground">
-            {ERRORS[params.error] ?? `Something went wrong: ${params.error}`}
+            {ERRORS[params.error] ?? "Something went wrong connecting to Strava."}
           </p>
         ) : params.success ? (
           <p role="status" className="rounded-xl border border-border p-4 text-sm">

@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { searchAlbum, getAlbumInfo } from "@/lib/discogs"
+import { requireUser } from "@/lib/supabase/require-user"
 
 export async function GET(request: NextRequest) {
+  // Admin only: it spends the site's Discogs rate limit.
+  const { denied } = await requireUser()
+  if (denied) return denied
+
   const searchParams = request.nextUrl.searchParams
   const query = searchParams.get("q")
   const artist = searchParams.get("artist")

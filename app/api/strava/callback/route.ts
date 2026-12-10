@@ -1,24 +1,29 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { STRAVA_STATE_COOKIE } from "@/lib/strava-oauth"
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = request.nextUrl
   const code = searchParams.get("code")
   const error = searchParams.get("error")
+  const expectedState = request.cookies.get(STRAVA_STATE_COOKIE)?.value
 
-  if (error) {
-    return NextResponse.redirect(`${origin}/activity?error=${error}`)
+  const fail = (reason: string) => {
+    const response = NextResponse.redirect(`${origin}/activity?error=${encodeURIComponent(reason)}`)
+    response.cookies.delete({ name: STRAVA_STATE_COOKIE, path: "/api/strava/callback" })
+    return response
   }
 
-  if (!code) {
-    return NextResponse.redirect(`${origin}/activity?error=no_code`)
-  }
+  if (error) return fail(error)
+  // Reject callbacks this browser didn't start (login CSRF).
+  if (!expectedState || searchParams.get("state") !== expectedState) return fail("state_mismatch")
+  if (!code) return fail("no_code")
 
   const clientId = process.env.STRAVA_CLIENT_ID
   const clientSecret = process.env.STRAVA_CLIENT_SECRET
 
   if (!clientId || !clientSecret) {
-    return NextResponse.redirect(`${origin}/activity?error=config_error`)
+    return fail("config_error")
   }
 
   try {
@@ -35,7 +40,7 @@ export async function GET(request: Request) {
 
     if (!tokenResponse.ok) {
       console.error("Token exchange failed:", await tokenResponse.text())
-      return NextResponse.redirect(`${origin}/activity?error=token_error`)
+      return fail("token_error")
     }
 
     const data = await tokenResponse.json()
@@ -63,7 +68,7 @@ export async function GET(request: Request) {
       
       if (updateError) {
         console.error("Strava token update error:", updateError)
-        return NextResponse.redirect(`${origin}/activity?error=db_update_error`)
+        return fail("db_update_error")
       }
     } else {
       const { error: insertError } = await supabase.from("strava_tokens").insert({
@@ -76,13 +81,15 @@ export async function GET(request: Request) {
       
       if (insertError) {
         console.error("Strava token insert error:", insertError)
-        return NextResponse.redirect(`${origin}/activity?error=db_insert_error`)
+        return fail("db_insert_error")
       }
     }
 
-    return NextResponse.redirect(`${origin}/activity?success=true`)
+    const response = NextResponse.redirect(`${origin}/activity?success=true`)
+    response.cookies.delete({ name: STRAVA_STATE_COOKIE, path: "/api/strava/callback" })
+    return response
   } catch (error) {
     console.error("Strava OAuth error:", error)
-    return NextResponse.redirect(`${origin}/activity?error=unknown`)
+    return fail("unknown")
   }
 }
