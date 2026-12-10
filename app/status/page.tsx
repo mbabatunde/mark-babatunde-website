@@ -248,7 +248,7 @@ export default async function StatusPage() {
         </Card>
       </section>
     </main>
-    <div className="site mx-auto max-w-2xl px-5 sm:px-8">
+    <div className="mx-auto max-w-2xl">
       <SiteFooter />
     </div>
     </>

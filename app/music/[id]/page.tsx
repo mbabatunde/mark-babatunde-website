@@ -1,7 +1,7 @@
 import { PageWrapper } from "@/components/page-wrapper"
 import { createPublicClient } from "@/lib/supabase/public"
 import { format } from "date-fns"
-import { Row, Rows, Section, Sections } from "@/components/section"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import type { Album } from "@/lib/types"
@@ -58,46 +58,46 @@ export default async function AlbumPage({ params }: Props) {
   ]
 
   return (
-    <PageWrapper title={album.title} parents={[{ href: "/music", label: "Music" }]}>
-      <Sections>
-        <Section>
-          {album.cover_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              decoding="async"
-              src={album.cover_url}
-              alt={`Cover of ${album.title}`}
-              className="media-frame aspect-square w-full max-w-60 rounded-md bg-muted object-cover"
-            />
-          ) : (
-            <div className="grid aspect-square w-full max-w-60 place-items-center rounded-md bg-muted text-muted-foreground">
-              No cover
-            </div>
-          )}
-        </Section>
-        <Section title="Details">
-          <dl className="space-y-1.5">
-            {details.map(([term, value]) => (
-              <div key={term} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4">
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="tabular">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
-        {album.notes && (
-          <Section title="Notes">
-            <p className="leading-[1.4rem] text-pretty">{album.notes}</p>
-          </Section>
+    <PageWrapper>
+      <div className="flex flex-col items-center pt-10 text-center sm:pt-16">
+        {album.cover_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            decoding="async"
+            src={album.cover_url}
+            alt={`Cover of ${album.title}`}
+            className="media-frame aspect-square w-full max-w-64 rounded-xl bg-muted object-cover"
+          />
+        ) : (
+          <div className="grid aspect-square w-full max-w-64 place-items-center rounded-xl bg-muted text-sm text-muted-foreground">
+            No cover
+          </div>
         )}
+        <h1 className="mt-8 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{album.title}</h1>
+        <p className="mt-2 text-muted-foreground">{album.artist}</p>
+      </div>
+
+      <dl className="mt-12 divide-y divide-border border-y border-border">
+        {details.map(([term, value]) => (
+          <div key={term} className="flex justify-between gap-4 py-3.5 text-sm">
+            <dt className="text-muted-foreground">{term}</dt>
+            <dd className="tabular">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {album.notes && <p className="mt-10 leading-7 text-pretty">{album.notes}</p>}
+
+      <p className="mt-10 flex justify-center gap-6 text-sm">
+        <Link href="/music" className="text-link text-muted-foreground">
+          Back to Music
+        </Link>
         {album.apple_music_url && (
-          <Section title="Listen">
-            <Rows>
-              <Row href={album.apple_music_url} title="Apple Music" meta="↗" />
-            </Rows>
-          </Section>
+          <a href={album.apple_music_url} target="_blank" rel="noopener noreferrer" className="text-link">
+            Listen on Apple Music
+          </a>
         )}
-      </Sections>
+      </p>
     </PageWrapper>
   )
 }

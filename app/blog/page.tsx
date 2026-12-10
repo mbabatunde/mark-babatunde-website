@@ -25,11 +25,8 @@ export default async function BlogPage() {
   const posts = await getAllPosts()
 
   return (
-    <PageWrapper title="Writing">
+    <PageWrapper title="Writing" description="Notes on software, design, and the web.">
       <Sections>
-        <Section>
-          <Note>Notes on software, design, and the web.</Note>
-        </Section>
         {posts.length > 0 ? (
           byYear(posts).map(([year, yearPosts]) => (
             <Section key={year} title={String(year)}>
@@ -39,6 +36,7 @@ export default async function BlogPage() {
                     key={post.id}
                     href={`/blog/${post.slug}`}
                     title={post.title}
+                    description={post.excerpt}
                     meta={<time dateTime={post.created_at}>{format(new Date(post.created_at), "MMM d")}</time>}
                   />
                 ))}
@@ -46,9 +44,7 @@ export default async function BlogPage() {
             </Section>
           ))
         ) : (
-          <Section>
-            <Note>No posts yet. Check back soon.</Note>
-          </Section>
+          <Note>No posts yet. Check back soon.</Note>
         )}
       </Sections>
     </PageWrapper>

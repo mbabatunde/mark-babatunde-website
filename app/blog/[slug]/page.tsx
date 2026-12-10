@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPostBySlug } from "@/lib/posts"
@@ -81,15 +82,21 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   return (
-    <PageWrapper parents={[{ href: "/blog", label: "Writing" }]}>
+    <PageWrapper>
       <article>
-        <header className="mb-8 flex items-baseline justify-between gap-4">
-          <h1 className="text-pretty">{post.title}</h1>
-          <time dateTime={post.created_at} className="tabular shrink-0 text-muted-foreground">
-            {format(new Date(post.created_at), "d MMMM, yyyy")}
+        <header className="pt-12 pb-12 text-center sm:pt-20">
+          <time dateTime={post.created_at} className="tabular text-sm text-muted-foreground">
+            {format(new Date(post.created_at), "MMMM d, yyyy")}
           </time>
+          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{post.title}</h1>
+          {post.excerpt && <p className="mx-auto mt-4 max-w-md text-pretty text-muted-foreground">{post.excerpt}</p>}
         </header>
         <MarkdownContent content={post.content} />
+        <p className="mt-14 border-t border-border pt-6 text-sm">
+          <Link href="/blog" className="text-link text-muted-foreground">
+            ← All writing
+          </Link>
+        </p>
       </article>
     </PageWrapper>
   )

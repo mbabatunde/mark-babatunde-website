@@ -1,7 +1,10 @@
+import Link from "next/link"
 import { format } from "date-fns"
 import { APPLE_MUSIC_PROFILE_URL, getLastPlayedSong } from "@/lib/apple-music"
 import { getAllPosts } from "@/lib/all-posts"
+import { Gyroscope } from "@/components/gyroscope"
 import { PageWrapper } from "@/components/page-wrapper"
+import { ProjectGrid } from "@/components/project-grid"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
 import { createPublicClient } from "@/lib/supabase/public"
 import { projects } from "@/lib/projects"
@@ -10,12 +13,13 @@ import type { Album, Book } from "@/lib/types"
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
 
-const POSTS_SHOWN = 5
+const POSTS_SHOWN = 4
+const PROJECTS_SHOWN = 4
 
-const ELSEWHERE = [
-  { label: "GitHub", handle: "mbabatunde", href: "https://github.com/mbabatunde" },
-  { label: "LinkedIn", handle: "markbabatunde", href: "https://linkedin.com/in/markbabatunde" },
-  { label: "Apple Music", handle: "realbabs", href: APPLE_MUSIC_PROFILE_URL },
+const LINKS = [
+  { label: "GitHub", href: "https://github.com/mbabatunde" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/markbabatunde" },
+  { label: "Apple Music", href: APPLE_MUSIC_PROFILE_URL },
 ]
 
 async function getLatest() {
@@ -32,6 +36,34 @@ async function getLatest() {
   }
 }
 
+function Tile({
+  href,
+  label,
+  title,
+  detail,
+  art,
+}: {
+  href: string
+  label: string
+  title: string
+  detail: string
+  art?: string | null
+}) {
+  return (
+    <Link href={href} className="lift flex h-full flex-col rounded-xl border border-border bg-card p-5">
+      <span className="flex min-h-7 items-center justify-between gap-3 text-xs text-muted-foreground">
+        {label}
+        {art && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={art} alt="" width={28} height={28} loading="lazy" className="media-frame size-7 rounded-md object-cover" />
+        )}
+      </span>
+      <span className="mt-6 line-clamp-2 font-medium">{title}</span>
+      <span className="mt-0.5 truncate text-sm text-muted-foreground">{detail}</span>
+    </Link>
+  )
+}
+
 export default async function HomePage() {
   const [posts, { book, album }, lastPlayed] = await Promise.all([
     getAllPosts(),
@@ -41,27 +73,27 @@ export default async function HomePage() {
 
   return (
     <PageWrapper>
-      <Sections>
-        <Section>
-          <Note>
-            <span className="text-foreground">Builder and crafter in Atlanta.</span> I make things for
-            the web and write about the details that make software feel good to use. Away from the
-            screen I take photos, run, and keep a log of what I read and listen to.
-          </Note>
-        </Section>
+      <div className="flex flex-col items-center pb-20 text-center sm:pb-24">
+        <Gyroscope className="aspect-square w-full max-w-[26rem] sm:max-w-[30rem]" />
+        <h1 className="-mt-2 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Mark Babatunde</h1>
+        <p className="mt-4 max-w-sm text-pretty text-muted-foreground">
+          Builder and crafter in Atlanta. I make things for the web and write about the details that
+          make software feel good to use.
+        </p>
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+          {LINKS.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-link">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
 
+      <Sections>
         <Section title="Projects" href="/projects">
-          <Rows>
-            {projects.map((project) => (
-              <Row
-                key={project.url}
-                href={project.url}
-                title={project.name}
-                description={project.summary}
-                meta={project.kind}
-              />
-            ))}
-          </Rows>
+          <ProjectGrid projects={projects.slice(0, PROJECTS_SHOWN)} />
         </Section>
 
         <Section title="Writing" href="/blog">
@@ -72,12 +104,10 @@ export default async function HomePage() {
                   key={post.id}
                   href={`/blog/${post.slug}`}
                   title={post.title}
-                  meta={<time dateTime={post.created_at}>{format(new Date(post.created_at), "MMM yyyy")}</time>}
+                  description={post.excerpt}
+                  meta={<time dateTime={post.created_at}>{format(new Date(post.created_at), "MMM d, yyyy")}</time>}
                 />
               ))}
-              {posts.length > POSTS_SHOWN && (
-                <Row nested href="/blog" title="All writing" meta={posts.length} />
-              )}
             </Rows>
           ) : (
             <Note>New writing is on the way.</Note>
@@ -85,38 +115,29 @@ export default async function HomePage() {
         </Section>
 
         <Section title="Lately">
-          <Rows>
-            <Row
-              href="/music"
-              title="Listening"
-              description={
-                lastPlayed
-                  ? `${lastPlayed.name} by ${lastPlayed.artistName}`
-                  : album
-                    ? `${album.title} by ${album.artist}`
-                    : "what's on rotation"
-              }
-              meta={lastPlayed ? "Now" : "Music"}
-            />
-            {lastPlayed && album && (
-              <Row nested href={`/music/${album.id}`} title={album.title} description={album.artist} meta="Album" />
-            )}
-            <Row
-              href="/books"
-              title="Reading"
-              description={book ? `${book.title} by ${book.author}` : "what's on the shelf"}
-              meta="Books"
-            />
-            <Row href="/photos" title="Photos" description="moments through the lens" meta="Gallery" />
-          </Rows>
-        </Section>
-
-        <Section title="Elsewhere">
-          <Rows>
-            {ELSEWHERE.map((link) => (
-              <Row key={link.href} href={link.href} title={link.label} meta={`@${link.handle}`} />
-            ))}
-          </Rows>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            <li>
+              <Tile
+                href="/music"
+                label={lastPlayed ? "Last played" : "Listening"}
+                title={lastPlayed?.name ?? album?.title ?? "Apple Music"}
+                detail={lastPlayed?.artistName ?? album?.artist ?? "What's on rotation"}
+                art={lastPlayed?.artworkUrl ?? album?.cover_url}
+              />
+            </li>
+            <li>
+              <Tile
+                href="/books"
+                label="Reading"
+                title={book?.title ?? "The bookshelf"}
+                detail={book?.author ?? "What I've been reading"}
+                art={book?.cover_url}
+              />
+            </li>
+            <li>
+              <Tile href="/photos" label="Photos" title="Through the lens" detail="A collection of moments" />
+            </li>
+          </ul>
         </Section>
       </Sections>
     </PageWrapper>

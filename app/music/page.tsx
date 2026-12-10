@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { format } from "date-fns"
 import { PageWrapper } from "@/components/page-wrapper"
-import { Note, Row, Rows, Section, Sections } from "@/components/section"
+import { Row, Rows, Section, Sections } from "@/components/section"
 import {
   APPLE_MUSIC_PROFILE_URL,
   getHeavyRotation,
@@ -117,17 +117,19 @@ export default async function MusicPage() {
   const onRepeat = tally(songs.map((s) => s.artistName)).slice(0, 5)
 
   return (
-    <PageWrapper title="Music">
+    <PageWrapper
+      title="Music"
+      description={
+        <>
+          What I&apos;ve been listening to, live from{" "}
+          <a href={APPLE_MUSIC_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="text-link text-foreground">
+            Apple Music
+          </a>
+          , and a log of albums worth writing down.
+        </>
+      }
+    >
       <Sections>
-        <Section>
-          <Note>
-            What I&apos;ve been listening to, live from{" "}
-            <a href={APPLE_MUSIC_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="text-link text-foreground">
-              Apple Music
-            </a>
-            , and a log of albums worth writing down.
-          </Note>
-        </Section>
 
         <Now songs={songs} />
 

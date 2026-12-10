@@ -28,7 +28,7 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
                 decoding="async"
                 src={photo.url}
                 alt={photoLabel(photo)}
-                className="media-frame aspect-4/5 w-full rounded-sm bg-muted object-cover transition-opacity duration-200 group-hover:opacity-90"
+                className="media-frame aspect-4/5 w-full rounded-lg bg-muted object-cover transition-opacity duration-200 group-hover:opacity-90"
               />
               {photo.taken_at && (
                 <time dateTime={photo.taken_at} className="tabular mt-1.5 block text-[0.8125rem] text-muted-foreground">

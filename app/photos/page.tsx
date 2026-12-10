@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { PageWrapper } from "@/components/page-wrapper"
 import { PhotoGrid } from "@/components/photo-grid"
-import { Note, Section, Sections } from "@/components/section"
 import { createPublicClient } from "@/lib/supabase/public"
 import type { Photo } from "@/lib/types"
 
@@ -24,17 +23,12 @@ export default async function PhotosPage() {
   const photos = await getPhotos()
 
   return (
-    <PageWrapper title="Photos">
-      <Sections>
-        <Section>
-          <Note>
-            {photos.length > 0
-              ? "Moments through the lens. Tap one to see it larger."
-              : "Photos will show up here once they're uploaded."}
-          </Note>
-        </Section>
-        {photos.length > 0 && <PhotoGrid photos={photos} />}
-      </Sections>
+    <PageWrapper title="Photos" description="A collection of moments captured through my lens.">
+      {photos.length > 0 ? (
+        <PhotoGrid photos={photos} />
+      ) : (
+        <p className="text-center text-muted-foreground">Photos will show up here once they&apos;re uploaded.</p>
+      )}
     </PageWrapper>
   )
 }

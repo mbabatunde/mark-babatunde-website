@@ -52,36 +52,31 @@ export default async function ActivityPage({
     : []
 
   return (
-    <PageWrapper title="Activity">
+    <PageWrapper title="Activity" description="Running, cycling, and workouts, from Strava.">
       <Sections>
-        <Section>
-          {params.error ? (
-            <p role="alert" className="text-destructive-foreground">
-              {ERRORS[params.error] ?? `Something went wrong: ${params.error}`}
-            </p>
-          ) : params.success ? (
-            <p role="status">Connected to Strava.</p>
-          ) : (
-            <Note>Running, cycling, and workouts, from Strava.</Note>
-          )}
-        </Section>
+        {params.error ? (
+          <p role="alert" className="rounded-xl border border-border p-4 text-sm text-destructive-foreground">
+            {ERRORS[params.error] ?? `Something went wrong: ${params.error}`}
+          </p>
+        ) : params.success ? (
+          <p role="status" className="rounded-xl border border-border p-4 text-sm">
+            Connected to Strava.
+          </p>
+        ) : null}
 
         {!isConnected ? (
-          <Section title="Strava">
-            <Rows>
-              {/* A full page load: this starts an OAuth redirect, so it must not be prefetched. */}
-              <li>
-                {/* eslint-disable-next-line react-doctor/nextjs-no-a-element */}
-                <a href="/api/strava/auth" className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-[3px]">
-                  <span>
-                    <span className="row-link">Connect Strava</span>
-                    <span className="text-muted-foreground"> to show activities here</span>
-                  </span>
-                  <span className="text-muted-foreground">→</span>
-                </a>
-              </li>
-            </Rows>
-          </Section>
+          <div className="rounded-xl border border-border bg-card p-8 text-center">
+            <p className="font-medium">Connect Strava</p>
+            <p className="mt-1 text-sm text-muted-foreground">Link an account to show activities here.</p>
+            {/* A full page load: this starts an OAuth redirect, so it must not be prefetched. */}
+            {/* eslint-disable-next-line react-doctor/nextjs-no-a-element */}
+            <a
+              href="/api/strava/auth"
+              className="mt-5 inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85"
+            >
+              Connect with Strava
+            </a>
+          </div>
         ) : (
           <>
             {totals.length > 0 && (
@@ -100,14 +95,13 @@ export default async function ActivityPage({
             )}
             <Section title="Recent">
               {activities.length > 0 ? (
-                <Rows className="space-y-3 sm:space-y-3">
+                <Rows>
                   {activities.map((activity) => (
                     <Row
                       key={activity.id}
                       title={activity.name}
                       description={details(activity)}
                       meta={formatDistanceToNow(new Date(activity.start_date_local), { addSuffix: true })}
-                      wrap
                     />
                   ))}
                 </Rows>

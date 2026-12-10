@@ -54,11 +54,8 @@ export default async function BooksPage() {
   ].filter((group) => group.books.length > 0)
 
   return (
-    <PageWrapper title="Books">
+    <PageWrapper title="Books" description="What I'm reading, and what I've read, year by year.">
       <Sections>
-        <Section>
-          <Note>What I&apos;m reading, and what I&apos;ve read, year by year.</Note>
-        </Section>
         {groups.length > 0 ? (
           groups.map((group) => (
             <Section key={group.title} title={group.title}>
@@ -66,9 +63,7 @@ export default async function BooksPage() {
             </Section>
           ))
         ) : (
-          <Section>
-            <Note>Books will show up here as I log them.</Note>
-          </Section>
+          <Note>Books will show up here as I log them.</Note>
         )}
       </Sections>
     </PageWrapper>
