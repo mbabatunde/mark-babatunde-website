@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { PageTransition } from '@/components/page-transition'
 import { ViewTransitionNoiseFilter } from '@/components/view-transition-noise-filter'
+import { AskMark } from '@/components/ask-mark'
 import { CommandMenu } from '@/components/command-menu'
 import { SiteHeader } from '@/components/site-header'
 import { Toaster } from '@/components/ui/sonner'
@@ -66,6 +67,7 @@ export default function RootLayout({
             <SiteHeader />
             <PageTransition>{children}</PageTransition>
             <CommandMenu />
+            <AskMark />
             <Toaster position="top-center" />
           </TooltipProvider>
         </ThemeProvider>

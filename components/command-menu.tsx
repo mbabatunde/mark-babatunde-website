@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { ArrowUpRight, CornerDownLeft, Link2, Moon, Sun } from "lucide-react"
+import { ArrowUpRight, CornerDownLeft, Link2, MessageCircle, Moon, Sun } from "lucide-react"
+import { openAskMark } from "@/components/ask-mark"
 import { toast } from "sonner"
 import { BrandIcon } from "@/components/brand-icons"
 import {
@@ -69,6 +70,12 @@ export function CommandMenu() {
       <CommandInput placeholder="Where to?" className="pointer-coarse:text-base" />
       <CommandList className="max-h-[min(24rem,60svh)]">
         <CommandEmpty>Nothing matches that.</CommandEmpty>
+        <CommandGroup heading="Ask">
+          <CommandItem value="ask mark questions chat" onSelect={() => run(openAskMark)}>
+            <MessageCircle strokeWidth={1.75} />
+            Ask Mark a question
+          </CommandItem>
+        </CommandGroup>
         <CommandGroup heading="Pages">
           {NAV_LINKS.map((link) => (
             <CommandItem key={link.href} value={`page ${link.label}`} onSelect={() => run(() => router.push(link.href))}>
@@ -95,7 +102,7 @@ export function CommandMenu() {
           ))}
         </CommandGroup>
         <CommandSeparator />
-        <CommandGroup heading="Settings">
+        <CommandGroup heading="More">
           <CommandItem
             value="theme dark light mode"
             onSelect={() => run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))}
