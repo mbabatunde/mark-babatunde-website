@@ -39,7 +39,7 @@ as well on a phone as on a desktop.
 
 - **Type:** Instrument Sans for everything, Geist Mono for small labels. The
   Open Graph image is drawn in the same face.
-- **Favicon:** the waving hand from the homepage, using Noto Emoji's artwork
+- **Favicon:** the waving hand from the homepage (👋🏾), using Noto Emoji's artwork
   (© Google, Apache License 2.0) so it looks the same on every system.
 - **Colour:** warm neutrals with one orange accent, written with
   `light-dark()` so a single set of tokens covers both themes. The theme

@@ -96,7 +96,7 @@ function Hand({
         aria-hidden
         className="inline-block origin-[70%_80%]"
       >
-        👋
+        👋🏾
       </span>
     </button>
   );
