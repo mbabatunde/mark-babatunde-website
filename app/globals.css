@@ -295,61 +295,6 @@ body {
   transform: none;
 }
 
-/* A sideways-scrolling strip fades at the edge it can still scroll toward, so
-   the cut-off card reads as "more this way". Scroll-driven, no script. */
-.snap-strip {
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-
-.snap-strip::-webkit-scrollbar {
-  display: none;
-}
-
-@property --fade-start {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --fade-end {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@supports (animation-timeline: scroll()) {
-  .snap-strip {
-    --fade-start: 0px;
-    --fade-end: 0px;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--fade-start),
-      #000 calc(100% - var(--fade-end)),
-      transparent
-    );
-    animation: strip-fade linear both;
-    animation-timeline: scroll(self inline);
-  }
-
-  @keyframes strip-fade {
-    0% {
-      --fade-start: 0px;
-      --fade-end: 2rem;
-    }
-    10%,
-    90% {
-      --fade-start: 2rem;
-      --fade-end: 2rem;
-    }
-    100% {
-      --fade-start: 2rem;
-      --fade-end: 0px;
-    }
-  }
-}
-
 /* Content images (artwork, covers, photos) get a hairline inset outline so
    light edges don't bleed into the page. */
 .media-frame {
@@ -409,37 +354,6 @@ body {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
-  }
-}
-
-/* A small live marker: a dot with a slow ring, for "currently" lines. */
-.status-dot {
-  position: relative;
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 999px;
-  background: var(--signal);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .status-dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--signal);
-    animation: status-ring 2.4s var(--ease-out) infinite;
-  }
-}
-
-@keyframes status-ring {
-  from {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  to {
-    transform: scale(3);
-    opacity: 0;
   }
 }
 

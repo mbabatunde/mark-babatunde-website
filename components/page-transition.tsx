@@ -36,7 +36,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
   return (
     <ViewTransition default={phone ? "none" : "page-fade"}>
-      <div ref={ref}>
+      <div ref={ref} className="flex flex-1 flex-col">
         {children}
       </div>
     </ViewTransition>

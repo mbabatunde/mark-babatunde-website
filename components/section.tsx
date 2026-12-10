@@ -1,34 +1,27 @@
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
-import { Glyph, type GlyphShape } from "@/components/glyph"
-import { SHAPES } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 interface SectionProps {
   title?: string
   /** Adds a "View all" link to the page the section previews. */
   href?: string
-  /** A small solid beside the title; defaults to the section's own. */
-  shape?: GlyphShape
   className?: string
   children: React.ReactNode
 }
 
 // An index layout: a narrow label column on the left, the content on the right.
 // On phones the label sits above the content.
-export function Section({ title, href, shape, className, children }: SectionProps) {
+export function Section({ title, href, className, children }: SectionProps) {
   const id = title ? `section-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : undefined
-  const glyph = shape ?? (title ? SHAPES[title] : undefined)
   return (
     <section
       aria-labelledby={id}
-      data-glyph-host={glyph ? "" : undefined}
       className={cn("grid gap-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10", className)}
     >
       {title && (
         <div className="flex items-center justify-between gap-4 md:sticky md:top-8 md:flex-col md:items-start md:justify-start md:gap-2 md:self-start">
-          <h2 id={id} className="flex items-center gap-2.5 text-sm font-medium">
-            {glyph && <Glyph shape={glyph} className="size-5" />}
+          <h2 id={id} className="text-sm font-medium">
             {title}
           </h2>
           {href && (

@@ -5,7 +5,7 @@ import { SOCIAL_LINKS } from "@/lib/social"
 export function SiteFooter() {
   return (
     <footer className={`${COLUMN} text-sm text-muted-foreground`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-8 pb-28 sm:pb-32">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border py-8">
       <span>&copy; {new Date().getFullYear()} Mark Babatunde &middot; Atlanta, GA</span>
       <ul className="-mr-2 flex items-center">
         {SOCIAL_LINKS.map((link) => (
