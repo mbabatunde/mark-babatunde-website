@@ -364,19 +364,30 @@ body {
   }
 }
 
-/* The command menu: drops in from the top on phones, settles in place on
-   larger screens. Quick to open, quicker to close. */
+/* Overlay motion. Timings, scales and easing follow transitions.dev's
+   "Modal open/close", "Menu dropdown", "Tooltip open/close" and "Icon swap"
+   recipes (transitions.dev), run as keyframes on Radix's data-state so the
+   close plays before Radix unmounts. */
+:root {
+  --overlay-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --overlay-open: 250ms;
+  --overlay-close: 150ms;
+  --icon-swap-dur: 250ms;
+}
+
+/* The command menu: drops in from the top on phones, scales up in place on
+   larger screens. */
 .palette[data-state="open"] {
-  animation: palette-in 200ms var(--ease-out);
+  animation: palette-in var(--overlay-open) var(--overlay-ease);
 }
 .palette[data-state="closed"] {
-  animation: palette-out 130ms ease-in forwards;
+  animation: palette-out var(--overlay-close) var(--overlay-ease) forwards;
 }
 .palette-overlay[data-state="open"] {
-  animation: fade-in 200ms var(--ease-out);
+  animation: fade-in var(--overlay-open) var(--overlay-ease);
 }
 .palette-overlay[data-state="closed"] {
-  animation: fade-out 130ms ease-in forwards;
+  animation: fade-out var(--overlay-close) var(--overlay-ease) forwards;
 }
 
 @keyframes palette-in {
@@ -404,58 +415,91 @@ body {
 
 @media (min-width: 640px) {
   .palette {
-    transform-origin: top center;
+    transform-origin: center;
   }
   @keyframes palette-in {
     from {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(0.96);
     }
   }
   @keyframes palette-out {
     to {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(0.96);
     }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .palette[data-state] {
-    animation-name: fade-in;
-  }
-  .palette[data-state="closed"] {
-    animation-name: fade-out;
-  }
-}
-
-/* The phone menu grows out of the button's corner, top right. */
+/* The phone menu grows out of its button's corner, top right, and barely
+   shrinks as it goes. */
 .menu-panel {
   transform-origin: top right;
 }
 .menu-panel[data-state="open"] {
-  animation: menu-in 200ms var(--ease-out);
+  animation: menu-in var(--overlay-open) var(--overlay-ease);
 }
 .menu-panel[data-state="closed"] {
-  animation: menu-out 120ms ease-in forwards;
+  animation: menu-out var(--overlay-close) var(--overlay-ease) forwards;
 }
 @keyframes menu-in {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.96);
+    transform: scale(0.97);
   }
 }
 @keyframes menu-out {
   to {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.99);
   }
 }
+
+/* Tooltips: a short scale-and-fade in, gone almost at once on leave. */
+.tooltip {
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+.tooltip[data-state="delayed-open"],
+.tooltip[data-state="instant-open"] {
+  animation: tooltip-in 150ms ease-out;
+}
+.tooltip[data-state="closed"] {
+  animation: fade-out 50ms ease-out forwards;
+}
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* Two icons in one slot: the leaving one shrinks and blurs away as the
+   other grows in. */
+.icon-swap {
+  transition:
+    opacity var(--icon-swap-dur) ease-in-out,
+    filter var(--icon-swap-dur) ease-in-out,
+    scale var(--icon-swap-dur) ease-in-out;
+}
+.icon-swap[data-hidden="true"] {
+  opacity: 0;
+  filter: blur(2px);
+  scale: 0.25;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .palette[data-state],
   .menu-panel[data-state="open"] {
     animation-name: fade-in;
   }
+  .palette[data-state="closed"],
   .menu-panel[data-state="closed"] {
     animation-name: fade-out;
+  }
+  .tooltip[data-state] {
+    animation: none;
+  }
+  .icon-swap {
+    transition: none;
   }
 }

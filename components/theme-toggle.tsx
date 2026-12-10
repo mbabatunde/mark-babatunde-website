@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useTheme } from "next-themes"
 import { Moon, Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -20,20 +20,37 @@ export function ThemeToggle({ className }: { className?: string }) {
     }
   }, [resolvedTheme])
 
+  const sun = useRef<SVGSVGElement>(null)
+  const moon = useRef<SVGSVGElement>(null)
+
+  function toggle() {
+    const toDark = resolvedTheme !== "dark"
+    setTheme(toDark ? "dark" : "light")
+    // transitions.dev's icon swap. disableTransitionOnChange switches CSS
+    // transitions off while the theme changes, so this runs as Web Animations.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const hidden = { opacity: 0, filter: "blur(2px)", scale: "0.25" }
+    const shown = { opacity: 1, filter: "blur(0)", scale: "1" }
+    const timing = { duration: 250, easing: "ease-in-out" }
+    const [entering, leaving] = toDark ? [moon.current, sun.current] : [sun.current, moon.current]
+    entering?.animate([hidden, shown], timing)
+    leaving?.animate([shown, hidden], timing)
+  }
+
   const label = resolvedTheme === "dark" ? "Light mode" : "Dark mode"
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
-          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+          onClick={toggle}
           className={cn(
             "press group relative grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary",
             className
           )}
         >
-          <Sun className="size-4 transition-transform duration-300 motion-safe:group-hover:rotate-45 dark:scale-0 dark:-rotate-90" strokeWidth={1.75} aria-hidden="true" />
-          <Moon className="absolute size-4 scale-0 rotate-90 transition-transform duration-300 dark:scale-100 dark:rotate-0 dark:motion-safe:group-hover:-rotate-12" strokeWidth={1.75} aria-hidden="true" />
+          <Sun ref={sun} className="col-start-1 row-start-1 size-4 transition-[rotate] duration-300 motion-safe:group-hover:rotate-45 dark:scale-25 dark:opacity-0" strokeWidth={1.75} aria-hidden="true" />
+          <Moon ref={moon} className="col-start-1 row-start-1 size-4 scale-25 opacity-0 transition-[rotate] duration-300 dark:scale-100 dark:opacity-100 dark:motion-safe:group-hover:-rotate-12" strokeWidth={1.75} aria-hidden="true" />
           <span className="sr-only">Toggle theme</span>
         </button>
       </TooltipTrigger>

@@ -127,12 +127,14 @@ function PhoneMenu() {
           className="press relative grid size-11 place-items-center rounded-full text-muted-foreground active:bg-secondary md:hidden"
         >
           <Menu
-            className={cn("size-4.5 transition-[opacity,scale] duration-200", open && "scale-75 opacity-0")}
+            data-hidden={open}
+            className="icon-swap col-start-1 row-start-1 size-4.5"
             strokeWidth={1.75}
             aria-hidden="true"
           />
           <X
-            className={cn("absolute size-4.5 transition-[opacity,scale] duration-200", !open && "scale-75 opacity-0")}
+            data-hidden={!open}
+            className="icon-swap col-start-1 row-start-1 size-4.5"
             strokeWidth={1.75}
             aria-hidden="true"
           />
