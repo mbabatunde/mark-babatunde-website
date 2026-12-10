@@ -7,6 +7,10 @@ import { ArrowUpRight, MessageCircle, RotateCcw, X } from "lucide-react"
 import { Drawer as Sheet } from "vaul"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { ASK_MARK, type AskMarkEntry } from "@/lib/ask-mark"
+import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils"
 
 const OPEN_EVENT = "ask-mark:open"
 
@@ -70,7 +74,7 @@ export function AskMark() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8, transition: { duration: 0.12 } }}
-            className="press fixed bottom-[max(env(safe-area-inset-bottom),1rem)] left-4 z-40 flex h-11 items-center gap-2 rounded-full border border-border bg-popover/90 pr-4 pl-3.5 text-sm font-medium shadow-[0_8px_30px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md hover:bg-secondary sm:bottom-6 sm:left-6"
+            className="press fixed bottom-[max(env(safe-area-inset-bottom),1rem)] left-4 z-40 flex h-11 items-center gap-2 rounded-full border border-border bg-popover/90 pr-4 pl-3.5 text-sm shadow-[0_8px_30px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md hover:bg-secondary sm:bottom-6 sm:left-6"
           >
             <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
             Ask Mark
@@ -136,36 +140,30 @@ function Header({
   canReset: boolean
   Title: typeof Dialog.Title
 }) {
-  const icon =
-    "press grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-35 pointer-coarse:size-11"
+  const icon = "rounded-full font-normal text-muted-foreground hover:text-foreground pointer-coarse:size-11"
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border py-2 pr-2 pl-4">
-      <div className="flex items-center gap-2.5">
-        <Avatar />
-        <Title className="text-sm font-medium">Ask Mark</Title>
-      </div>
+    <div className="flex shrink-0 items-center justify-between gap-3 py-3 pr-2.5 pl-5">
+      <Title className="text-lg tracking-[-0.02em]">Ask Mark</Title>
       <div className="flex items-center">
-        <button type="button" onClick={onReset} disabled={!canReset} className={icon}>
-          <RotateCcw className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        <Button variant="ghost" size="icon" onClick={onReset} disabled={!canReset} className={cn(icon, "disabled:opacity-30")}>
+          <RotateCcw strokeWidth={1.5} aria-hidden="true" />
           <span className="sr-only">Start over</span>
-        </button>
-        <button type="button" onClick={onClose} className={icon}>
-          <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+        <Button variant="ghost" size="icon" onClick={onClose} className={icon}>
+          <X strokeWidth={1.5} aria-hidden="true" />
           <span className="sr-only">Close</span>
-        </button>
+        </Button>
       </div>
     </div>
   )
 }
 
-function Avatar() {
+function Avatar({ className }: { className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground text-[11px] font-semibold text-background"
-    >
-      MB
-    </span>
+    <AvatarRoot aria-hidden="true" className={cn("size-7 ring-1 ring-border", className)}>
+      <AvatarImage src="/ask-mark-avatar.jpg" alt="" />
+      <AvatarFallback className="text-[11px] text-muted-foreground">MB</AvatarFallback>
+    </AvatarRoot>
   )
 }
 
@@ -199,12 +197,16 @@ function Thread({
 
   return (
     <>
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
-        <ol className="space-y-5">
-          <li className="flex gap-2.5">
-            <Avatar />
-            <p className="pt-1 text-[15px] text-pretty">
-              Hey, I&apos;m Mark. Pick a question below and I&apos;ll answer it.
+      {/* Text fades out under the header instead of being cut off by it. */}
+      <div
+        ref={scroller}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-3 pb-6 [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem)]">
+        <ol className="space-y-6">
+          <li className="pb-1">
+            <Avatar className="size-11" />
+            <p className="mt-4 text-2xl leading-tight tracking-[-0.025em]">Hey, I&apos;m Mark.</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
+              Pick a question below and I&apos;ll answer it.
             </p>
           </li>
           {messages.map((message, index) => (
@@ -224,21 +226,23 @@ function Thread({
         </p>
       </div>
 
-      <div className="shrink-0 border-t border-border px-4 pt-3 pb-3">
+      <Separator />
+      <div className="shrink-0 px-5 pt-4 pb-4">
         {remaining.length > 0 ? (
           <>
-            <p className="mb-2 text-xs text-muted-foreground">Suggested</p>
+            <p className="mb-2.5 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">Suggested</p>
             <ul className="flex flex-wrap gap-1.5">
               {remaining.map((entry) => (
                 <li key={entry.id}>
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline"
+                    size="sm"
                     disabled={busy}
                     onClick={() => onAsk(entry)}
-                    className="press min-h-9 rounded-full border border-border bg-background px-3 text-sm hover:border-input hover:bg-secondary disabled:opacity-50 pointer-coarse:min-h-11"
+                    className="press rounded-full bg-transparent px-3.5 font-normal shadow-none hover:bg-secondary pointer-coarse:h-11 dark:bg-transparent dark:hover:bg-secondary"
                   >
                     {entry.question}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -246,17 +250,18 @@ function Thread({
         ) : (
           <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
             That&apos;s everything for now.
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={onReset}
-              className="press inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-foreground hover:bg-secondary pointer-coarse:min-h-11"
+              className="press rounded-full font-normal text-foreground pointer-coarse:h-11"
             >
-              <RotateCcw className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <RotateCcw className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
               Start over
-            </button>
+            </Button>
           </div>
         )}
-        <p className="mt-3 text-[11px] text-muted-foreground">Answers are written by Mark, not generated.</p>
+        <p className="mt-4 font-mono text-[11px] text-muted-foreground/80">Answers are written by Mark, not generated.</p>
       </div>
     </>
   )
@@ -304,10 +309,10 @@ function Exchange({
   return (
     <>
       <li className="flex justify-end">
-        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-3.5 py-2 text-[15px]">{entry.question}</p>
+        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-3.5 py-2 text-[15px] leading-snug">{entry.question}</p>
       </li>
-      <li className="flex gap-2.5">
-        <Avatar />
+      <li className="flex gap-3">
+        <Avatar className="mt-0.5" />
         {shown < 0 ? (
           <span role="status" aria-label="Mark is typing" className="flex h-7 items-center gap-1">
             {[0, 1, 2].map((dot) => (
@@ -319,7 +324,7 @@ function Exchange({
             ))}
           </span>
         ) : (
-          <p className="pt-1 text-[15px] text-pretty">
+          <p className="pt-1 text-[15px] leading-relaxed text-pretty text-foreground/85">
             {words.slice(0, Math.max(shown, 0)).map((word, index) => (
               <Word key={index} word={word} />
             ))}
