@@ -54,14 +54,18 @@ git status --short   # confirm nothing unwanted is staged
 - If the user asked for production / "merge to main", you may commit on a branch and
   fast-forward `main` afterwards. Otherwise, when on `main`, create a branch first:
   `git switch -c <short-topic>`.
-- Message: an imperative summary line of 72 characters or fewer, a blank line, then a short body saying
+- Message: a Conventional Commits subject, `type(scope): summary` (types: feat, fix, perf,
+  refactor, style, docs, test, build, ci, chore; scope optional, e.g. `feat(home): …`,
+  `fix(api): …`; `!` after the type for breaking changes), imperative, lower-case after the
+  colon, 72 characters or fewer. Split unrelated changes into separate commits so each has
+  one type. Then a blank line and a short body saying
   what changed and why. End with the attribution line from the current session's
   instructions (e.g. `Co-Authored-By: Claude ... <noreply@anthropic.com>`).
 - Pass the message with a heredoc so quoting survives:
 
 ```bash
 git commit -F - <<'MSG'
-Summary line
+feat(home): summary line
 
 Body.
 
