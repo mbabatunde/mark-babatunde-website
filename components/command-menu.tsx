@@ -65,7 +65,8 @@ export function CommandMenu() {
       showCloseButton={false}
       className="top-[18%] translate-y-0 rounded-2xl sm:max-w-md"
     >
-      <CommandInput placeholder="Where to?" />
+      {/* 16px on touch screens, so iOS doesn't zoom the page when the field takes focus. */}
+      <CommandInput placeholder="Where to?" className="pointer-coarse:text-base" />
       <CommandList className="max-h-[min(24rem,60svh)]">
         <CommandEmpty>Nothing matches that.</CommandEmpty>
         <CommandGroup heading="Pages">

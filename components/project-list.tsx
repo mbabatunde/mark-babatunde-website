@@ -176,7 +176,9 @@ function ProjectCard({ project }: { project: Project }) {
           animate={{ opacity: 1, y: 0, transition: { delay: 0.1, duration: 0.25 } }}
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
         >
-          <p className="mt-1 font-mono text-xs text-muted-foreground">{project.kind}</p>
+          <p className="mt-1 font-mono text-xs break-words text-muted-foreground">
+            {project.kind} · {host}
+          </p>
           <p className="mt-4 text-pretty text-foreground/80">{project.description}</p>
           <a
             href={project.url}
@@ -184,7 +186,7 @@ function ProjectCard({ project }: { project: Project }) {
             rel="noopener noreferrer"
             className="press mt-7 flex h-11 items-center justify-between rounded-full bg-foreground pr-3 pl-5 text-sm font-medium text-background hover:opacity-90"
           >
-            Open {host}
+            Open project
             <ArrowUpRight className="nudge-xy size-4" strokeWidth={1.75} aria-hidden="true" />
           </a>
         </motion.div>
