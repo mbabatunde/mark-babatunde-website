@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { formatDistanceToNow } from "date-fns"
+import { BrandIcon } from "@/components/brand-icons"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
 import {
@@ -66,14 +67,16 @@ export default async function ActivityPage({
 
         {!isConnected ? (
           <div className="rounded-xl border border-border bg-card p-8 text-center">
+            <BrandIcon brand="Strava" colored className="mx-auto mb-3 size-7" />
             <p className="font-medium">Connect Strava</p>
             <p className="mt-1 text-sm text-muted-foreground">Link an account to show activities here.</p>
             {/* A full page load: this starts an OAuth redirect, so it must not be prefetched. */}
             {/* eslint-disable-next-line react-doctor/nextjs-no-a-element */}
             <a
               href="/api/strava/auth"
-              className="mt-5 inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85"
+              className="mt-5 inline-flex h-9 items-center gap-2 rounded-full bg-[#FC4C02] px-4 text-sm font-medium text-white transition-opacity hover:opacity-85"
             >
+              <BrandIcon brand="Strava" className="size-3.5" />
               Connect with Strava
             </a>
           </div>

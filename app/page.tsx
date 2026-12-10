@@ -1,8 +1,10 @@
 import Link from "next/link"
 import { format } from "date-fns"
-import { APPLE_MUSIC_PROFILE_URL, getLastPlayedSong } from "@/lib/apple-music"
+import { getLastPlayedSong } from "@/lib/apple-music"
+import { BrandIcon, type Brand } from "@/components/brand-icons"
+import { SOCIAL_LINKS } from "@/lib/social"
 import { getAllPosts } from "@/lib/all-posts"
-import { Gyroscope } from "@/components/gyroscope"
+import { Crystal } from "@/components/crystal"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectGrid } from "@/components/project-grid"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
@@ -16,11 +18,6 @@ export const revalidate = 60
 const POSTS_SHOWN = 4
 const PROJECTS_SHOWN = 4
 
-const LINKS = [
-  { label: "GitHub", href: "https://github.com/mbabatunde" },
-  { label: "LinkedIn", href: "https://linkedin.com/in/markbabatunde" },
-  { label: "Apple Music", href: APPLE_MUSIC_PROFILE_URL },
-]
 
 async function getLatest() {
   const supabase = createPublicClient()
@@ -42,17 +39,22 @@ function Tile({
   title,
   detail,
   art,
+  brand,
 }: {
   href: string
   label: string
   title: string
   detail: string
   art?: string | null
+  brand?: Brand
 }) {
   return (
     <Link href={href} className="lift flex h-full flex-col rounded-xl border border-border bg-card p-5">
       <span className="flex min-h-7 items-center justify-between gap-3 text-xs text-muted-foreground">
-        {label}
+        <span className="inline-flex items-center gap-1.5">
+          {brand && <BrandIcon brand={brand} colored className="size-3.5" />}
+          {label}
+        </span>
         {art && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={art} alt="" width={28} height={28} loading="lazy" className="media-frame size-7 rounded-md object-cover" />
@@ -74,16 +76,22 @@ export default async function HomePage() {
   return (
     <PageWrapper>
       <div className="flex flex-col items-center pb-20 text-center sm:pb-24">
-        <Gyroscope className="aspect-square w-full max-w-[26rem] sm:max-w-[30rem]" />
+        <Crystal className="aspect-square w-full max-w-[24rem] sm:max-w-[28rem]" />
         <h1 className="-mt-2 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Mark Babatunde</h1>
         <p className="mt-4 max-w-sm text-pretty text-muted-foreground">
           Builder and crafter in Atlanta. I make things for the web and write about the details that
           make software feel good to use.
         </p>
-        <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
-          {LINKS.map((link) => (
+        <ul className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
+          {SOCIAL_LINKS.map((link) => (
             <li key={link.href}>
-              <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-link">
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3.5 transition-colors hover:border-input"
+              >
+                <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-3.5" />
                 {link.label}
               </a>
             </li>
@@ -120,6 +128,7 @@ export default async function HomePage() {
               <Tile
                 href="/music"
                 label={lastPlayed ? "Last played" : "Listening"}
+                brand="AppleMusic"
                 title={lastPlayed?.name ?? album?.title ?? "Apple Music"}
                 detail={lastPlayed?.artistName ?? album?.artist ?? "What's on rotation"}
                 art={lastPlayed?.artworkUrl ?? album?.cover_url}

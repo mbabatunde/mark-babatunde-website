@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { useTheme } from "next-themes"
 
 // three.js only loads in the browser, and only on pages that show the scene.
-const GyroscopeScene = dynamic(() => import("./gyroscope-scene"), { ssr: false })
+const CrystalScene = dynamic(() => import("./crystal-scene"), { ssr: false })
 
 const REDUCED = "(prefers-reduced-motion: reduce)"
 
@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
   return () => query.removeEventListener("change", onChange)
 }
 
-export function Gyroscope({ className }: { className?: string }) {
+export function Crystal({ className }: { className?: string }) {
   const { resolvedTheme } = useTheme()
   const still = useSyncExternalStore(subscribe, () => matchMedia(REDUCED).matches, () => false)
   const ref = useRef<HTMLDivElement>(null)
@@ -30,15 +30,14 @@ export function Gyroscope({ className }: { className?: string }) {
     return () => observer.disconnect()
   }, [])
 
-  const dark = resolvedTheme === "dark"
+  const colors =
+    resolvedTheme === "dark"
+      ? { body: "#5a5a57", line: "#eeeeec" }
+      : { body: "#e4e4e0", line: "#151514" }
+
   return (
     <div ref={ref} className={className}>
-      <GyroscopeScene
-        active={onScreen}
-        still={still}
-        color={dark ? "#e8e8e6" : "#1a1a19"}
-        core={dark ? "#ff6a3d" : "#ff5a26"}
-      />
+      <CrystalScene active={onScreen} still={still} colors={colors} />
     </div>
   )
 }

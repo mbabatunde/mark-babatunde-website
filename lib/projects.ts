@@ -6,6 +6,8 @@ export interface Project {
   /** What it is, in a word or two: shown beside it in lists. */
   kind: string
   description: string
+  /** A square logo in /public, usually the project's own favicon. */
+  logo?: string
 }
 
 export const projects: Project[] = [
@@ -18,6 +20,7 @@ export const projects: Project[] = [
   },
   {
     name: "Mechanical Keyboard Lab",
+    logo: "/logos/mechanical-keyboard-lab.svg",
     kind: "3D",
     summary: "a keyboard that lights up as you type",
     url: "https://keyboards-lab.vercel.app/",
@@ -25,6 +28,7 @@ export const projects: Project[] = [
   },
   {
     name: "Market Watch",
+    logo: "/logos/market-watch.svg",
     kind: "Web app",
     summary: "a live ticker board for US stocks",
     url: "https://stock-tickers-info.vercel.app/",
@@ -32,6 +36,7 @@ export const projects: Project[] = [
   },
   {
     name: "Learn Cursive",
+    logo: "/logos/learn-cursive.svg",
     kind: "3D",
     summary: "cursive, stroke by stroke",
     url: "https://learn-cursive.vercel.app/",
@@ -39,6 +44,7 @@ export const projects: Project[] = [
   },
   {
     name: "Cassette Player",
+    logo: "/logos/cassette-player.svg",
     kind: "3D",
     summary: "a mixtape shelf of 3D cassettes",
     url: "https://cassette-cases.vercel.app/",
@@ -53,6 +59,7 @@ export const projects: Project[] = [
   },
   {
     name: "NBA Swaps",
+    logo: "/logos/nba-swaps.png",
     kind: "Web app",
     summary: "a live tracker for NBA trades",
     url: "https://nbaswaps.com/",
@@ -60,6 +67,7 @@ export const projects: Project[] = [
   },
   {
     name: "Larry June Motivation",
+    logo: "/logos/larry-june-motivation.svg",
     kind: "Web",
     summary: "wisdom from Larry June's music",
     url: "https://larryjunemotivation.com/",

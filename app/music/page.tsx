@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { format } from "date-fns"
+import { BrandIcon } from "@/components/brand-icons"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Row, Rows, Section, Sections } from "@/components/section"
 import {
@@ -122,7 +123,13 @@ export default async function MusicPage() {
       description={
         <>
           What I&apos;ve been listening to, live from{" "}
-          <a href={APPLE_MUSIC_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="text-link text-foreground">
+          <a
+            href={APPLE_MUSIC_PROFILE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link inline-flex items-center gap-1 whitespace-nowrap text-foreground"
+          >
+            <BrandIcon brand="AppleMusic" colored className="size-3.5" />
             Apple Music
           </a>
           , and a log of albums worth writing down.
