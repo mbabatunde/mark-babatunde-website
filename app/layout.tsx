@@ -42,6 +42,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'light dark',
+  // Android Chrome shrinks the page when the keyboard opens, so fixed panels stay above it.
+  interactiveWidget: 'resizes-content',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f7f7f5' },
     { media: '(prefers-color-scheme: dark)', color: '#0e0e0d' },

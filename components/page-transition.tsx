@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef, useSyncExternalStore, ViewTransition } from "react"
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, ViewTransition } from "react"
 import { usePathname } from "next/navigation"
 
 const PHONE = "(max-width: 639px)"
@@ -20,10 +20,23 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   const phone = useSyncExternalStore(subscribe, () => matchMedia(PHONE).matches, () => false)
   const ref = useRef<HTMLDivElement>(null)
   const previous = useRef(pathname)
+  const fromHistory = useRef(false)
+
+  // Back and forward keep the browser's own scroll restoration.
+  useEffect(() => {
+    const mark = () => (fromHistory.current = true)
+    window.addEventListener("popstate", mark)
+    return () => window.removeEventListener("popstate", mark)
+  }, [])
 
   useLayoutEffect(() => {
     if (previous.current === pathname) return
     previous.current = pathname
+    // Every new page starts at the top. Next.js scrolls the new segment into
+    // view instead, which can stop a few pixels short on some pages. This runs
+    // after its scroll (parents' layout effects run after their children's).
+    if (!fromHistory.current && !location.hash) window.scrollTo({ top: 0, behavior: "instant" })
+    fromHistory.current = false
     if (!phone || matchMedia("(prefers-reduced-motion: reduce)").matches) return
     ref.current?.animate(
       [

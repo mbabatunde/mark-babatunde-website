@@ -8,7 +8,7 @@ import { BrandIcon } from "@/components/brand-icons"
 import type { Project } from "@/lib/projects"
 import { cn } from "@/lib/utils"
 
-const SPRING = { type: "spring", bounce: 0.12, duration: 0.5 } as const
+const SPRING = { type: "spring", bounce: 0.1, duration: 0.42 } as const
 
 function capitalize(text: string) {
   return text[0].toUpperCase() + text.slice(1)
@@ -91,7 +91,7 @@ export function ProjectList({ projects, full = false }: { projects: Project[]; f
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm"
+                  className="fixed inset-0 z-50 bg-background/80 sm:bg-background/70 sm:backdrop-blur-sm"
                 />
               </Dialog.Overlay>
               <Dialog.Content
@@ -173,7 +173,7 @@ function ProjectCard({ project }: { project: Project }) {
         </Dialog.Title>
         <motion.div
           initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0, transition: { delay: 0.1, duration: 0.25 } }}
+          animate={{ opacity: 1, y: 0, transition: { delay: 0.08, duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
         >
           <p className="mt-1 font-mono text-xs break-words text-muted-foreground">

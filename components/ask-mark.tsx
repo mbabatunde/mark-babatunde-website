@@ -185,10 +185,15 @@ function Thread({
   const asked = new Set(messages.map((message) => message.entry.id))
   const remaining = ASK_MARK.filter((entry) => !asked.has(entry.id))
 
-  // Keep the newest words in view while an answer streams in.
+  // Glide the newest words into view while an answer streams in, but only
+  // when the reader is already at the bottom: never pull them away from
+  // something they scrolled back up to read.
   const follow = useCallback(() => {
     const node = scroller.current
-    if (node) node.scrollTop = node.scrollHeight
+    if (!node) return
+    const nearBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 120
+    if (!nearBottom) return
+    node.scrollTo({ top: node.scrollHeight, behavior: prefersReducedMotion() ? "auto" : "smooth" })
   }, [])
   useEffect(follow, [messages.length, follow])
 

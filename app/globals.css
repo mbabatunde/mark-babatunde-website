@@ -363,3 +363,99 @@ body {
     opacity: 0.45;
   }
 }
+
+/* The command menu: drops in from the top on phones, settles in place on
+   larger screens. Quick to open, quicker to close. */
+.palette[data-state="open"] {
+  animation: palette-in 200ms var(--ease-out);
+}
+.palette[data-state="closed"] {
+  animation: palette-out 130ms ease-in forwards;
+}
+.palette-overlay[data-state="open"] {
+  animation: fade-in 200ms var(--ease-out);
+}
+.palette-overlay[data-state="closed"] {
+  animation: fade-out 130ms ease-in forwards;
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes palette-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .palette {
+    transform-origin: top center;
+  }
+  @keyframes palette-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @keyframes palette-out {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette[data-state] {
+    animation-name: fade-in;
+  }
+  .palette[data-state="closed"] {
+    animation-name: fade-out;
+  }
+}
+
+/* The phone menu grows out of the button's corner, top right. */
+.menu-panel {
+  transform-origin: top right;
+}
+.menu-panel[data-state="open"] {
+  animation: menu-in 200ms var(--ease-out);
+}
+.menu-panel[data-state="closed"] {
+  animation: menu-out 120ms ease-in forwards;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel[data-state="open"] {
+    animation-name: fade-in;
+  }
+  .menu-panel[data-state="closed"] {
+    animation-name: fade-out;
+  }
+}
