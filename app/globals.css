@@ -295,14 +295,14 @@ body {
   transform: none;
 }
 
-/* A sideways-scrolling nav fades at the edge it can still scroll toward, so
-   the cut-off link reads as "more this way". Scroll-driven, no script. */
-.nav-scroller {
+/* A sideways-scrolling strip fades at the edge it can still scroll toward, so
+   the cut-off card reads as "more this way". Scroll-driven, no script. */
+.snap-strip {
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
 
-.nav-scroller::-webkit-scrollbar {
+.snap-strip::-webkit-scrollbar {
   display: none;
 }
 
@@ -319,7 +319,7 @@ body {
 }
 
 @supports (animation-timeline: scroll()) {
-  .nav-scroller {
+  .snap-strip {
     --fade-start: 0px;
     --fade-end: 0px;
     mask-image: linear-gradient(
@@ -329,11 +329,11 @@ body {
       #000 calc(100% - var(--fade-end)),
       transparent
     );
-    animation: nav-fade linear both;
+    animation: strip-fade linear both;
     animation-timeline: scroll(self inline);
   }
 
-  @keyframes nav-fade {
+  @keyframes strip-fade {
     0% {
       --fade-start: 0px;
       --fade-end: 2rem;
@@ -368,7 +368,11 @@ body {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
-  border-radius: 2px;
+}
+
+/* The palette's input sits in a box that already shows where typing goes. */
+[cmdk-input]:focus-visible {
+  outline: none;
 }
 
 /* Full page loads cross-fade too, where the browser supports it. */
@@ -405,5 +409,43 @@ body {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* A small live marker: a dot with a slow ring, for "currently" lines. */
+.status-dot {
+  position: relative;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--signal);
+    animation: status-ring 2.4s var(--ease-out) infinite;
+  }
+}
+
+@keyframes status-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* In a list, pointing at one item quiets the rest, so the eye lands on it. */
+@media (hover: hover) and (pointer: fine) {
+  .dim-siblings:has(> li > :is(a, button):hover) > li > :is(a, button):not(:hover) {
+    opacity: 0.45;
   }
 }

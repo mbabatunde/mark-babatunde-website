@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { PageWrapper } from "@/components/page-wrapper"
-import { ProjectGrid } from "@/components/project-grid"
+import { ProjectList } from "@/components/project-list"
 import { projects } from "@/lib/projects"
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ProjectsPage() {
   return (
     <PageWrapper title="Projects" description="Things I've built and shipped, mostly for the web and mostly for fun.">
-      <ProjectGrid projects={projects} full />
+      <ProjectList projects={projects} full />
     </PageWrapper>
   )
 }

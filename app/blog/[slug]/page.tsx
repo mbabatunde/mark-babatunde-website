@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { formatDate } from "@/lib/dates"
 import { PageWrapper } from "@/components/page-wrapper"
@@ -83,21 +84,26 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <PageWrapper>
-      <article>
-        <header className="pt-16 pb-14 text-center sm:pt-24 sm:pb-16">
-          <time dateTime={post.created_at} className="tabular text-sm text-muted-foreground">
+      {/* The same index layout as the sections: details on the left, the text on the right. */}
+      <article className="grid gap-x-10 pt-10 sm:pt-16 md:grid-cols-[9rem_minmax(0,1fr)]">
+        <aside className="mb-8 flex items-center justify-between gap-4 md:sticky md:top-8 md:mb-0 md:flex-col md:items-start md:justify-start md:self-start">
+          <Link
+            href="/blog"
+            className="press -mx-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground pointer-coarse:min-h-11"
+          >
+            <ArrowLeft className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+            Writing
+          </Link>
+          <time dateTime={post.created_at} className="tabular font-mono text-xs text-muted-foreground">
             {formatDate(post.created_at, "long")}
           </time>
-          <h1 className="text-title mt-4 font-semibold">{post.title}</h1>
-          {post.excerpt && <p className="mx-auto mt-5 max-w-md text-muted-foreground">{post.excerpt}</p>}
-        </header>
-        <div className="measure mx-auto">
+        </aside>
+        <div className="measure min-w-0">
+          <header className="pb-12">
+            <h1 className="text-title font-semibold">{post.title}</h1>
+            {post.excerpt && <p className="mt-4 text-pretty text-muted-foreground">{post.excerpt}</p>}
+          </header>
           <MarkdownContent content={post.content} />
-          <p className="mt-16 border-t border-border pt-6 text-sm">
-            <Link href="/blog" className="text-link text-muted-foreground">
-              ← All writing
-            </Link>
-          </p>
         </div>
       </article>
     </PageWrapper>

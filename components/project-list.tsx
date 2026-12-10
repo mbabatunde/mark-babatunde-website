@@ -1,0 +1,198 @@
+"use client"
+
+import { useRef, useState } from "react"
+import * as Dialog from "@radix-ui/react-dialog"
+import { AnimatePresence, MotionConfig, motion } from "motion/react"
+import { ArrowUpRight, Plus, X } from "lucide-react"
+import { BrandIcon } from "@/components/brand-icons"
+import type { Project } from "@/lib/projects"
+import { cn } from "@/lib/utils"
+
+const SPRING = { type: "spring", bounce: 0.12, duration: 0.5 } as const
+
+function capitalize(text: string) {
+  return text[0].toUpperCase() + text.slice(1)
+}
+
+function ProjectLogo({ project, className }: { project: Project; className?: string }) {
+  if (project.logo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={project.logo} alt="" width={40} height={40} loading="lazy" className={cn("size-10 rounded-[11px]", className)} />
+  }
+  // A project that lives on GitHub wears its mark; anything else, its initials.
+  const onGitHub = new URL(project.url).hostname === "github.com"
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("grid size-10 place-items-center rounded-[11px] bg-foreground text-xs font-semibold text-background", className)}
+    >
+      {onGitHub ? (
+        <BrandIcon brand="GitHub" className="size-5" />
+      ) : (
+        project.name
+          .split(" ")
+          .slice(0, 2)
+          .map((word) => word[0])
+          .join("")
+      )}
+    </span>
+  )
+}
+
+/**
+ * Projects as rows. Hovering one dims the rest; opening one grows the row
+ * into a card with the full description and a link out.
+ */
+export function ProjectList({ projects, full = false }: { projects: Project[]; full?: boolean }) {
+  const [openUrl, setOpenUrl] = useState<string | null>(null)
+  const open = projects.find((project) => project.url === openUrl) ?? null
+  // Every row is a trigger, so return focus by hand to the one that opened.
+  const opener = useRef<HTMLButtonElement | null>(null)
+
+  return (
+    <MotionConfig transition={SPRING} reducedMotion="user">
+      <Dialog.Root open={open !== null} onOpenChange={(next) => !next && setOpenUrl(null)}>
+        <ul className="dim-siblings -mx-3">
+          {projects.map((project) => {
+            const isOpen = openUrl === project.url
+            return (
+              <li key={project.url}>
+                <Dialog.Trigger asChild>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      opener.current = event.currentTarget
+                      setOpenUrl(project.url)
+                    }}
+                    className="group relative flex w-full rounded-2xl px-3 py-3.5 text-left transition-opacity duration-200"
+                  >
+                    {/* While its card is open, the row keeps its place but hands its parts to the card. */}
+                    {!isOpen && (
+                      <motion.span
+                        layoutId={`card-${slug(project.url)}`}
+                        style={{ borderRadius: 16 }}
+                        className="absolute inset-0 transition-colors duration-200 group-hover:bg-card"
+                      />
+                    )}
+                    <RowBody project={project} full={full} shared={!isOpen} />
+                  </button>
+                </Dialog.Trigger>
+              </li>
+            )
+          })}
+        </ul>
+
+        <AnimatePresence>
+          {open && (
+            <Dialog.Portal forceMount>
+              <Dialog.Overlay asChild forceMount>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm"
+                />
+              </Dialog.Overlay>
+              <Dialog.Content
+                asChild
+                forceMount
+                aria-describedby={undefined}
+                onCloseAutoFocus={(event) => {
+                  event.preventDefault()
+                  opener.current?.focus({ preventScroll: true })
+                }}
+              >
+                <div
+                  className="fixed inset-0 z-50 flex items-end justify-center p-3 outline-none sm:items-center sm:p-6"
+                  // The card is centered in a full-screen layer; a click on the layer itself closes it.
+                  onClick={(event) => event.target === event.currentTarget && setOpenUrl(null)}
+                >
+                  <ProjectCard project={open} />
+                </div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          )}
+        </AnimatePresence>
+      </Dialog.Root>
+    </MotionConfig>
+  )
+}
+
+function RowBody({ project, full, shared }: { project: Project; full: boolean; shared: boolean }) {
+  const id = slug(project.url)
+  return (
+    <span className={cn("relative flex w-full items-center gap-4", !shared && "invisible")}>
+      <motion.span layoutId={shared ? `logo-${id}` : undefined} className="shrink-0">
+        <ProjectLogo project={project} />
+      </motion.span>
+      <span className="min-w-0 flex-1">
+        <motion.span layoutId={shared ? `name-${id}` : undefined} className="block w-fit font-medium">
+          {project.name}
+        </motion.span>
+        <span className="mt-0.5 block text-sm text-pretty text-muted-foreground">
+          {full ? project.description : capitalize(project.summary)}
+        </span>
+      </span>
+      <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:block">{project.kind}</span>
+      <Plus
+        className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:text-foreground motion-safe:group-hover:rotate-90"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+    </span>
+  )
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  const id = slug(project.url)
+  const host = new URL(project.url).hostname.replace(/^www\./, "")
+  return (
+    <div className="relative w-full max-w-md">
+      <motion.div
+        layoutId={`card-${id}`}
+        style={{ borderRadius: 28 }}
+        className="absolute inset-0 border border-border bg-card shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]"
+      />
+      <div className="relative p-6 sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <motion.span layoutId={`logo-${id}`}>
+            <ProjectLogo project={project} className="size-12 rounded-[13px]" />
+          </motion.span>
+          <Dialog.Close
+            className="press -mt-1 -mr-1 grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground pointer-coarse:size-11"
+          >
+            <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">Close</span>
+          </Dialog.Close>
+        </div>
+        <Dialog.Title asChild>
+          <motion.h2 layoutId={`name-${id}`} className="mt-6 w-fit text-xl font-semibold tracking-[-0.02em]">
+            {project.name}
+          </motion.h2>
+        </Dialog.Title>
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0, transition: { delay: 0.1, duration: 0.25 } }}
+          exit={{ opacity: 0, transition: { duration: 0.1 } }}
+        >
+          <p className="mt-1 font-mono text-xs text-muted-foreground">{project.kind}</p>
+          <p className="mt-4 text-pretty text-foreground/80">{project.description}</p>
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="press mt-7 flex h-11 items-center justify-between rounded-full bg-foreground pr-3 pl-5 text-sm font-medium text-background hover:opacity-90"
+          >
+            Open {host}
+            <ArrowUpRight className="nudge-xy size-4" strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </motion.div>
+      </div>
+    </div>
+  )
+}
+
+function slug(url: string) {
+  return url.replace(/[^a-z0-9]+/gi, "-")
+}

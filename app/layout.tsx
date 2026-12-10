@@ -4,6 +4,10 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { PageTransition } from '@/components/page-transition'
 import { ViewTransitionNoiseFilter } from '@/components/view-transition-noise-filter'
+import { CommandMenu } from '@/components/command-menu'
+import { Dock } from '@/components/dock'
+import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
 
 const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument-sans', display: 'swap' })
@@ -37,6 +41,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'light dark',
+  // Lets the dock sit clear of the home indicator on notched phones.
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f7f7f5' },
     { media: '(prefers-color-scheme: dark)', color: '#0e0e0d' },
@@ -57,8 +63,13 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <ViewTransitionNoiseFilter />
-          <PageTransition>{children}</PageTransition>
+          <TooltipProvider delayDuration={400} skipDelayDuration={200}>
+            <ViewTransitionNoiseFilter />
+            <PageTransition>{children}</PageTransition>
+            <Dock />
+            <CommandMenu />
+            <Toaster position="top-center" />
+          </TooltipProvider>
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

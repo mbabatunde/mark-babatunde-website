@@ -1,11 +1,14 @@
 import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
 import { formatDate } from "@/lib/dates"
 import { getLastPlayedSong } from "@/lib/apple-music"
 import { BrandIcon, type Brand } from "@/components/brand-icons"
 import { SOCIAL_LINKS } from "@/lib/social"
 import { getAllPosts } from "@/lib/all-posts"
 import { PageWrapper } from "@/components/page-wrapper"
-import { ProjectGrid } from "@/components/project-grid"
+import { ProjectList } from "@/components/project-list"
+import { SnapStrip } from "@/components/snap-strip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
 import { createPublicClient } from "@/lib/supabase/public"
 import { projects } from "@/lib/projects"
@@ -48,21 +51,22 @@ function Tile({
   brand?: Brand
 }) {
   return (
-    <Link href={href} className="lift group flex h-full flex-col rounded-xl border border-border bg-card p-6">
-      <span className="flex min-h-7 items-center justify-between gap-3 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          {brand && <BrandIcon brand={brand} colored className="size-3.5" />}
+    <Link href={href} className="lift group flex h-full flex-col rounded-2xl border border-border bg-card p-5">
+      <span className="flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+          {brand && <BrandIcon brand={brand} colored className="size-3" />}
           {label}
         </span>
-        {art && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={art} alt="" width={28} height={28} loading="lazy" className="logo media-frame size-7 rounded-md object-cover" />
-        )}
+        <ArrowUpRight className="nudge-xy size-3.5 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} aria-hidden="true" />
       </span>
-      <span className="mt-8 line-clamp-2 font-medium">
-        <span className="row-link">{title}</span>
-      </span>
-      <span className="mt-1 truncate text-sm text-muted-foreground">{detail}</span>
+      {art ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={art} alt="" width={56} height={56} loading="lazy" className="logo media-frame mt-6 size-14 rounded-lg object-cover" />
+      ) : (
+        <span aria-hidden="true" className="mt-6 size-14 rounded-lg bg-secondary" />
+      )}
+      <span className="mt-4 line-clamp-1 font-medium">{title}</span>
+      <span className="mt-0.5 truncate text-sm text-muted-foreground">{detail}</span>
     </Link>
   )
 }
@@ -76,24 +80,33 @@ export default async function HomePage() {
 
   return (
     <PageWrapper>
-      <div className="flex flex-col items-center pt-20 pb-24 text-center sm:pt-32 sm:pb-32">
-        <h1 className="text-display font-semibold">Mark Babatunde</h1>
-        <p className="mt-6 max-w-md text-lg text-foreground/80">
+      <div className="pt-12 pb-20 sm:pt-24 sm:pb-28">
+        <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+          <span aria-hidden="true" className="status-dot" />
+          Atlanta, GA · Building for the web
+        </p>
+        <h1 className="mt-5 text-display font-semibold">Mark Babatunde</h1>
+        <p className="mt-5 max-w-lg text-lg text-pretty text-foreground/80">
           Builder and crafter in Atlanta. I make things for the web and write about the details that
           make software feel good to use.
         </p>
-        <ul className="mt-8 flex flex-wrap justify-center gap-2 text-sm">
+        <ul className="mt-8 flex items-center gap-2">
           {SOCIAL_LINKS.map((link) => (
             <li key={link.href}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="press inline-flex min-h-9 items-center gap-2 rounded-full border pointer-coarse:min-h-11 border-border bg-card px-4 py-1.5 hover:border-input hover:bg-secondary/60 active:bg-secondary"
-              >
-                <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-3.5" />
-                {link.label}
-              </a>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    className="press grid size-11 place-items-center rounded-full border border-border bg-card hover:border-input hover:bg-secondary active:bg-secondary"
+                  >
+                    <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-4" />
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent sideOffset={6}>{link.label}</TooltipContent>
+              </Tooltip>
             </li>
           ))}
         </ul>
@@ -101,7 +114,7 @@ export default async function HomePage() {
 
       <Sections>
         <Section title="Projects" href="/projects">
-          <ProjectGrid projects={projects.slice(0, PROJECTS_SHOWN)} />
+          <ProjectList projects={projects.slice(0, PROJECTS_SHOWN)} />
         </Section>
 
         <Section title="Writing" href="/blog">
@@ -123,30 +136,25 @@ export default async function HomePage() {
         </Section>
 
         <Section title="Lately">
-          <ul className="grid gap-4 sm:grid-cols-3">
-            <li>
-              <Tile
-                href="/music"
-                label={lastPlayed ? "Last played" : "Listening"}
-                brand="AppleMusic"
-                title={lastPlayed?.name ?? album?.title ?? "Apple Music"}
-                detail={lastPlayed?.artistName ?? album?.artist ?? "What's on rotation"}
-                art={lastPlayed?.artworkUrl ?? album?.cover_url}
-              />
-            </li>
-            <li>
-              <Tile
-                href="/books"
-                label="Reading"
-                title={book?.title ?? "The bookshelf"}
-                detail={book?.author ?? "What I've been reading"}
-                art={book?.cover_url}
-              />
-            </li>
-            <li>
-              <Tile href="/photos" label="Photos" title="Through the lens" detail="A collection of moments" />
-            </li>
-          </ul>
+          <SnapStrip label="Lately">
+            <Tile
+              href="/music"
+              label={lastPlayed ? "Last played" : "Listening"}
+              brand="AppleMusic"
+              title={lastPlayed?.name ?? album?.title ?? "Apple Music"}
+              detail={lastPlayed?.artistName ?? album?.artist ?? "What's on rotation"}
+              art={lastPlayed?.artworkUrl ?? album?.cover_url}
+            />
+            <Tile
+              href="/books"
+              label="Reading"
+              title={book?.title ?? "The bookshelf"}
+              detail={book?.author ?? "What I've been reading"}
+              art={book?.cover_url}
+            />
+            <Tile href="/photos" label="Photos" title="Through the lens" detail="A collection of moments" />
+            <Tile href="/activity" label="Moving" brand="Strava" title="Runs and rides" detail="Latest from Strava" />
+          </SnapStrip>
         </Section>
       </Sections>
     </PageWrapper>
