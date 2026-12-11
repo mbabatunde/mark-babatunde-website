@@ -19,7 +19,16 @@ const nextConfig = {
     unoptimized: true,
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Only markbabatunde.com belongs in search results. Unlisted versions
+      // (scripts/site-version.sh) and every other host ask not to be indexed.
+      {
+        source: '/:path*',
+        missing: [{ type: 'host', value: '(www\\.)?markbabatunde\\.com' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ]
   },
 }
 

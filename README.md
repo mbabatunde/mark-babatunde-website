@@ -153,6 +153,31 @@ smoke-test every public page:
 scripts/vercel-status.sh
 ```
 
+### Unlisted versions
+
+Any commit can be published as its own version of the site at a subdomain,
+for example to keep an old design around or to share an experiment. Nothing
+links to a version and search engines are told not to index it, but anyone
+with the address can open it.
+
+```bash
+scripts/site-version.sh create v2              # HEAD at v2-<random>.markbabatunde.com
+scripts/site-version.sh create redesign abc123 # a specific commit, branch or tag
+scripts/site-version.sh create v2 --exact      # exactly v2.markbabatunde.com
+scripts/site-version.sh list                   # every version and its deployment
+scripts/site-version.sh remove v2-k3f9qz       # take one offline
+```
+
+Each version is a frozen production build that is never promoted, so
+markbabatunde.com is untouched. The random suffix keeps an address from being
+guessed. New subdomains still appear in public certificate logs, so treat
+versions as unlisted, not secret. Version names are not stored in this
+(public) repo; `list` reads them from Vercel.
+
+This needs the folder linked to Vercel (`vercel link`), and Deployment
+Protection set to **Only Preview Deployments**, so production builds are
+public while branch previews still need a Vercel login.
+
 ## Working with AI agents
 
 `AGENTS.md` and the skills in `.claude/skills` guide coding agents in this repo.
