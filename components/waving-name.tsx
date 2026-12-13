@@ -4,19 +4,21 @@ import { Fragment, useRef } from "react";
 
 const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/* The hand swings from the wrist like a real wave: three swings that each
-   ease in and out at the turn and get smaller as they settle. */
+/* The hand swings from the wrist like a real wave: evenly spaced swings,
+   each easing in and out at its turn, that shrink as the hand settles. */
 const SWING = "cubic-bezier(0.45, 0, 0.55, 1)";
 const HAND: Keyframe[] = [
   [0, 0],
-  [0.12, 14],
-  [0.26, -6],
-  [0.4, 12],
-  [0.54, -4],
-  [0.68, 8],
-  [0.84, -1],
+  [0.15, 14],
+  [0.3, -8],
+  [0.45, 10],
+  [0.6, -5],
+  [0.74, 5],
+  [0.87, -2],
   [1, 0],
 ].map(([offset, deg]) => ({ offset, transform: `rotate(${deg}deg)`, easing: SWING }));
+const HAND_MS = 1800;
+// The letters hop one after another, starting as the first swing peaks.
 const HOP: Keyframe[] = [
   { transform: "translateY(0)", easing: EASE },
   {
@@ -25,6 +27,22 @@ const HOP: Keyframe[] = [
   },
   { transform: "translateY(0)" },
 ];
+const HOP_MS = 500;
+const HOP_DELAY_MS = 120;
+const HOP_STAGGER_MS = 36;
+
+/**
+ * Plays keyframes on an element, starting from wherever it is now. Pressed
+ * again mid-wave, the hand and letters carry on from their current pose
+ * instead of snapping back to rest. Holds that pose through any delay.
+ */
+function play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
+  const running = el.getAnimations();
+  const now = running.length > 0 ? getComputedStyle(el).transform : "none";
+  running.forEach((animation) => animation.cancel());
+  const frames = now === "none" ? keyframes : [{ ...keyframes[0], transform: now }, ...keyframes.slice(1)];
+  el.animate(frames, { ...options, fill: "backwards" });
+}
 
 export function WavingName({ name }: { name: string }) {
   const letters = useRef<HTMLSpanElement[]>([]);
@@ -32,12 +50,9 @@ export function WavingName({ name }: { name: string }) {
 
   function wave() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Starting again mid-wave restarts from rest rather than stacking.
-    hand.current?.getAnimations().forEach((a) => a.cancel());
-    hand.current?.animate(HAND, { duration: 1300 });
+    if (hand.current) play(hand.current, HAND, { duration: HAND_MS });
     letters.current.forEach((letter, i) => {
-      letter.getAnimations().forEach((a) => a.cancel());
-      letter.animate(HOP, { duration: 420, delay: 120 + i * 38 });
+      play(letter, HOP, { duration: HOP_MS, delay: HOP_DELAY_MS + i * HOP_STAGGER_MS });
     });
   }
 
