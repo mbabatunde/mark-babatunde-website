@@ -20,6 +20,8 @@ export default function AdminMusicPage() {
   const [appleMusicUrl, setAppleMusicUrl] = useState("")
   const [listenedAt, setListenedAt] = useState(() => new Date().toISOString().split("T")[0])
   const [notes, setNotes] = useState("")
+  // Out of 5, in quarter steps (some albums are 3.75). Empty means not rated yet.
+  const [rating, setRating] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const router = useRouter()
@@ -44,6 +46,7 @@ export default function AdminMusicPage() {
     setAppleMusicUrl("")
     setListenedAt(new Date().toISOString().split("T")[0])
     setNotes("")
+    setRating("")
     setEditingAlbum(null)
     setShowForm(false)
     setError("")
@@ -57,6 +60,7 @@ export default function AdminMusicPage() {
     setAppleMusicUrl(album.apple_music_url || "")
     setListenedAt(album.listened_at)
     setNotes(album.notes || "")
+    setRating(album.rating !== null ? String(Number(album.rating)) : "")
     setShowForm(true)
   }
 
@@ -72,6 +76,7 @@ export default function AdminMusicPage() {
       apple_music_url: appleMusicUrl || null,
       listened_at: listenedAt,
       notes: notes || null,
+      rating: rating ? Number(rating) : null,
     }
 
     if (editingAlbum) {
@@ -164,15 +169,30 @@ export default function AdminMusicPage() {
                 placeholder="https://music.apple.com/..."
               />
             </Field>
-            <Field>
-              <FieldLabel>Date Listened</FieldLabel>
-              <Input
-                type="date"
-                value={listenedAt}
-                onChange={(e) => setListenedAt(e.target.value)}
-                required
-              />
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel>Date Listened</FieldLabel>
+                <Input
+                  type="date"
+                  value={listenedAt}
+                  onChange={(e) => setListenedAt(e.target.value)}
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel>Rating out of 5 (optional)</FieldLabel>
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  min={0.5}
+                  max={5}
+                  step={0.25}
+                  value={rating}
+                  onChange={(e) => setRating(e.target.value)}
+                  placeholder="4.5"
+                />
+              </Field>
+            </div>
             <Field>
               <FieldLabel>Notes (optional)</FieldLabel>
               <Textarea
