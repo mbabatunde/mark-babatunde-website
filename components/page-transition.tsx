@@ -35,15 +35,20 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     // Every new page starts at the top. Next.js scrolls the new segment into
     // view instead, which can stop a few pixels short on some pages. This runs
     // after its scroll (parents' layout effects run after their children's).
-    if (!fromHistory.current && !location.hash) window.scrollTo({ top: 0, behavior: "instant" })
+    const history = fromHistory.current
+    if (!history && !location.hash) window.scrollTo({ top: 0, behavior: "instant" })
     fromHistory.current = false
-    if (!phone || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    // Back and Forward (the back arrow, [ and the browser's own buttons) get
+    // no view transition: React skips them to keep scroll restoration. Those,
+    // and every page on a phone, rise in here instead.
+    if ((!phone && !history) || matchMedia("(prefers-reduced-motion: reduce)").matches) return
     ref.current?.animate(
       [
-        { opacity: 0, transform: "translateY(6px)" },
+        { opacity: 0, transform: "translateY(8px)" },
         { opacity: 1, transform: "none" },
       ],
-      { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+      // The same rise as the cross-fade in globals.css (page-in, --ease-out).
+      { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
     )
   }, [pathname, phone])
 

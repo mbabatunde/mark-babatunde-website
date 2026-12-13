@@ -7,6 +7,8 @@ import * as Dialog from "@radix-ui/react-dialog"
 import { MotionConfig, motion } from "motion/react"
 import { Menu, Search, X } from "lucide-react"
 import { openCommandMenu } from "@/components/command-menu"
+import { SectionKeys } from "@/components/section-keys"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { COLUMN } from "@/lib/layout"
 import { NAV_LINKS, isCurrent } from "@/lib/nav"
 import { cn } from "@/lib/utils"
@@ -22,7 +24,12 @@ const HOVER = { type: "spring", bounce: 0, duration: 0.25 } as const
 export function SiteHeader() {
   return (
     <MotionConfig transition={SPRING} reducedMotion="user">
-      <header className={cn(COLUMN, "flex items-center justify-between gap-6 py-5 sm:py-7")}>
+      {/* Named so a page change leaves it out of the cross-fade: it stays
+          perfectly still, and the current-page pill slides on its own. */}
+      <header
+        style={{ viewTransitionName: "site-header" }}
+        className={cn(COLUMN, "flex items-center justify-between gap-6 py-5 sm:py-7")}
+      >
         <a href="#content" className="skip-link">
           Skip to content
         </a>
@@ -48,6 +55,9 @@ export function SiteHeader() {
 function DesktopNav() {
   const pathname = usePathname()
   const [hovered, setHovered] = useState<string | null>(null)
+  // Which link shows its keys. It opens after the tooltip delay, and stays
+  // open through a click, so the keys are still there as the page arrives.
+  const [keysFor, setKeysFor] = useState<string | null>(null)
 
   return (
     <nav aria-label="Sections" className="hidden md:block">
@@ -56,19 +66,48 @@ function DesktopNav() {
           const current = isCurrent(pathname, link.href)
           return (
             <li key={link.href} className="relative">
-              <Link
-                href={link.href}
-                aria-current={current ? "page" : undefined}
-                onPointerEnter={() => setHovered(link.href)}
-                onFocus={() => setHovered(link.href)}
-                onBlur={() => setHovered(null)}
-                className={cn(
-                  "relative z-10 flex h-9 items-center rounded-full px-3 transition-colors duration-150",
-                  current ? "text-background" : "text-muted-foreground hover:text-foreground"
-                )}
+              <Tooltip
+                open={keysFor === link.href}
+                delayDuration={300}
+                onOpenChange={(open) => open && setKeysFor(link.href)}
               >
-                {link.label}
-              </Link>
+                <TooltipTrigger asChild>
+                  <Link
+                    href={link.href}
+                    aria-current={current ? "page" : undefined}
+                    aria-keyshortcuts={`G ${link.key.toUpperCase()}`}
+                    onPointerEnter={() => setHovered(link.href)}
+                    onPointerLeave={(event) => {
+                      const link = event.currentTarget
+                      // The page cross-fade briefly covers everything, which
+                      // reads as the pointer leaving to the page itself. Then
+                      // wait for the pointer to really move off the link.
+                      const to = event.relatedTarget
+                      if (to && to !== document.documentElement) setKeysFor(null)
+                      else
+                        document.addEventListener(
+                          "pointermove",
+                          (move) => !link.contains(move.target as Node) && setKeysFor(null),
+                          { once: true }
+                        )
+                    }}
+                    onFocus={() => setHovered(link.href)}
+                    onBlur={() => {
+                      setHovered(null)
+                      setKeysFor(null)
+                    }}
+                    className={cn(
+                      "relative z-10 flex h-9 items-center rounded-full px-3 transition-colors duration-150",
+                      current ? "text-background" : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent hideArrow sideOffset={8} className="border border-border bg-popover px-2 py-1.5 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)]">
+                  <SectionKeys href={link.href} />
+                </TooltipContent>
+              </Tooltip>
               {/* A light pill follows the pointer; the current page keeps a firmer one. */}
               {hovered === link.href && !current && (
                 <motion.span layoutId="nav-hover" transition={HOVER} className="absolute inset-0 rounded-full bg-secondary" />

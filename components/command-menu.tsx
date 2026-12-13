@@ -5,10 +5,11 @@ import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import * as Dialog from "@radix-ui/react-dialog"
 import { Command as CommandPrimitive } from "cmdk"
-import { ArrowUpRight, CornerDownLeft, Link2, MessageCircle, Moon, Search, Sun } from "lucide-react"
+import { ArrowUpRight, CornerDownLeft, Keyboard, Link2, MessageCircle, Moon, Search, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { openAskMark } from "@/components/ask-mark"
 import { BrandIcon } from "@/components/brand-icons"
+import { openShortcuts } from "@/components/keyboard-shortcuts"
 import { NAV_LINKS, isCurrent } from "@/lib/nav"
 import { projects } from "@/lib/projects"
 import { SOCIAL_LINKS } from "@/lib/social"
@@ -204,6 +205,11 @@ export function CommandMenu() {
                 >
                   <Link2 strokeWidth={1.75} />
                   Copy link to this page
+                </CommandPrimitive.Item>
+                <CommandPrimitive.Item value="keyboard shortcuts keys hotkeys" onSelect={() => run(openShortcuts)} className={item}>
+                  <Keyboard strokeWidth={1.75} />
+                  Keyboard shortcuts
+                  <span className={hint}>?</span>
                 </CommandPrimitive.Item>
               </CommandPrimitive.Group>
             </CommandPrimitive.List>
