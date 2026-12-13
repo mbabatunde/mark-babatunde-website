@@ -2,13 +2,16 @@
 
 import { useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
-import { AnimatePresence, MotionConfig, motion } from "motion/react"
+import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react"
 import { ArrowUpRight, Plus, X } from "lucide-react"
 import { BrandIcon } from "@/components/brand-icons"
 import type { Project } from "@/lib/projects"
 import { cn } from "@/lib/utils"
 
-const SPRING = { type: "spring", bounce: 0.1, duration: 0.42 } as const
+// The card grows out of its row on one soft spring; the logo, name and
+// background all ride it, so they move as one piece.
+const SPRING = { type: "spring", visualDuration: 0.45, bounce: 0.12 } as const
+const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 function capitalize(text: string) {
   return text[0].toUpperCase() + text.slice(1)
@@ -51,6 +54,11 @@ export function ProjectList({ projects, full = false }: { projects: Project[]; f
 
   return (
     <MotionConfig transition={SPRING} reducedMotion="user">
+      {/* Home and the Projects page both list projects. Each list keeps its
+          own shared-element ids, so a row only ever morphs into its own card:
+          without this, moving between the pages flew every logo and name
+          across the screen to its new spot. */}
+      <LayoutGroup id={full ? "projects-page" : "projects-home"}>
       <Dialog.Root open={open !== null} onOpenChange={(next) => !next && setOpenUrl(null)}>
         <ul className="dim-siblings -mx-3">
           {projects.map((project) => {
@@ -89,9 +97,10 @@ export function ProjectList({ projects, full = false }: { projects: Project[]; f
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-50 bg-background/80 sm:bg-background/70 sm:backdrop-blur-sm"
+                  exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                  // No backdrop blur: blurring the whole page every frame is what made the open stutter.
+                  className="fixed inset-0 z-50 bg-background/85"
                 />
               </Dialog.Overlay>
               <Dialog.Content
@@ -115,28 +124,38 @@ export function ProjectList({ projects, full = false }: { projects: Project[]; f
           )}
         </AnimatePresence>
       </Dialog.Root>
+      </LayoutGroup>
     </MotionConfig>
   )
 }
 
+const fade = "transition-opacity duration-200 ease-out"
+
 function RowBody({ project, full, shared }: { project: Project; full: boolean; shared: boolean }) {
   const id = slug(project.url)
   return (
-    <span className={cn("relative flex w-full items-center gap-4", !shared && "invisible")}>
-      <motion.span layoutId={shared ? `logo-${id}` : undefined} className="shrink-0">
+    // While the card is open, the logo and name are in it, so their places
+    // here stay empty; the rest fades out, and back in as the card returns.
+    <span className="relative flex w-full items-center gap-4">
+      <motion.span layoutId={shared ? `logo-${id}` : undefined} className={cn("shrink-0", !shared && "invisible")}>
         <ProjectLogo project={project} />
       </motion.span>
       <span className="min-w-0 flex-1">
-        <motion.span layoutId={shared ? `name-${id}` : undefined} className="block w-fit font-medium">
+        <motion.span layoutId={shared ? `name-${id}` : undefined} className={cn("block w-fit font-medium", !shared && "invisible")}>
           {project.name}
         </motion.span>
-        <span className="mt-0.5 block text-sm text-pretty text-muted-foreground">
+        <span className={cn(fade, "mt-0.5 block text-sm text-pretty text-muted-foreground", !shared && "opacity-0")}>
           {full ? project.description : capitalize(project.summary)}
         </span>
       </span>
-      <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:block">{project.kind}</span>
+      <span className={cn(fade, "hidden shrink-0 font-mono text-xs text-muted-foreground sm:block", !shared && "opacity-0")}>
+        {project.kind}
+      </span>
       <Plus
-        className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:text-foreground motion-safe:group-hover:rotate-90"
+        className={cn(
+          "size-4 shrink-0 text-muted-foreground transition-[rotate,opacity] duration-200 group-hover:text-foreground motion-safe:group-hover:rotate-90",
+          !shared && "opacity-0 motion-safe:rotate-45"
+        )}
         strokeWidth={1.75}
         aria-hidden="true"
       />
@@ -144,43 +163,61 @@ function RowBody({ project, full, shared }: { project: Project; full: boolean; s
   )
 }
 
+const detail = {
+  hidden: { opacity: 0, y: 8 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE_OUT } },
+  // Gone at once on close, so only the card and its shared parts travel back.
+  gone: { opacity: 0, transition: { duration: 0.08 } },
+}
+
 function ProjectCard({ project }: { project: Project }) {
   const id = slug(project.url)
   const host = new URL(project.url).hostname.replace(/^www\./, "")
   return (
-    <div className="relative w-full max-w-md">
+    // The close button and the details follow the card in, one after another,
+    // once it has mostly grown, and are gone at once when it closes.
+    <motion.div
+      initial="hidden"
+      animate="shown"
+      exit="gone"
+      variants={{ shown: { transition: { delayChildren: 0.18, staggerChildren: 0.05 } } }}
+      className="relative w-full max-w-lg"
+    >
       <motion.div
         layoutId={`card-${id}`}
         style={{ borderRadius: 28 }}
         className="absolute inset-0 border border-border bg-card shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]"
       />
-      <div className="relative p-6 sm:p-7">
+      <div className="relative p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <motion.span layoutId={`logo-${id}`}>
-            <ProjectLogo project={project} className="size-12 rounded-[13px]" />
+            <ProjectLogo project={project} className="size-14 rounded-[15px]" />
           </motion.span>
-          <Dialog.Close
-            className="press -mt-1 -mr-1 grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground pointer-coarse:size-11"
-          >
-            <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            <span className="sr-only">Close</span>
+          <Dialog.Close asChild>
+            <motion.button
+              type="button"
+              variants={detail}
+              className="press -mt-1 -mr-1 grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground pointer-coarse:size-11"
+            >
+              <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <span className="sr-only">Close</span>
+            </motion.button>
           </Dialog.Close>
         </div>
         <Dialog.Title asChild>
-          <motion.h2 layoutId={`name-${id}`} className="mt-6 w-fit text-xl font-semibold tracking-[-0.02em]">
+          <motion.h2 layoutId={`name-${id}`} className="mt-6 w-fit text-2xl font-semibold tracking-[-0.02em]">
             {project.name}
           </motion.h2>
         </Dialog.Title>
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0, transition: { delay: 0.08, duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
-          exit={{ opacity: 0, transition: { duration: 0.1 } }}
-        >
-          <p className="mt-1 font-mono text-xs break-words text-muted-foreground">
+        <motion.div variants={{ shown: { transition: { staggerChildren: 0.05 } } }}>
+          <motion.p variants={detail} className="mt-1.5 font-mono text-xs break-words text-muted-foreground">
             {project.kind} · {host}
-          </p>
-          <p className="mt-4 text-pretty text-foreground/80">{project.description}</p>
-          <a
+          </motion.p>
+          <motion.p variants={detail} className="mt-4 text-[17px] leading-relaxed text-pretty text-foreground/80">
+            {project.description}
+          </motion.p>
+          <motion.a
+            variants={detail}
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -188,10 +225,10 @@ function ProjectCard({ project }: { project: Project }) {
           >
             Open project
             <ArrowUpRight className="nudge-xy size-4" strokeWidth={1.75} aria-hidden="true" />
-          </a>
+          </motion.a>
         </motion.div>
       </div>
-    </div>
+    </motion.div>
   )
 }
 
