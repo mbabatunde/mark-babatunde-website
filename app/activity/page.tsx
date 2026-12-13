@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { formatRelative } from "@/lib/dates"
-import { BrandIcon } from "@/components/brand-icons"
+import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Note, Row, Rows, Section, Sections } from "@/components/section"
 import {
@@ -19,11 +19,11 @@ export const metadata: Metadata = {
 }
 
 const ERRORS: Record<string, string> = {
-  token_error: "Couldn't connect to Strava. Please try again.",
-  config_error: "Strava isn't configured properly.",
-  db_insert_error: "Couldn't save the Strava connection.",
-  db_update_error: "Couldn't update the Strava connection.",
-  state_mismatch: "That Strava sign-in didn't start here. Please try again.",
+  token_error: "Couldn’t connect to Strava. Please try again.",
+  config_error: "Strava isn’t configured properly.",
+  db_insert_error: "Couldn’t save the Strava connection.",
+  db_update_error: "Couldn’t update the Strava connection.",
+  state_mismatch: "That Strava sign-in didn’t start here. Please try again.",
 }
 
 function details(activity: StravaActivity) {

@@ -31,16 +31,16 @@ export function StatusTimestamp() {
   if (!timestamp) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Clock className="size-4" />
-        <span>Loading...</span>
+        <Clock className="size-4" aria-hidden="true" />
+        <span>Loading…</span>
       </div>
     )
   }
 
   return (
     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Clock className="size-4" />
-      <span>Last updated: {timestamp} {timezone}</span>
+      <Clock className="size-4" aria-hidden="true" />
+      <span className="tabular">Last updated: {timestamp} {timezone}</span>
     </div>
   )
 }

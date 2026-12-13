@@ -121,7 +121,7 @@ export default function AdminPhotosPage() {
               <Input
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                placeholder="A beautiful sunset..."
+                placeholder="A beautiful sunset…"
               />
             </Field>
             <Field>
@@ -139,7 +139,7 @@ export default function AdminPhotosPage() {
           <div className="mt-4 flex gap-3">
             <Button type="submit" disabled={uploading || !selectedFile}>
               <Upload className="mr-2 h-4 w-4" />
-              {uploading ? "Uploading..." : "Upload"}
+              {uploading ? "Uploading…" : "Upload"}
             </Button>
             <Button
               type="button"

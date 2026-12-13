@@ -10,7 +10,7 @@ export interface Project {
   logo?: string
 }
 
-export const projects: Project[] = [
+export const PROJECTS: Project[] = [
   {
     name: "Soccer Stats Terminal",
     kind: "CLI",

@@ -1,12 +1,12 @@
-"use client";
+"use client"
 
-import { Fragment, useRef } from "react";
+import { Fragment, useRef } from "react"
 
-const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
+const EASE = "cubic-bezier(0.23, 1, 0.32, 1)"
 
 /* The hand swings from the wrist like a real wave: evenly spaced swings,
    each easing in and out at its turn, that shrink as the hand settles. */
-const SWING = "cubic-bezier(0.45, 0, 0.55, 1)";
+const SWING = "cubic-bezier(0.45, 0, 0.55, 1)"
 const HAND: Keyframe[] = [
   [0, 0],
   [0.15, 14],
@@ -16,8 +16,8 @@ const HAND: Keyframe[] = [
   [0.74, 5],
   [0.87, -2],
   [1, 0],
-].map(([offset, deg]) => ({ offset, transform: `rotate(${deg}deg)`, easing: SWING }));
-const HAND_MS = 1800;
+].map(([offset, deg]) => ({ offset, transform: `rotate(${deg}deg)`, easing: SWING }))
+const HAND_MS = 1800
 // The letters hop one after another, starting as the first swing peaks.
 const HOP: Keyframe[] = [
   { transform: "translateY(0)", easing: EASE },
@@ -26,10 +26,10 @@ const HOP: Keyframe[] = [
     easing: "cubic-bezier(0.55, 0, 0.45, 1)",
   },
   { transform: "translateY(0)" },
-];
-const HOP_MS = 500;
-const HOP_DELAY_MS = 120;
-const HOP_STAGGER_MS = 36;
+]
+const HOP_MS = 500
+const HOP_DELAY_MS = 120
+const HOP_STAGGER_MS = 36
 
 /**
  * Plays keyframes on an element, starting from wherever it is now. Pressed
@@ -37,65 +37,65 @@ const HOP_STAGGER_MS = 36;
  * instead of snapping back to rest. Holds that pose through any delay.
  */
 function play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
-  const running = el.getAnimations();
-  const now = running.length > 0 ? getComputedStyle(el).transform : "none";
-  running.forEach((animation) => animation.cancel());
-  const frames = now === "none" ? keyframes : [{ ...keyframes[0], transform: now }, ...keyframes.slice(1)];
-  el.animate(frames, { ...options, fill: "backwards" });
+  const running = el.getAnimations()
+  const now = running.length > 0 ? getComputedStyle(el).transform : "none"
+  running.forEach((animation) => animation.cancel())
+  const frames = now === "none" ? keyframes : [{ ...keyframes[0], transform: now }, ...keyframes.slice(1)]
+  el.animate(frames, { ...options, fill: "backwards" })
 }
 
 export function WavingName({ name }: { name: string }) {
-  const letters = useRef<HTMLSpanElement[]>([]);
-  const hand = useRef<HTMLSpanElement>(null);
+  const letters = useRef<HTMLSpanElement[]>([])
+  const hand = useRef<HTMLSpanElement>(null)
 
   function wave() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (hand.current) play(hand.current, HAND, { duration: HAND_MS });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (hand.current) play(hand.current, HAND, { duration: HAND_MS })
     letters.current.forEach((letter, i) => {
-      play(letter, HOP, { duration: HOP_MS, delay: HOP_DELAY_MS + i * HOP_STAGGER_MS });
-    });
+      play(letter, HOP, { duration: HOP_MS, delay: HOP_DELAY_MS + i * HOP_STAGGER_MS })
+    })
   }
 
-  const words = name.split(" ");
-  let index = 0;
+  const words = name.split(" ")
+  let index = 0
   return (
     // The heading's name is the plain text, so screen readers don't spell it
     // letter by letter. The hand sits in the first word's no-wrap span so it
     // never ends up on a line of its own.
-    <h1 aria-label={name} className="mt-5 text-display font-semibold">
+    <h1 aria-label={name} className="mt-5 text-display font-semibold lg:mt-8 short:mt-5">
       {words.map((word, w) => (
         <Fragment key={word}>
           {w > 0 && " "}
           <span className="whitespace-nowrap">
             {w === 0 && <Hand ref={hand} onWave={wave} />}
             {[...word].map((char) => {
-              const i = index++;
+              const i = index++
               return (
                 <span
                   key={i}
                   aria-hidden
                   ref={(el) => {
-                    if (el) letters.current[i] = el;
+                    if (el) letters.current[i] = el
                   }}
                   className="inline-block"
                 >
                   {char}
                 </span>
-              );
+              )
             })}
           </span>
         </Fragment>
       ))}
     </h1>
-  );
+  )
 }
 
 function Hand({
   ref,
   onWave,
 }: {
-  ref: React.Ref<HTMLSpanElement>;
-  onWave: () => void;
+  ref: React.Ref<HTMLSpanElement>
+  onWave: () => void
 }) {
   return (
     <button
@@ -114,5 +114,5 @@ function Hand({
         👋🏾
       </span>
     </button>
-  );
+  )
 }

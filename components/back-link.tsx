@@ -3,42 +3,35 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
-import { goBack } from "@/components/keyboard-shortcuts"
 import { Kbd } from "@/components/ui/kbd"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { parentPath } from "@/lib/shortcuts"
+import { SECTION_SHORTCUTS, parentPath } from "@/lib/shortcuts"
 import { cn } from "@/lib/utils"
 
 /**
- * A back arrow for a page's title. It goes to the previous page when that page
- * is on this site, and up a level otherwise (a section goes home), so it never
- * leaves the site. As a plain link to that parent it still works before the
- * page has loaded, and in a new tab.
+ * A round back arrow. It always goes up a level, never through history: a
+ * section goes home, and a post goes to its section. The [ key does the same.
  */
 export function BackLink({ className }: { className?: string }) {
-  const pathname = usePathname()
+  const href = parentPath(usePathname())
+  const label = href === "/" ? "Home" : (SECTION_SHORTCUTS.find((link) => link.href === href)?.label ?? "Back")
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Link
-          href={parentPath(pathname)}
+          href={href}
           aria-keyshortcuts="["
-          onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
-            event.preventDefault()
-            goBack()
-          }}
           className={cn(
             "press grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground hover:border-input hover:bg-secondary hover:text-foreground active:bg-secondary pointer-coarse:size-11",
             className
           )}
         >
           <ArrowLeft className="nudge-back size-4" strokeWidth={1.75} aria-hidden="true" />
-          <span className="sr-only">Back</span>
+          <span className="sr-only">Back to {label}</span>
         </Link>
       </TooltipTrigger>
       <TooltipContent sideOffset={6}>
-        Back <Kbd className="ml-1">[</Kbd>
+        {label} <Kbd className="ml-1">[</Kbd>
       </TooltipContent>
     </Tooltip>
   )

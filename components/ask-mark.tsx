@@ -74,7 +74,7 @@ export function AskMark() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8, transition: { duration: 0.12 } }}
-            className="press fixed bottom-[max(env(safe-area-inset-bottom),1rem)] left-4 z-40 flex h-11 items-center gap-2 rounded-full border border-border bg-popover/90 pr-4 pl-3.5 text-sm shadow-[0_8px_30px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md hover:bg-secondary sm:bottom-6 sm:left-6"
+            className="press fixed bottom-[max(env(safe-area-inset-bottom),1rem)] left-4 z-40 flex h-11 items-center gap-2 rounded-full border border-border bg-popover/90 pr-4 pl-3.5 text-sm shadow-float backdrop-blur-md hover:bg-secondary sm:bottom-6 sm:left-6"
           >
             <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
             Ask Mark
@@ -85,7 +85,7 @@ export function AskMark() {
       {phone ? (
         <Sheet.Root open={open} onOpenChange={setOpen}>
           <Sheet.Portal>
-            <Sheet.Overlay className="fixed inset-0 z-50 bg-black/30" />
+            <Sheet.Overlay className="fixed inset-0 z-50 bg-scrim" />
             <Sheet.Content
               aria-describedby={undefined}
               onCloseAutoFocus={restoreFocus}
@@ -114,7 +114,7 @@ export function AskMark() {
                     initial={{ opacity: 0, x: -24 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}
-                    className="fixed top-3 bottom-3 left-3 z-50 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-[0_24px_60px_-20px_rgb(0_0_0/0.3)] outline-none"
+                    className="fixed top-3 bottom-3 left-3 z-50 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay outline-none"
                   >
                     <Header onClose={() => setOpen(false)} onReset={reset} canReset={messages.length > 0} Title={Dialog.Title} />
                     {thread}
@@ -162,7 +162,7 @@ function Avatar({ className }: { className?: string }) {
   return (
     <AvatarRoot aria-hidden="true" className={cn("size-7 ring-1 ring-border", className)}>
       <AvatarImage src="/ask-mark-avatar.jpg" alt="" />
-      <AvatarFallback className="text-[11px] text-muted-foreground">MB</AvatarFallback>
+      <AvatarFallback className="text-2xs text-muted-foreground">MB</AvatarFallback>
     </AvatarRoot>
   )
 }
@@ -205,7 +205,7 @@ function Thread({
           <li className="pb-1">
             <Avatar className="size-11" />
             <p className="mt-4 text-2xl leading-tight tracking-[-0.025em]">Hey, I&apos;m Mark.</p>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 text-md leading-relaxed text-muted-foreground">
               Pick a question below and I&apos;ll answer it.
             </p>
           </li>
@@ -230,7 +230,7 @@ function Thread({
       <div className="shrink-0 px-5 pt-4 pb-4">
         {remaining.length > 0 ? (
           <>
-            <p className="mb-2.5 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">Suggested</p>
+            <p className="mb-2.5 font-mono text-2xs tracking-wide text-muted-foreground uppercase">Suggested</p>
             <ul className="flex flex-wrap gap-1.5">
               {remaining.map((entry) => (
                 <li key={entry.id}>
@@ -261,7 +261,7 @@ function Thread({
             </Button>
           </div>
         )}
-        <p className="mt-4 font-mono text-[11px] text-muted-foreground/80">Answers are written by Mark, not generated.</p>
+        <p className="mt-4 font-mono text-2xs text-muted-foreground">Answers are written by Mark, not generated.</p>
       </div>
     </>
   )
@@ -309,7 +309,7 @@ function Exchange({
   return (
     <>
       <li className="flex justify-end">
-        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-3.5 py-2 text-[15px] leading-snug">{entry.question}</p>
+        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-3.5 py-2 text-md leading-snug">{entry.question}</p>
       </li>
       <li className="flex gap-3">
         <Avatar className="mt-0.5" />
@@ -324,7 +324,7 @@ function Exchange({
             ))}
           </span>
         ) : (
-          <p className="pt-1 text-[15px] leading-relaxed text-pretty text-foreground/85">
+          <p className="pt-1 text-md leading-relaxed text-pretty text-foreground/80">
             {words.slice(0, Math.max(shown, 0)).map((word, index) => (
               <Word key={index} word={word} />
             ))}

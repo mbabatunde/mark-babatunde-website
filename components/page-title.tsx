@@ -27,7 +27,7 @@ export function PageTitle({ title, description }: { title: string; description?:
         </h1>
         <SectionKeys
           href={pathname}
-          className="translate-x-[-6px] self-center opacity-0 transition-[opacity,translate] duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 data-[pinned=true]:translate-x-0 data-[pinned=true]:opacity-100 motion-reduce:translate-x-0"
+          className="-translate-x-1.5 self-center opacity-0 transition-[opacity,translate] duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 data-[pinned=true]:translate-x-0 data-[pinned=true]:opacity-100 motion-reduce:translate-x-0"
           pinned={pinned}
         />
       </div>

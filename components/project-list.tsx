@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react"
 import { ArrowUpRight, Plus, X } from "lucide-react"
-import { BrandIcon } from "@/components/brand-icons"
+import { BrandIcon } from "@/components/brand-icon"
 import type { Project } from "@/lib/projects"
 import { cn } from "@/lib/utils"
 
@@ -20,14 +20,14 @@ function capitalize(text: string) {
 function ProjectLogo({ project, className }: { project: Project; className?: string }) {
   if (project.logo) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={project.logo} alt="" width={40} height={40} loading="lazy" className={cn("size-10 rounded-[11px]", className)} />
+    return <img src={project.logo} alt="" width={40} height={40} loading="lazy" className={cn("size-10 rounded-md", className)} />
   }
   // A project that lives on GitHub wears its mark; anything else, its initials.
   const onGitHub = new URL(project.url).hostname === "github.com"
   return (
     <span
       aria-hidden="true"
-      className={cn("grid size-10 place-items-center rounded-[11px] bg-foreground text-xs font-semibold text-background", className)}
+      className={cn("grid size-10 place-items-center rounded-md bg-foreground text-xs font-semibold text-background", className)}
     >
       {onGitHub ? (
         <BrandIcon brand="GitHub" className="size-5" />
@@ -46,7 +46,16 @@ function ProjectLogo({ project, className }: { project: Project; className?: str
  * Projects as rows. Hovering one dims the rest; opening one grows the row
  * into a card with the full description and a link out.
  */
-export function ProjectList({ projects, full = false }: { projects: Project[]; full?: boolean }) {
+export function ProjectList({
+  projects,
+  full = false,
+  compact = false,
+}: {
+  projects: Project[]
+  full?: boolean
+  /** On desktop, tighter rows with a smaller logo and no kind, for a list in a column. */
+  compact?: boolean
+}) {
   const [openUrl, setOpenUrl] = useState<string | null>(null)
   const open = projects.find((project) => project.url === openUrl) ?? null
   // Every row is a trigger, so return focus by hand to the one that opened.
@@ -72,7 +81,10 @@ export function ProjectList({ projects, full = false }: { projects: Project[]; f
                       opener.current = event.currentTarget
                       setOpenUrl(project.url)
                     }}
-                    className="group relative flex w-full rounded-2xl px-3 py-3.5 text-left transition-opacity duration-200"
+                    className={cn(
+                      "group relative flex w-full rounded-2xl px-3 py-3.5 text-left transition-opacity duration-200",
+                      compact && "lg:py-3.5"
+                    )}
                   >
                     {/* While its card is open, the row keeps its place but hands its parts to the card. */}
                     {!isOpen && (
@@ -82,7 +94,7 @@ export function ProjectList({ projects, full = false }: { projects: Project[]; f
                         className="absolute inset-0 transition-colors duration-200 group-hover:bg-card"
                       />
                     )}
-                    <RowBody project={project} full={full} shared={!isOpen} />
+                    <RowBody project={project} full={full} compact={compact} shared={!isOpen} />
                   </button>
                 </Dialog.Trigger>
               </li>
@@ -131,29 +143,54 @@ export function ProjectList({ projects, full = false }: { projects: Project[]; f
 
 const fade = "transition-opacity duration-200 ease-out"
 
-function RowBody({ project, full, shared }: { project: Project; full: boolean; shared: boolean }) {
+function RowBody({
+  project,
+  full,
+  compact,
+  shared,
+}: {
+  project: Project
+  full: boolean
+  compact: boolean
+  shared: boolean
+}) {
   const id = slug(project.url)
   return (
     // While the card is open, the logo and name are in it, so their places
     // here stay empty; the rest fades out, and back in as the card returns.
-    <span className="relative flex w-full items-center gap-4">
+    <span className={cn("relative flex w-full items-center gap-4", compact && "lg:gap-4")}>
       <motion.span layoutId={shared ? `logo-${id}` : undefined} className={cn("shrink-0", !shared && "invisible")}>
-        <ProjectLogo project={project} />
+        <ProjectLogo project={project} className={compact ? "lg:size-8 lg:rounded-sm" : undefined} />
       </motion.span>
       <span className="min-w-0 flex-1">
         <motion.span layoutId={shared ? `name-${id}` : undefined} className={cn("block w-fit font-medium", !shared && "invisible")}>
           {project.name}
         </motion.span>
-        <span className={cn(fade, "mt-0.5 block text-sm text-pretty text-muted-foreground", !shared && "opacity-0")}>
+        <span
+          className={cn(
+            fade,
+            "mt-0.5 block text-sm text-pretty text-muted-foreground",
+            compact && "lg:mt-1 lg:truncate",
+            !shared && "opacity-0"
+          )}
+        >
           {full ? project.description : capitalize(project.summary)}
         </span>
       </span>
-      <span className={cn(fade, "hidden shrink-0 font-mono text-xs text-muted-foreground sm:block", !shared && "opacity-0")}>
+      <span
+        className={cn(
+          fade,
+          "hidden shrink-0 font-mono text-xs text-muted-foreground sm:block",
+          compact && "lg:hidden",
+          !shared && "opacity-0"
+        )}
+      >
         {project.kind}
       </span>
       <Plus
         className={cn(
           "size-4 shrink-0 text-muted-foreground transition-[rotate,opacity] duration-200 group-hover:text-foreground motion-safe:group-hover:rotate-90",
+          compact && "lg:hidden",
           !shared && "opacity-0 motion-safe:rotate-45"
         )}
         strokeWidth={1.75}
@@ -186,12 +223,12 @@ function ProjectCard({ project }: { project: Project }) {
       <motion.div
         layoutId={`card-${id}`}
         style={{ borderRadius: 28 }}
-        className="absolute inset-0 border border-border bg-card shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]"
+        className="absolute inset-0 border border-border bg-card shadow-overlay"
       />
       <div className="relative p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <motion.span layoutId={`logo-${id}`}>
-            <ProjectLogo project={project} className="size-14 rounded-[15px]" />
+            <ProjectLogo project={project} className="size-14 rounded-xl" />
           </motion.span>
           <Dialog.Close asChild>
             <motion.button
@@ -213,7 +250,7 @@ function ProjectCard({ project }: { project: Project }) {
           <motion.p variants={detail} className="mt-1.5 font-mono text-xs break-words text-muted-foreground">
             {project.kind} · {host}
           </motion.p>
-          <motion.p variants={detail} className="mt-4 text-[17px] leading-relaxed text-pretty text-foreground/80">
+          <motion.p variants={detail} className="mt-4 text-lg leading-relaxed text-pretty text-foreground/80">
             {project.description}
           </motion.p>
           <motion.a

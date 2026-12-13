@@ -8,7 +8,6 @@ import { AskMark } from '@/components/ask-mark'
 import { CommandMenu } from '@/components/command-menu'
 import { KeyboardShortcuts } from '@/components/keyboard-shortcuts'
 import { SiteHeader } from '@/components/site-header'
-import { SongPlayer } from '@/components/song-player'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
@@ -73,7 +72,6 @@ export default function RootLayout({
             <CommandMenu />
             <KeyboardShortcuts />
             <AskMark />
-            <SongPlayer />
             <Toaster position="top-center" />
           </TooltipProvider>
         </ThemeProvider>

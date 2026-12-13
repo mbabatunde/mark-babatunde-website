@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { formatDate } from "@/lib/dates"
-import { BrandIcon } from "@/components/brand-icons"
+import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Row, Rows, Section, Sections } from "@/components/section"
 import {

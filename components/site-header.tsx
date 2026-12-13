@@ -12,7 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { COLUMN } from "@/lib/layout"
 import { NAV_LINKS, isCurrent } from "@/lib/nav"
 import { cn } from "@/lib/utils"
-import { ThemeToggle } from "./theme-toggle"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 // The current-page pill travels with a short spring; the hover pill tracks the
 // pointer faster and without bounce, so it never lags behind the cursor.
@@ -28,7 +28,7 @@ export function SiteHeader() {
           perfectly still, and the current-page pill slides on its own. */}
       <header
         style={{ viewTransitionName: "site-header" }}
-        className={cn(COLUMN, "flex items-center justify-between gap-6 py-5 sm:py-7")}
+        className={cn(COLUMN, "flex items-center justify-between gap-6 py-5 sm:py-7 short:py-4")}
       >
         <a href="#content" className="skip-link">
           Skip to content
@@ -104,7 +104,7 @@ function DesktopNav() {
                     {link.label}
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent hideArrow sideOffset={8} className="border border-border bg-popover px-2 py-1.5 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)]">
+                <TooltipContent hideArrow sideOffset={8} className="border border-border bg-popover px-2 py-1.5 text-popover-foreground shadow-float">
                   <SectionKeys href={link.href} />
                 </TooltipContent>
               </Tooltip>
@@ -131,7 +131,7 @@ function SearchButton() {
     >
       <Search className="size-4 md:size-3.5" strokeWidth={1.75} aria-hidden="true" />
       <span className="sr-only">Search</span>
-      <kbd className="hidden rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] leading-none md:inline">
+      <kbd className="hidden rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-2xs leading-none md:inline">
         ⌘K
       </kbd>
     </button>
@@ -183,7 +183,7 @@ function PhoneMenu() {
       {/* CSS animations, which the browser runs off the main thread: they stay
           smooth while React mounts the menu on a slow phone. */}
       <Dialog.Portal>
-        <Dialog.Overlay className="palette-overlay fixed inset-0 z-40 bg-black/20 dark:bg-black/45" />
+        <Dialog.Overlay className="palette-overlay fixed inset-0 z-40 bg-scrim" />
         <Dialog.Content
           aria-describedby={undefined}
           // Hand focus back to the button without scrolling to it: when a link
@@ -194,7 +194,7 @@ function PhoneMenu() {
             trigger.current?.focus({ preventScroll: true })
           }}
           style={{ top }}
-          className="menu-panel fixed inset-x-3 z-50 rounded-3xl border border-border bg-popover p-2 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.3)] outline-none"
+          className="menu-panel fixed inset-x-3 z-50 rounded-3xl border border-border bg-popover p-2 shadow-overlay outline-none"
         >
           <Dialog.Title className="sr-only">Sections</Dialog.Title>
           <nav aria-label="Sections">
@@ -208,7 +208,7 @@ function PhoneMenu() {
                       aria-current={here ? "page" : undefined}
                       onClick={() => here && setOpen(false)}
                       className={cn(
-                        "press flex h-14 items-center rounded-2xl px-4 text-[15px]",
+                        "press flex h-14 items-center rounded-2xl px-4 text-md",
                         here ? "bg-foreground font-medium text-background" : "text-muted-foreground active:bg-secondary active:text-foreground"
                       )}
                     >

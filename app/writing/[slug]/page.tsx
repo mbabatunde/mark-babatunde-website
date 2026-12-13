@@ -1,13 +1,12 @@
-import { ArrowLeft } from "lucide-react"
-import Link from "next/link"
 import { formatDate } from "@/lib/dates"
+import { BackLink } from "@/components/back-link"
 import { PageWrapper } from "@/components/page-wrapper"
 import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import type { Post } from "@/lib/types"
-import { MarkdownContent } from "@/components/mdx-content"
+import { MarkdownContent } from "@/components/markdown-content"
 
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
@@ -70,11 +69,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: post.title,
-    description: post.excerpt || `Read ${post.title} on Mark Babatunde's blog`,
+    description: post.excerpt || `Read ${post.title} by Mark Babatunde`,
   }
 }
 
-export default async function BlogPostPage({ params }: Props) {
+export default async function WritingPostPage({ params }: Props) {
   const { slug } = await params
   const post = await getPost(slug)
 
@@ -86,14 +85,8 @@ export default async function BlogPostPage({ params }: Props) {
     <PageWrapper>
       {/* The same index layout as the sections: details on the left, the text on the right. */}
       <article className="grid gap-x-10 pt-10 sm:pt-16 md:grid-cols-[9rem_minmax(0,1fr)]">
-        <aside className="mb-8 flex items-center justify-between gap-4 md:sticky md:top-8 md:mb-0 md:flex-col md:items-start md:justify-start md:self-start">
-          <Link
-            href="/writing"
-            className="press -mx-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground pointer-coarse:min-h-11"
-          >
-            <ArrowLeft className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-            Writing
-          </Link>
+        <aside className="mb-8 flex items-center justify-between gap-4 md:sticky md:top-8 md:mb-0 md:flex-col md:items-start md:justify-start md:gap-5 md:self-start">
+          <BackLink />
           <time dateTime={post.created_at} className="tabular font-mono text-xs text-muted-foreground">
             {formatDate(post.created_at, "long")}
           </time>

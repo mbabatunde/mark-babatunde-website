@@ -7,20 +7,32 @@ interface SectionProps {
   /** Adds a "View all" link to the page the section previews. */
   href?: string
   className?: string
+  /** On desktop, put the heading above the content instead of beside it, for a section in a column. */
+  compact?: boolean
   children: React.ReactNode
 }
 
 // An index layout: a narrow label column on the left, the content on the right.
 // On phones the label sits above the content.
-export function Section({ title, href, className, children }: SectionProps) {
+export function Section({ title, href, className, compact = false, children }: SectionProps) {
   const id = title ? `section-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : undefined
   return (
     <section
       aria-labelledby={id}
-      className={cn("grid gap-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10", className)}
+      className={cn(
+        "grid gap-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10",
+        compact && "lg:grid-cols-1 lg:content-start lg:gap-3",
+        className
+      )}
     >
       {title && (
-        <div className="flex items-center justify-between gap-4 md:sticky md:top-8 md:flex-col md:items-start md:justify-start md:gap-2 md:self-start">
+        <div
+          className={cn(
+            "flex items-center justify-between gap-4 md:sticky md:top-8 md:flex-col md:items-start md:justify-start md:gap-2 md:self-start",
+            // min-h-7 matches the View all link, so headings line up across columns.
+            compact && "lg:static lg:min-h-7 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
+          )}
+        >
           <h2 id={id} className="text-sm font-medium">
             {title}
           </h2>
@@ -41,8 +53,8 @@ export function Section({ title, href, className, children }: SectionProps) {
 }
 
 /** Sections stacked with the page's standard rhythm. */
-export function Sections({ children }: { children: React.ReactNode }) {
-  return <div className="space-y-16 sm:space-y-24">{children}</div>
+export function Sections({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("space-y-16 sm:space-y-24", className)}>{children}</div>
 }
 
 function isExternal(href: string) {
@@ -55,15 +67,23 @@ interface RowProps {
   /** Right-aligned and muted: a date, a count, a duration. */
   meta?: React.ReactNode
   href?: string | null
+  /** On desktop, a tighter row without the description. */
+  compact?: boolean
 }
 
 // A title with its meta on one line and the description under it.
-export function Row({ title, description, meta, href }: RowProps) {
+export function Row({ title, description, meta, href, compact = false }: RowProps) {
   const external = href ? isExternal(href) : false
   const body = (
     <>
-      <span className="flex items-baseline justify-between gap-4">
-        <span className="min-w-0 font-medium">
+      {/* In a narrow desktop column, the meta moves under the title so the title gets the full width. */}
+      <span
+        className={cn(
+          "flex items-baseline justify-between gap-4",
+          compact && "lg:flex-col lg:items-start lg:gap-1"
+        )}
+      >
+        <span className={cn("min-w-0 font-medium", compact && "lg:max-w-full lg:truncate")}>
           <span className={href ? "row-link" : undefined}>{title}</span>
           {external ? (
             <ArrowUpRight
@@ -88,13 +108,16 @@ export function Row({ title, description, meta, href }: RowProps) {
           </span>
         )}
       </span>
-      {description && <span className="mt-1.5 block text-sm text-muted-foreground">{description}</span>}
+      {description && (
+        <span className={cn("mt-1.5 block text-sm text-muted-foreground", compact && "lg:hidden")}>{description}</span>
+      )}
     </>
   )
 
-  if (!href) return <li className="block py-5">{body}</li>
+  const padding = compact ? "py-5 lg:py-3.5" : "py-5"
+  if (!href) return <li className={cn("block", padding)}>{body}</li>
   // Pressing dims the row briefly, so a tap reads as a tap.
-  const className = "group block py-5 transition-opacity active:opacity-60"
+  const className = cn("group block transition-opacity active:opacity-60", padding)
   return (
     <li>
       {external ? (

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { MarkdownContent } from "@/components/mdx-content"
+import { MarkdownContent } from "@/components/markdown-content"
 import { createClient } from "@/lib/supabase/client"
 import type { Post } from "@/lib/types"
 

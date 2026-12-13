@@ -8,10 +8,11 @@ import { Command as CommandPrimitive } from "cmdk"
 import { ArrowUpRight, CornerDownLeft, Keyboard, Link2, MessageCircle, Moon, Search, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { openAskMark } from "@/components/ask-mark"
-import { BrandIcon } from "@/components/brand-icons"
+import { BrandIcon } from "@/components/brand-icon"
 import { openShortcuts } from "@/components/keyboard-shortcuts"
-import { NAV_LINKS, isCurrent } from "@/lib/nav"
-import { projects } from "@/lib/projects"
+import { isCurrent } from "@/lib/nav"
+import { SECTION_SHORTCUTS } from "@/lib/shortcuts"
+import { PROJECTS } from "@/lib/projects"
 import { SOCIAL_LINKS } from "@/lib/social"
 
 const OPEN_EVENT = "command-menu:open"
@@ -92,7 +93,7 @@ export function CommandMenu() {
   const external = (url: string) => run(() => window.open(url, "_blank", "noopener,noreferrer"))
 
   const item =
-    "flex min-h-11 cursor-default items-center gap-3 rounded-xl px-3 text-[15px] outline-none select-none sm:min-h-10 sm:text-sm [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground " +
+    "flex min-h-11 cursor-default items-center gap-3 rounded-xl px-3 text-md outline-none select-none sm:min-h-10 sm:text-sm [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground " +
     // A keyboard highlight on desktop; on touch, the first row isn't "selected", it just answers taps.
     "pointer-fine:data-[selected=true]:bg-secondary active:bg-secondary"
   const group =
@@ -102,7 +103,7 @@ export function CommandMenu() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="palette-overlay fixed inset-0 z-50 bg-black/25 dark:bg-black/50" />
+        <Dialog.Overlay className="palette-overlay fixed inset-0 z-50 bg-scrim" />
         <Dialog.Content
           aria-describedby={undefined}
           // On touch, open on the list instead of the keyboard: every section
@@ -117,7 +118,7 @@ export function CommandMenu() {
               ? ({ "--palette-top": `${area.top}px`, "--palette-height": `${area.height}px` } as React.CSSProperties)
               : undefined
           }
-          className="palette fixed inset-x-2 top-[calc(var(--palette-top,0px)+max(env(safe-area-inset-top),0.5rem))] z-50 flex max-h-[calc(var(--palette-height,100dvh)-1rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)] outline-none sm:inset-x-auto sm:top-[15vh] sm:left-1/2 sm:max-h-[min(30rem,70vh)] sm:w-[34rem] sm:-translate-x-1/2"
+          className="palette fixed inset-x-2 top-[calc(var(--palette-top,0px)+max(env(safe-area-inset-top),0.5rem))] z-50 flex max-h-[calc(var(--palette-height,100dvh)-1rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay outline-none sm:inset-x-auto sm:top-[15vh] sm:left-1/2 sm:max-h-[min(30rem,70vh)] sm:w-[34rem] sm:-translate-x-1/2"
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           <CommandPrimitive className="flex min-h-0 flex-1 flex-col" loop filter={filter}>
@@ -143,7 +144,7 @@ export function CommandMenu() {
                 </CommandPrimitive.Item>
               </CommandPrimitive.Group>
               <CommandPrimitive.Group heading="Pages" className={group}>
-                {NAV_LINKS.map((link) => (
+                {SECTION_SHORTCUTS.map((link) => (
                   <CommandPrimitive.Item
                     key={link.href}
                     value={`page ${link.label}`}
@@ -156,7 +157,7 @@ export function CommandMenu() {
                 ))}
               </CommandPrimitive.Group>
               <CommandPrimitive.Group heading="Projects" className={group}>
-                {projects.map((project) => (
+                {PROJECTS.map((project) => (
                   <CommandPrimitive.Item
                     key={project.url}
                     value={`project ${project.name} ${project.kind}`}
@@ -197,7 +198,7 @@ export function CommandMenu() {
                     run(() =>
                       navigator.clipboard.writeText(location.href).then(
                         () => toast("Link copied", { description: location.href.replace(/^https?:\/\//, "") }),
-                        () => toast("Couldn't copy the link")
+                        () => toast("Couldn’t copy the link")
                       )
                     )
                   }

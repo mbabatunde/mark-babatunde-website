@@ -7,22 +7,15 @@ import * as Dialog from "@radix-ui/react-dialog"
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { X } from "lucide-react"
 import { openCommandMenu } from "@/components/command-menu"
-import { toggleSong } from "@/components/song-player"
 import { Kbd } from "@/components/ui/kbd"
-import { SECTION_SHORTCUTS, canGoBackInSite, isTyping, parentPath } from "@/lib/shortcuts"
+import { SECTION_SHORTCUTS, isTyping, parentPath } from "@/lib/shortcuts"
 import { cn } from "@/lib/utils"
 
 const OPEN_EVENT = "shortcuts:open"
-const BACK_EVENT = "shortcuts:back"
 
 /** Opens the keyboard shortcuts list from anywhere, e.g. the footer. */
 export function openShortcuts() {
   window.dispatchEvent(new Event(OPEN_EVENT))
-}
-
-/** Goes back a page, the same way the [ key and the header's back button do. */
-export function goBack() {
-  window.dispatchEvent(new Event(BACK_EVENT))
 }
 
 // How long G waits for its letter.
@@ -35,7 +28,7 @@ const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userA
 /**
  * Every shortcut on the site, and the list that shows them. Press ? for the
  * list, G then a letter for a section, [ to go back, / to search, T for the
- * theme, K to play or pause the song. Letters typed into a field stay text.
+ * theme. Letters typed into a field stay text.
  */
 export function KeyboardShortcuts() {
   const router = useRouter()
@@ -57,9 +50,9 @@ export function KeyboardShortcuts() {
       window.clearTimeout(waitTimer.current)
       if (on) waitTimer.current = window.setTimeout(() => wait(false), SEQUENCE_MS)
     }
+    // Up a level, like the back arrow: a section goes home, a post to its section.
     const back = () => {
-      if (canGoBackInSite()) router.back()
-      else if (pathname !== "/") router.push(parentPath(pathname))
+      if (pathname !== "/") router.push(parentPath(pathname))
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return
@@ -101,9 +94,6 @@ export function KeyboardShortcuts() {
         case "t":
           setTheme(resolvedTheme === "dark" ? "light" : "dark")
           break
-        case "k":
-          toggleSong()
-          break
         default:
           return
       }
@@ -112,11 +102,9 @@ export function KeyboardShortcuts() {
     const show = () => setOpen(true)
     window.addEventListener("keydown", onKey)
     window.addEventListener(OPEN_EVENT, show)
-    window.addEventListener(BACK_EVENT, back)
     return () => {
       window.removeEventListener("keydown", onKey)
       window.removeEventListener(OPEN_EVENT, show)
-      window.removeEventListener(BACK_EVENT, back)
     }
   }, [open, router, pathname, resolvedTheme, setTheme])
 
@@ -141,7 +129,7 @@ function Key({ children, lit }: { children: React.ReactNode; lit?: boolean }) {
   return (
     <Kbd
       data-lit={lit || undefined}
-      className="h-6 min-w-6 rounded-md border border-border bg-background px-1.5 font-mono text-[11px] text-muted-foreground shadow-[0_1px_0_var(--border)] transition-[scale,background-color,color,box-shadow] duration-150 ease-out data-lit:scale-90 data-lit:bg-foreground data-lit:text-background data-lit:shadow-none motion-reduce:transition-none"
+      className="h-6 min-w-6 rounded-md border border-border bg-background px-1.5 font-mono text-2xs text-muted-foreground shadow-key transition-[scale,background-color,color,box-shadow] duration-150 ease-out data-lit:scale-90 data-lit:bg-foreground data-lit:text-background data-lit:shadow-none motion-reduce:transition-none"
     >
       {children}
     </Kbd>
@@ -181,7 +169,7 @@ function ShortcutList({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="palette-overlay fixed inset-0 z-50 bg-black/25 dark:bg-black/50" />
+        <Dialog.Overlay className="palette-overlay fixed inset-0 z-50 bg-scrim" />
         <Dialog.Content
           aria-describedby={undefined}
           // Focus the panel, not its close button: it's opened from the
@@ -190,7 +178,7 @@ function ShortcutList({
             event.preventDefault()
             ;(event.currentTarget as HTMLElement | null)?.focus()
           }}
-          className="palette fixed inset-x-2 top-1/2 z-50 flex max-h-[calc(100dvh-1rem)] -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)] outline-none sm:inset-x-auto sm:left-1/2 sm:w-[40rem] sm:-translate-x-1/2"
+          className="palette fixed inset-x-2 top-1/2 z-50 flex max-h-[calc(100dvh-1rem)] -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay outline-none sm:inset-x-auto sm:left-1/2 sm:w-[40rem] sm:-translate-x-1/2"
         >
           <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border py-2 pr-2 pl-5">
             <Dialog.Title className="text-sm font-medium">Keyboard shortcuts</Dialog.Title>
@@ -235,9 +223,6 @@ function ShortcutList({
                   <Key>{mac ? "⌘" : "Ctrl"}</Key>
                   <Key>K</Key>
                 </Row>
-                <Row label="Play or pause the song" dim={waiting}>
-                  <Key lit={pressed === "k"}>K</Key>
-                </Row>
                 <Row label="Switch theme" dim={waiting}>
                   <Key lit={pressed === "t"}>T</Key>
                 </Row>
@@ -252,7 +237,7 @@ function ShortcutList({
           </div>
 
           <p className="shrink-0 border-t border-border px-5 py-2.5 text-xs text-muted-foreground" aria-live="polite">
-            {waiting ? "Now press a section's letter." : "Shortcuts pause while you type in a field."}
+            {waiting ? "Now press a section’s letter." : "Shortcuts pause while you type in a field."}
           </p>
         </Dialog.Content>
       </Dialog.Portal>
@@ -274,7 +259,7 @@ function SectionHint({ show, pressed }: { show: boolean; pressed: string | null 
           initial={{ opacity: 0, y: 8, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 4, scale: 0.99, transition: { duration: 0.12 } }}
-          className="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-border bg-popover/95 px-3 py-2.5 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.35)] backdrop-blur-md"
+          className="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-border bg-popover/95 px-3 py-2.5 shadow-float backdrop-blur-md"
         >
           <p className="sr-only">Go to a section: press its letter.</p>
           <ul className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground" aria-hidden="true">

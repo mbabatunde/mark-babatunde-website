@@ -225,7 +225,7 @@ export default function AdminBooksPage() {
 
           <div className="mt-4 flex gap-3">
             <Button type="submit" disabled={loading}>
-              {loading ? "Saving..." : editingBook ? "Save Changes" : "Add Book"}
+              {loading ? "Saving…" : editingBook ? "Save Changes" : "Add Book"}
             </Button>
             <Button type="button" variant="outline" onClick={resetForm}>
               Cancel

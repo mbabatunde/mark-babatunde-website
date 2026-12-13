@@ -166,7 +166,7 @@ export default function AdminMusicPage() {
               <Input
                 value={appleMusicUrl}
                 onChange={(e) => setAppleMusicUrl(e.target.value)}
-                placeholder="https://music.apple.com/..."
+                placeholder="https://music.apple.com/…"
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -198,7 +198,7 @@ export default function AdminMusicPage() {
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Your thoughts on this album..."
+                placeholder="Your thoughts on this album…"
                 rows={3}
               />
             </Field>
@@ -208,7 +208,7 @@ export default function AdminMusicPage() {
 
           <div className="mt-4 flex gap-3">
             <Button type="submit" disabled={loading}>
-              {loading ? "Saving..." : editingAlbum ? "Save Changes" : "Add Album"}
+              {loading ? "Saving…" : editingAlbum ? "Save Changes" : "Add Album"}
             </Button>
             <Button type="button" variant="outline" onClick={resetForm}>
               Cancel

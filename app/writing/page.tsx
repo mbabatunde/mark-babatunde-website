@@ -21,7 +21,7 @@ function byYear(posts: PostSummary[]) {
   return [...years]
 }
 
-export default async function BlogPage() {
+export default async function WritingPage() {
   const posts = await getAllPosts()
 
   return (

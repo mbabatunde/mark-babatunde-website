@@ -63,23 +63,23 @@ async function getContentStats() {
 function StatusBadge({ status }: { status: "operational" | "degraded" | "down" }) {
   if (status === "operational") {
     return (
-      <Badge variant="secondary" className="gap-1.5 bg-green-500/10 text-green-600 hover:bg-green-500/20 dark:text-green-300">
-        <span className="size-2 rounded-full bg-green-500 animate-pulse" />
+      <Badge variant="secondary" className="gap-1.5 bg-success/10 text-success hover:bg-success/20">
+        <span className="size-2 rounded-full bg-success motion-safe:animate-pulse" />
         Operational
       </Badge>
     )
   }
   if (status === "degraded") {
     return (
-      <Badge variant="secondary" className="gap-1.5 bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 dark:text-yellow-300">
-        <span className="size-2 rounded-full bg-yellow-500" />
+      <Badge variant="secondary" className="gap-1.5 bg-warning/10 text-warning hover:bg-warning/20">
+        <span className="size-2 rounded-full bg-warning" />
         Degraded
       </Badge>
     )
   }
   return (
-    <Badge variant="secondary" className="gap-1.5 bg-red-500/10 text-red-600 hover:bg-red-500/20 dark:text-red-300">
-      <span className="size-2 rounded-full bg-red-500" />
+    <Badge variant="secondary" className="gap-1.5 bg-destructive/10 text-destructive-foreground hover:bg-destructive/20">
+      <span className="size-2 rounded-full bg-destructive" />
       Down
     </Badge>
   )
@@ -114,23 +114,23 @@ export default async function StatusPage() {
     {
       name: "Website",
       status: "operational",
-      icon: <Globe className="size-5 text-muted-foreground" />,
+      icon: <Globe className="size-5 text-muted-foreground" aria-hidden="true" />,
     },
     {
       name: "Database",
       status: dbHealth.status,
       latency: dbHealth.latency,
-      icon: <Database className="size-5 text-muted-foreground" />,
+      icon: <Database className="size-5 text-muted-foreground" aria-hidden="true" />,
     },
     {
       name: "API",
       status: dbHealth.status === "down" ? "down" : "operational",
-      icon: <Server className="size-5 text-muted-foreground" />,
+      icon: <Server className="size-5 text-muted-foreground" aria-hidden="true" />,
     },
     {
       name: "CDN / Assets",
       status: "operational",
-      icon: <Zap className="size-5 text-muted-foreground" />,
+      icon: <Zap className="size-5 text-muted-foreground" aria-hidden="true" />,
     },
   ]
   
@@ -146,11 +146,11 @@ export default async function StatusPage() {
       <header className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           {overallStatus === "operational" ? (
-            <CheckCircle2 className="size-8 text-green-500" />
+            <CheckCircle2 className="size-8 text-success" aria-hidden="true" />
           ) : overallStatus === "degraded" ? (
-            <AlertCircle className="size-8 text-yellow-500" />
+            <AlertCircle className="size-8 text-warning" aria-hidden="true" />
           ) : (
-            <AlertCircle className="size-8 text-red-500" />
+            <AlertCircle className="size-8 text-destructive-foreground" aria-hidden="true" />
           )}
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {overallStatus === "operational"

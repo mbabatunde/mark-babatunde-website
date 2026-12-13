@@ -2,6 +2,9 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+/* A desktop browser window that is short, like a 1366x768 laptop once the
+   browser's own bars are taken off. The home page tightens to still fit. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 46rem));
 
 /* Hover styles only for a precise pointer that can hover, so a tap on a phone
    never leaves one stuck on (some Android screens claim hover). */
@@ -39,6 +42,10 @@
   --border: light-dark(#e9ddca, #2d261f);
   --input: light-dark(#ddd0bd, #3a3128);
   --ring: light-dark(#ff5a26, #ff6a3d);
+  /* The dim layer behind dialogs and menus. */
+  --scrim: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
+  --success: light-dark(oklch(0.52 0.13 150), oklch(0.78 0.13 150));
+  --warning: light-dark(oklch(0.58 0.13 75), oklch(0.82 0.13 85));
   --signal: light-dark(#ff5a26, #ff6a3d);
   --chart-1: light-dark(#ff5a26, #ff6a3d);
   --chart-2: light-dark(#151514, #f1eadf);
@@ -87,6 +94,19 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-signal: var(--signal);
+  --color-scrim: var(--scrim);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  /* Type scale additions: 11px for keys, labels and fine print; 15px for
+     touch-sized list items. Everything else uses Tailwind's own sizes. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.5rem;
+  /* Elevation: a keycap's edge, a small floating card, and a dialog. */
+  --shadow-key: 0 1px 0 var(--border);
+  --shadow-float: 0 12px 32px -14px rgb(0 0 0 / 0.3);
+  --shadow-overlay: 0 24px 60px -20px rgb(0 0 0 / 0.32);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -233,20 +253,21 @@ body {
     border-color: var(--input);
     transform: translateY(-2px);
   }
-
-  /* A card's logo tips slightly toward the pointer. */
-  .lift:hover .logo {
-    transform: rotate(-4deg) scale(1.06);
-  }
-}
-
-.logo {
-  transition: transform 200ms var(--ease-out);
 }
 
 .lift:active {
   border-color: var(--input);
   transform: translateY(0) scale(0.985);
+}
+
+/* On desktop the home page's Lately cards lie flat, like the rows beside them. */
+@media (min-width: 64rem) {
+  .tile-flat,
+  .tile-flat:hover,
+  .tile-flat:active {
+    border-color: transparent;
+    background-color: transparent;
+  }
 }
 
 /* An arrow or icon that leans in the direction it leads on hover. */
@@ -275,7 +296,6 @@ body {
   .press:active,
   .lift:hover,
   .lift:active,
-  .lift:hover .logo,
   :is(a, button):hover .nudge-x,
   :is(a, button):hover .nudge-xy,
   :is(a, button):hover .nudge-back {
@@ -538,21 +558,5 @@ body {
   }
   .icon-swap {
     transition: none;
-  }
-}
-
-/* The song player rises in a beat after the page. */
-.song-player {
-  animation: song-in 400ms var(--overlay-ease) 300ms both;
-}
-@keyframes song-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .song-player {
-    animation-name: fade-in;
   }
 }

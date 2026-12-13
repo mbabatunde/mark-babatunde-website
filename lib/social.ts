@@ -1,4 +1,4 @@
-import type { Brand } from "@/components/brand-icons"
+import type { Brand } from "@/components/brand-icon"
 
 export const SOCIAL_LINKS: { label: string; brand: Brand; href: string }[] = [
   { label: "GitHub", brand: "GitHub", href: "https://github.com/mbabatunde" },
