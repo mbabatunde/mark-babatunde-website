@@ -18,6 +18,13 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Writing used to live at /blog; old links and search results still land.
+  async redirects() {
+    return [
+      { source: '/blog', destination: '/writing', permanent: true },
+      { source: '/blog/:slug', destination: '/writing/:slug', permanent: true },
+    ]
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

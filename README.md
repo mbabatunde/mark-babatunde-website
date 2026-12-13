@@ -18,7 +18,7 @@ as well on a phone as on a desktop.
 | Page | What it shows | Where the content comes from |
 | --- | --- | --- |
 | [Home](https://markbabatunde.com) | Intro, latest projects and writing, and a "Lately" grid | Everything below |
-| [Writing](https://markbabatunde.com/blog) | Posts, grouped by year | Markdown in `content/posts` and posts written in the admin editor |
+| [Writing](https://markbabatunde.com/writing) | Posts, grouped by year | Markdown in `content/posts` and posts written in the admin editor |
 | [Projects](https://markbabatunde.com/projects) | Things I've built and shipped | `lib/projects.ts` |
 | [Books](https://markbabatunde.com/books) | What I'm reading and have read | Supabase, managed from the admin |
 | [Music](https://markbabatunde.com/music) | What I'm playing now and an album log | Apple Music, plus albums in Supabase with art from Discogs |

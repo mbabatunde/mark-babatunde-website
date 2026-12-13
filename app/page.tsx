@@ -122,13 +122,13 @@ export default async function HomePage() {
           <ProjectList projects={projects.slice(0, PROJECTS_SHOWN)} />
         </Section>
 
-        <Section title="Writing" href="/blog">
+        <Section title="Writing" href="/writing">
           {posts.length > 0 ? (
             <Rows>
               {posts.slice(0, POSTS_SHOWN).map((post) => (
                 <Row
                   key={post.id}
-                  href={`/blog/${post.slug}`}
+                  href={`/writing/${post.slug}`}
                   title={post.title}
                   description={post.excerpt}
                   meta={<time dateTime={post.created_at}>{formatDate(post.created_at)}</time>}

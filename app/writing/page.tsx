@@ -34,7 +34,7 @@ export default async function BlogPage() {
                 {yearPosts.map((post) => (
                   <Row
                     key={post.id}
-                    href={`/blog/${post.slug}`}
+                    href={`/writing/${post.slug}`}
                     title={post.title}
                     description={post.excerpt}
                     meta={<time dateTime={post.created_at}>{formatDate(post.created_at, "dayMonth")}</time>}

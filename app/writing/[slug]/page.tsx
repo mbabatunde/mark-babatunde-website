@@ -88,7 +88,7 @@ export default async function BlogPostPage({ params }: Props) {
       <article className="grid gap-x-10 pt-10 sm:pt-16 md:grid-cols-[9rem_minmax(0,1fr)]">
         <aside className="mb-8 flex items-center justify-between gap-4 md:sticky md:top-8 md:mb-0 md:flex-col md:items-start md:justify-start md:self-start">
           <Link
-            href="/blog"
+            href="/writing"
             className="press -mx-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground pointer-coarse:min-h-11"
           >
             <ArrowLeft className="size-3.5" strokeWidth={1.75} aria-hidden="true" />

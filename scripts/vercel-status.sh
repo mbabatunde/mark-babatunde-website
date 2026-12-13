@@ -33,7 +33,7 @@ done
 [ "$environment" = "Preview" ] && exit 0
 
 fail=0
-for path in / /blog /projects /books /music /photos /activity /opengraph-image; do
+for path in / /writing /projects /books /music /photos /activity /opengraph-image; do
   code="$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 "$site$path")"
   printf '%s %s\n' "$code" "$site$path"
   [ "$code" = "200" ] || fail=1

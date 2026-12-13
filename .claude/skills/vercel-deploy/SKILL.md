@@ -55,7 +55,7 @@ rely on the commit's status alone: when a branch is pushed before `main`, the
 same commit is built as a preview first. That preview's green status can show up
 before the production deploy even exists.
 
-- `success`: it fetches `/`, `/blog`, `/projects`, `/books`, `/music`,
+- `success`: it fetches `/`, `/writing`, `/projects`, `/books`, `/music`,
   `/photos`, `/activity` and `/opengraph-image` on markbabatunde.com and fails
   on any non-200 response. Also confirm a change you expect is in the live HTML
   (`curl -s https://markbabatunde.com/ | grep "<new text>"`), since a 200
