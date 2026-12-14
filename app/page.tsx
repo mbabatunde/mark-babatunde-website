@@ -64,9 +64,12 @@ function LatelyTile({
             {brand && <BrandIcon brand={brand} colored className="size-3" />}
             {label}
           </span>
-          <ArrowUpRight className="nudge-xy size-3.5 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} aria-hidden="true" />
+          <ArrowUpRight className="nudge-xy hidden size-3.5 text-muted-foreground sm:block group-hover:text-foreground" strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <span className="mt-0.5 block truncate font-medium lg:mt-1">{title}</span>
+        {/* Phones wrap a long title onto a second line rather than cut it off. */}
+        <span className="mt-0.5 line-clamp-2 leading-snug font-medium text-pretty sm:block sm:truncate sm:leading-normal lg:mt-1">
+          {title}
+        </span>
       </span>
     </Link>
   )
@@ -81,7 +84,7 @@ export default async function HomePage() {
     <PageWrapper snug>
       {/* On desktop the whole page fits one screen: a shorter intro with the
           links beside it, then Projects, Writing and Lately in three columns. */}
-      <div className="pt-3 pb-6 phone-short:pb-4 sm:pt-12 sm:pb-12 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-6 lg:pb-24 short:pt-0 short:pb-16">
+      <div className="pt-4 pb-12 phone-short:pb-8 phone-tiny:pt-2 phone-tiny:pb-5 sm:pt-12 sm:pb-12 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-6 lg:pb-24 short:pt-0 short:pb-16">
         <div>
           <p className="font-mono text-xs text-muted-foreground">Atlanta, GA · Building for the web</p>
           <WavingName name="Mark Babatunde" />
@@ -112,9 +115,12 @@ export default async function HomePage() {
         </ul>
       </div>
 
-      <Sections className="space-y-5 phone-short:space-y-3 sm:space-y-8 lg:grid lg:grid-cols-[1.3fr_1fr_1fr] lg:gap-16 lg:space-y-0">
+      <Sections className="space-y-10 phone-short:space-y-8 phone-tiny:space-y-5 sm:space-y-8 lg:grid lg:grid-cols-[1.3fr_1fr_1fr] lg:gap-16 lg:space-y-0">
         <Section title="Projects" href="/projects" compact>
-          <ProjectList projects={PROJECTS.slice(0, PROJECTS_SHOWN)} compact />
+          {/* Shorter phones show only the latest project, so every section keeps room to breathe. */}
+          <div className="phone-short:[&_li:nth-child(n+2)]:hidden">
+            <ProjectList projects={PROJECTS.slice(0, PROJECTS_SHOWN)} compact />
+          </div>
         </Section>
 
         <Section title="Writing" href="/writing" compact>
@@ -138,7 +144,7 @@ export default async function HomePage() {
 
         <Section title="Lately" compact>
           {/* Everything shows at once: no sideways scroll, nothing cut short. */}
-          <ul className="grid grid-cols-2 gap-3 pt-1.5 sm:gap-6 sm:pt-2 lg:grid-cols-1 lg:gap-7 lg:pt-3.5">
+          <ul className="grid grid-cols-2 gap-4 sm:gap-6 sm:pt-2 lg:grid-cols-1 lg:gap-7 lg:pt-3.5">
             <li>
               <LatelyTile
                 href="/music"

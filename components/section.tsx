@@ -21,7 +21,7 @@ export function Section({ title, href, className, compact = false, children }: S
       aria-labelledby={id}
       className={cn(
         "grid gap-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10",
-        compact && "content-start gap-1 md:grid-cols-1 md:gap-3",
+        compact && "content-start gap-3 phone-tiny:gap-2 md:grid-cols-1 md:gap-3",
         className
       )}
     >

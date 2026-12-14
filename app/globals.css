@@ -8,6 +8,8 @@
 /* A phone with a short window, like a 375x667 iPhone once Safari's bars are
    taken off. The home page drops a few details to still fit. */
 @custom-variant phone-short (@media (width < 40rem) and (height < 700px));
+/* The smallest phones (an iPhone SE or mini in Safari): the home page's gaps step down a size. */
+@custom-variant phone-tiny (@media (width < 40rem) and (height < 650px));
 
 /* Hover styles only for a precise pointer that can hover, so a tap on a phone
    never leaves one stuck on (some Android screens claim hover). */

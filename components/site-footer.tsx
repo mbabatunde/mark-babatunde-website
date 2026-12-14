@@ -14,7 +14,7 @@ export function SiteFooter({ snug = false }: { snug?: boolean }) {
       <div
         className={cn(
           "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-8 pb-24",
-          snug && "justify-end pt-3 pb-[max(env(safe-area-inset-bottom),1rem)] sm:pb-6 lg:justify-between lg:pt-4 lg:pb-24 xl:pb-5 short:pt-3 short:xl:pb-4"
+          snug && "justify-end border-transparent pt-3 lg:border-border pb-[max(env(safe-area-inset-bottom),1rem)] sm:pb-6 lg:justify-between lg:pt-4 lg:pb-24 xl:pb-5 short:pt-3 short:xl:pb-4"
         )}
       >
       <span className={cn("flex items-center gap-4", snug && "hidden lg:flex")}>
