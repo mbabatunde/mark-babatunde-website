@@ -74,7 +74,7 @@ export function AskMark() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8, transition: { duration: 0.12 } }}
-            className="press fixed bottom-[max(env(safe-area-inset-bottom),1rem)] left-4 z-40 flex h-11 items-center gap-2 rounded-full border border-border bg-popover/90 pr-4 pl-3.5 text-sm shadow-float backdrop-blur-md hover:bg-secondary sm:bottom-6 sm:left-6"
+            className="press fixed bottom-[max(env(safe-area-inset-bottom),1rem)] left-4 z-40 flex h-11 items-center gap-2 rounded-full border border-border bg-popover pr-4 pl-3.5 text-sm shadow-float hover:bg-secondary sm:bottom-6 sm:left-6"
           >
             <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
             Ask Mark

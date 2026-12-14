@@ -66,6 +66,9 @@ function Slide({
   const zIndex = useTransform(offset, (o) => 100 - Math.round(Math.abs(o) * 10))
   const opacity = useTransform(offset, (o) => clamp(REACH + 0.5 - Math.abs(o), 0, 1))
   const shade = useTransform(offset, (o) => Math.min(Math.abs(o), 2) * 0.22)
+  // Past the reach a slide is fully transparent: take it out of rendering
+  // altogether, so it costs no style work, layer or reflection each frame.
+  const display = useTransform(offset, (o) => (Math.abs(o) >= REACH + 0.5 ? "none" : "block"))
 
   // Load a photo once it comes near, then keep it.
   const near = Math.abs(index - current) <= REACH
@@ -95,7 +98,7 @@ function Slide({
       aria-hidden={!isCurrent}
       aria-label={isCurrent ? `Open ${photoLabel(photo)}` : undefined}
       onClick={() => onSelect(index)}
-      style={{ x, rotateY, scale, zIndex, opacity, width: w, height: h, marginLeft: -w / 2, top: 12 + (height - h) / 2 }}
+      style={{ x, rotateY, scale, zIndex, opacity, display, width: w, height: h, marginLeft: -w / 2, top: 12 + (height - h) / 2 }}
       className="photo-reflect absolute left-1/2 overflow-hidden rounded-xl bg-muted shadow-float will-change-transform"
     >
       {seen && (

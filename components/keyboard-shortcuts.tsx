@@ -282,7 +282,7 @@ function SectionHint({ show, pressed }: { show: boolean; pressed: string | null 
           initial={{ opacity: 0, y: 8, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 4, scale: 0.99, transition: { duration: 0.12 } }}
-          className="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-border bg-popover/95 px-3 py-2.5 shadow-float backdrop-blur-md"
+          className="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-border bg-popover px-3 py-2.5 shadow-float"
         >
           <p className="sr-only">Go to a section: press its letter.</p>
           <ul className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground" aria-hidden="true">
