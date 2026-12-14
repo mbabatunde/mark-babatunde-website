@@ -61,7 +61,7 @@ export function AppleMusicConnect({ developerToken }: { developerToken: string }
         {ready ? "Connect Apple Music" : "Loading MusicKit…"}
       </button>
 
-      {error && <p className="text-sm text-destructive-foreground">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       {userToken && (
         <div className="space-y-2">

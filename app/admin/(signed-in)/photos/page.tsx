@@ -106,9 +106,10 @@ export default function AdminPhotosPage() {
           <h2 className="mb-4 font-medium text-foreground">Upload New Photo</h2>
           <FieldGroup>
             <Field>
-              <FieldLabel>Photo</FieldLabel>
+              <FieldLabel htmlFor="photo-file">Photo</FieldLabel>
               <div className="flex items-center gap-4">
                 <Input
+                  id="photo-file"
                   type="file"
                   accept="image/*"
                   onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
@@ -117,16 +118,18 @@ export default function AdminPhotosPage() {
               </div>
             </Field>
             <Field>
-              <FieldLabel>Caption (optional)</FieldLabel>
+              <FieldLabel htmlFor="photo-caption">Caption (optional)</FieldLabel>
               <Input
+                id="photo-caption"
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="A beautiful sunset…"
               />
             </Field>
             <Field>
-              <FieldLabel>Date Taken (optional)</FieldLabel>
+              <FieldLabel htmlFor="photo-date">Date taken (optional)</FieldLabel>
               <Input
+                id="photo-date"
                 type="date"
                 value={takenAt}
                 onChange={(e) => setTakenAt(e.target.value)}
@@ -134,7 +137,7 @@ export default function AdminPhotosPage() {
             </Field>
           </FieldGroup>
 
-          {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+          {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
 
           <div className="mt-4 flex gap-3">
             <Button type="submit" disabled={uploading || !selectedFile}>
@@ -167,7 +170,7 @@ export default function AdminPhotosPage() {
                 type="button"
                 aria-label={photo.caption ? `Delete photo: ${photo.caption}` : "Delete photo"}
                 onClick={() => handleDelete(photo)}
-                className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
               >
                 <Trash2 className="h-4 w-4 text-destructive" />
               </button>

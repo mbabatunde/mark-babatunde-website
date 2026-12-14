@@ -50,8 +50,8 @@
   --ring: light-dark(#151514, #f1eadf);
   /* The dim layer behind dialogs and menus. */
   --scrim: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
-  --success: light-dark(oklch(0.52 0.13 150), oklch(0.78 0.13 150));
-  --warning: light-dark(oklch(0.58 0.13 75), oklch(0.82 0.13 85));
+  --success: light-dark(oklch(0.49 0.13 150), oklch(0.78 0.13 150));
+  --warning: light-dark(oklch(0.51 0.13 75), oklch(0.82 0.13 85));
   --signal: light-dark(#ff5a26, #ff6a3d);
   --chart-1: light-dark(#ff5a26, #ff6a3d);
   --chart-2: light-dark(#151514, #f1eadf);

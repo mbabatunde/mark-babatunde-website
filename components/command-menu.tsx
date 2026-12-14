@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { openAskMark } from "@/components/ask-mark"
 import { BrandIcon } from "@/components/brand-icon"
 import { openShortcuts } from "@/components/keyboard-shortcuts"
+import { useReturnFocus } from "@/hooks/use-return-focus"
 import { isCurrent } from "@/lib/nav"
 import { SECTION_SHORTCUTS } from "@/lib/shortcuts"
 import { PROJECTS } from "@/lib/projects"
@@ -65,6 +66,7 @@ function useVisibleViewport(active: boolean) {
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
+  const { remember, onCloseAutoFocus } = useReturnFocus()
   const router = useRouter()
   const pathname = usePathname()
   const { resolvedTheme, setTheme } = useTheme()
@@ -109,10 +111,12 @@ export function CommandMenu() {
           // On touch, open on the list instead of the keyboard: every section
           // stays in view, and tapping the field brings the keyboard up.
           onOpenAutoFocus={(event) => {
+            remember()
             if (!matchMedia(TOUCH).matches) return
             event.preventDefault()
             ;(event.currentTarget as HTMLElement | null)?.focus()
           }}
+          onCloseAutoFocus={onCloseAutoFocus}
           style={
             area
               ? ({ "--palette-top": `${area.top}px`, "--palette-height": `${area.height}px` } as React.CSSProperties)

@@ -8,6 +8,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { X } from "lucide-react"
 import { openCommandMenu } from "@/components/command-menu"
 import { Kbd } from "@/components/ui/kbd"
+import { useReturnFocus } from "@/hooks/use-return-focus"
 import { SECTION_SHORTCUTS, isTyping, parentPath } from "@/lib/shortcuts"
 import { cn } from "@/lib/utils"
 
@@ -182,6 +183,7 @@ function ShortcutList({
 }) {
   // Only rendered once the list opens, so the server never needs to guess.
   const mac = useSyncExternalStore(noop, isMac, () => true)
+  const { remember, onCloseAutoFocus } = useReturnFocus()
   const heading = "px-3 pb-1.5 text-xs font-medium text-muted-foreground"
   const then = <span className="px-0.5 text-xs text-muted-foreground">then</span>
 
@@ -194,9 +196,11 @@ function ShortcutList({
           // Focus the panel, not its close button: it's opened from the
           // keyboard, so a ring on the button would be the first thing seen.
           onOpenAutoFocus={(event) => {
+            remember()
             event.preventDefault()
             ;(event.currentTarget as HTMLElement | null)?.focus()
           }}
+          onCloseAutoFocus={onCloseAutoFocus}
           className="palette fixed inset-x-2 top-1/2 z-50 flex max-h-[calc(100dvh-1rem)] -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay outline-none sm:inset-x-auto sm:left-1/2 sm:w-[40rem] sm:-translate-x-1/2"
         >
           <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border py-2 pr-2 pl-5">

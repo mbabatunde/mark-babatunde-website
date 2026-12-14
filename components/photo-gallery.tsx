@@ -6,6 +6,7 @@ import { GalleryHorizontal, LayoutGrid } from "lucide-react"
 import { PhotoCarousel } from "@/components/photo-carousel"
 import { PhotoGrid } from "@/components/photo-grid"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { useReturnFocus } from "@/hooks/use-return-focus"
 import { formatDate } from "@/lib/dates"
 import type { SizedPhoto } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -29,6 +30,7 @@ export function PhotoGalleryFromUrl({ photos }: { photos: SizedPhoto[] }) {
 
 export function PhotoGallery({ photos, view }: { photos: SizedPhoto[]; view: PhotoView }) {
   const [open, setOpen] = useState<SizedPhoto | null>(null)
+  const { remember, onCloseAutoFocus } = useReturnFocus()
 
   function choose(next: PhotoView) {
     const url = new URL(window.location.href)
@@ -67,7 +69,10 @@ export function PhotoGallery({ photos, view }: { photos: SizedPhoto[]; view: Pho
       )}
 
       <Dialog open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
-        <DialogContent className="max-w-[min(92vw,64rem)] gap-3 border-0 bg-transparent p-0 shadow-none sm:max-w-[min(92vw,64rem)] [&>button]:text-white">
+        <DialogContent
+          onOpenAutoFocus={remember}
+          onCloseAutoFocus={onCloseAutoFocus}
+          className="max-w-[min(92vw,64rem)] gap-3 border-0 bg-transparent p-0 shadow-none sm:max-w-[min(92vw,64rem)] [&>button]:text-white">
           {open && (
             <>
               <DialogTitle className="sr-only">{photoLabel(open)}</DialogTitle>

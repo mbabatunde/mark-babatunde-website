@@ -110,7 +110,7 @@ export function AskMark() {
                   onInteractOutside={(event) => event.preventDefault()}
                   onCloseAutoFocus={restoreFocus}
                 >
-                  <motion.aside
+                  <motion.div
                     initial={{ opacity: 0, x: -24 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}
@@ -118,7 +118,7 @@ export function AskMark() {
                   >
                     <Header onClose={() => setOpen(false)} onReset={reset} canReset={messages.length > 0} Title={Dialog.Title} />
                     {thread}
-                  </motion.aside>
+                  </motion.div>
                 </Dialog.Content>
               </Dialog.Portal>
             )}

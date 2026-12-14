@@ -140,8 +140,9 @@ export function PostEditor({ post }: { post?: Post }) {
       <form onSubmit={handleSubmit} className="space-y-6">
         <FieldGroup>
           <Field>
-            <FieldLabel>Title</FieldLabel>
+            <FieldLabel htmlFor="post-title">Title</FieldLabel>
             <Input
+              id="post-title"
               value={title}
               onChange={(event) => handleTitleChange(event.target.value)}
               required
@@ -149,8 +150,9 @@ export function PostEditor({ post }: { post?: Post }) {
             />
           </Field>
           <Field>
-            <FieldLabel>URL</FieldLabel>
+            <FieldLabel htmlFor="post-slug">URL</FieldLabel>
             <Input
+              id="post-slug"
               value={slug}
               onChange={(event) => setSlug(event.target.value)}
               required
@@ -158,8 +160,9 @@ export function PostEditor({ post }: { post?: Post }) {
             />
           </Field>
           <Field>
-            <FieldLabel>Short introduction</FieldLabel>
+            <FieldLabel htmlFor="post-excerpt">Short introduction</FieldLabel>
             <Textarea
+              id="post-excerpt"
               value={excerpt}
               onChange={(event) => setExcerpt(event.target.value)}
               placeholder="A sentence or two to introduce the post."

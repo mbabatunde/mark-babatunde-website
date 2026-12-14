@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main id="content" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm">
         <h1 className="mb-8 text-center text-2xl font-semibold text-foreground">
           Admin Login
@@ -50,8 +50,9 @@ export default function AdminLoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <FieldGroup>
             <Field>
-              <FieldLabel>Email</FieldLabel>
+              <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
+                id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -60,8 +61,9 @@ export default function AdminLoginPage() {
               />
             </Field>
             <Field>
-              <FieldLabel>Password</FieldLabel>
+              <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input
+                id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -72,7 +74,7 @@ export default function AdminLoginPage() {
           </FieldGroup>
 
           {error && (
-            <p className="text-sm text-destructive">{error}</p>
+            <p role="alert" className="text-sm text-destructive">{error}</p>
           )}
 
           <Button type="submit" className="w-full" disabled={loading}>
@@ -80,6 +82,6 @@ export default function AdminLoginPage() {
           </Button>
         </form>
       </div>
-    </div>
+    </main>
   )
 }
