@@ -86,7 +86,6 @@ export default async function HomePage() {
           links beside it, then Projects, Writing and Lately in three columns. */}
       <div className="pt-4 pb-12 phone-short:pb-8 phone-tiny:pt-2 phone-tiny:pb-5 sm:pt-12 sm:pb-12 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-6 lg:pb-24 short:pt-0 short:pb-16">
         <div>
-          <p className="font-mono text-xs text-muted-foreground">Atlanta, GA · Building for the web</p>
           <WavingName name="Mark Babatunde" />
           <p className="mt-3 max-w-lg text-md text-pretty text-foreground/80 sm:mt-5 sm:text-lg lg:mt-8 short:mt-6">
             Design Engineer. I make things for the web and write about the details that make software
