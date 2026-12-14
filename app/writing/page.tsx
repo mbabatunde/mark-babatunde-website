@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/metadata"
 import { formatDate, groupByYearMonth } from "@/lib/dates"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Month, Note, Row, Rows, Section, Sections } from "@/components/section"
@@ -7,10 +8,11 @@ import { getAllPosts } from "@/lib/all-posts"
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Writing",
   description: "Notes and ideas on software, design, and the web.",
-}
+  path: "/writing",
+})
 
 export default async function WritingPage() {
   const posts = await getAllPosts()

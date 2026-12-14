@@ -2,6 +2,7 @@ import { PageWrapper } from "@/components/page-wrapper"
 import { formatDate } from "@/lib/dates"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/metadata"
 import { BackLink } from "@/components/back-link"
 import { BrandIcon } from "@/components/brand-icon"
 import { StarRating } from "@/components/star-rating"
@@ -24,13 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const album = getAlbum(id)
 
   if (!album) {
-    return { title: "Album Not Found" }
+    return { title: "Album not found" }
   }
 
-  return {
+  return pageMetadata({
     title: `${album.title} by ${album.artist}`,
-    description: `Listen to ${album.title} by ${album.artist}`,
-  }
+    description: `${album.title} by ${album.artist}, from my album log, with links to listen on each streaming service.`,
+    path: `/music/${id}`,
+    openGraph: { type: "music.album" },
+  })
 }
 
 /** The album's app icons, all the same size, each naming its app on hover. */

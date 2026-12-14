@@ -1,14 +1,16 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/metadata"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Month, Note, Row, Rows, Section, Sections } from "@/components/section"
 import { StarRating } from "@/components/star-rating"
 import { bookDate, getBooks, type Book } from "@/lib/books"
 import { groupByYearMonth } from "@/lib/dates"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Books",
   description: "Books I’m reading and have read throughout the year.",
-}
+  path: "/books",
+})
 
 const STATUS: Record<Book["status"], string> = {
   reading: "Reading",

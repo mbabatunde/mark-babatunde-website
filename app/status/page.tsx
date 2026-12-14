@@ -1,4 +1,5 @@
-import { Metadata } from "next"
+import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/metadata"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
@@ -9,10 +10,11 @@ import { createPublicClient } from "@/lib/supabase/public"
 import { SiteFooter } from "@/components/site-footer"
 import { StatusTimestamp } from "@/components/status-timestamp"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Status",
-  description: "System status and health metrics for Mark Babatunde's website",
-}
+  description: "System status and health metrics for Mark Babatunde’s website.",
+  path: "/status",
+})
 
 export const revalidate = 60 // Revalidate every 60 seconds
 

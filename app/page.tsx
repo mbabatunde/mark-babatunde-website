@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { getLastPlayedSong } from "@/lib/apple-music"
@@ -5,6 +6,7 @@ import { getAllPosts } from "@/lib/all-posts"
 import { getAlbums } from "@/lib/albums"
 import { getCurrentBook } from "@/lib/books"
 import { PROJECTS } from "@/lib/projects"
+import { SITE_DESCRIPTION, pageMetadata } from "@/lib/metadata"
 import { SOCIAL_LINKS } from "@/lib/social"
 import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
@@ -14,6 +16,8 @@ import { WavingName } from "@/components/waving-name"
 
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
+
+export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, path: "/" })
 
 const SHOWN = 2
 

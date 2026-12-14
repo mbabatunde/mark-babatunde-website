@@ -8,6 +8,7 @@ import { AskMark } from '@/components/ask-mark'
 import { CommandMenu } from '@/components/command-menu'
 import { KeyboardShortcuts } from '@/components/keyboard-shortcuts'
 import { SiteHeader } from '@/components/site-header'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/metadata'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
@@ -16,12 +17,12 @@ const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument-
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Mark Babatunde',
-    template: '%s | Mark Babatunde',
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'Writing about software, design, and the web. Based in Atlanta.',
-  metadataBase: new URL('https://markbabatunde.com'),
+  description: SITE_DESCRIPTION,
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -30,14 +31,12 @@ export const metadata: Metadata = {
     apple: '/apple-icon.png',
   },
   openGraph: {
-    title: 'Mark Babatunde',
-    description: 'Writing about software, design, and the web. Based in Atlanta.',
     type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mark Babatunde',
-    description: 'Writing about software, design, and the web. Based in Atlanta.',
   },
 }
 

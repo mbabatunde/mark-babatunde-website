@@ -5,6 +5,7 @@ import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
+import { SITE_NAME, pageMetadata } from "@/lib/metadata"
 import type { Post } from "@/lib/types"
 import { MarkdownContent } from "@/components/markdown-content"
 
@@ -64,13 +65,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost(slug)
   
   if (!post) {
-    return { title: "Post Not Found" }
+    return { title: "Post not found" }
   }
 
-  return {
+  return pageMetadata({
     title: post.title,
-    description: post.excerpt || `Read ${post.title} by Mark Babatunde`,
-  }
+    description: post.excerpt || `${post.title}, by ${SITE_NAME}.`,
+    path: `/writing/${slug}`,
+    openGraph: { type: "article", publishedTime: post.created_at, authors: [SITE_NAME] },
+  })
 }
 
 export default async function WritingPostPage({ params }: Props) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/metadata"
 import { formatDate, groupByYearMonth } from "@/lib/dates"
 import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
@@ -15,10 +16,11 @@ import { getAlbums } from "@/lib/albums"
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Music",
   description: "What I’ve been listening to on Apple Music.",
-}
+  path: "/music",
+})
 
 // Counts each value and returns the most common first.
 function tally(values: string[]) {

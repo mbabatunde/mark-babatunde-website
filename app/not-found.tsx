@@ -1,5 +1,8 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { PageWrapper } from "@/components/page-wrapper"
+
+export const metadata: Metadata = { title: "Page not found" }
 
 // Unknown addresses, and posts or albums that don't exist, land here, in the
 // site's own type and colours rather than Next.js's plain default.

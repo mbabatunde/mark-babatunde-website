@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/metadata"
 import { PageWrapper } from "@/components/page-wrapper"
 import { PhotoGallery, PhotoGalleryFromUrl } from "@/components/photo-gallery"
 import { getImageSize } from "@/lib/image-size"
@@ -9,10 +10,11 @@ import type { Photo, SizedPhoto } from "@/lib/types"
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Photos",
   description: "A collection of moments captured through my lens.",
-}
+  path: "/photos",
+})
 
 async function getPhotos(): Promise<SizedPhoto[]> {
   const supabase = createPublicClient()

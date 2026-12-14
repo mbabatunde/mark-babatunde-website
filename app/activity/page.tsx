@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/metadata"
 import { formatRelative } from "@/lib/dates"
 import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
@@ -13,10 +14,11 @@ import {
   type StravaActivity,
 } from "@/lib/strava"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Activity",
   description: "Running, cycling, and workout activities from Strava.",
-}
+  path: "/activity",
+})
 
 const ERRORS: Record<string, string> = {
   token_error: "Couldn’t connect to Strava. Please try again.",
