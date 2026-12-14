@@ -89,7 +89,7 @@ export default async function HomePage() {
           <WavingName name="Mark Babatunde" />
           <p className="mt-3 max-w-lg text-md text-pretty text-foreground/80 sm:mt-5 sm:text-lg lg:mt-8 short:mt-6">
             Design Engineer. I make things for the web and write about the details that make software
-            feel good to use.
+            feel good to use here.
           </p>
         </div>
         <ul className="hidden shrink-0 items-center gap-2 lg:flex">
