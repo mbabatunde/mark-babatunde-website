@@ -17,7 +17,7 @@ export const revalidate = 60
 
 export const metadata: Metadata = {
   title: "Music",
-  description: "What I've been listening to on Apple Music.",
+  description: "What I’ve been listening to on Apple Music.",
 }
 
 // Counts each value and returns the most common first.
@@ -114,7 +114,7 @@ export default async function MusicPage() {
       title="Music"
       description={
         <>
-          What I&apos;ve been listening to, live from{" "}
+          What I’ve been listening to, live from{" "}
           <a
             href={APPLE_MUSIC_PROFILE_URL}
             target="_blank"

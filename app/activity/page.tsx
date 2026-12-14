@@ -75,9 +75,9 @@ export default async function ActivityPage({
             {/* eslint-disable-next-line react-doctor/nextjs-no-a-element */}
             <a
               href="/api/strava/auth"
-              className="press mt-6 inline-flex min-h-9 items-center gap-2 rounded-full pointer-coarse:min-h-11 bg-[#FC4C02] px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+              className="press mt-6 inline-flex min-h-9 items-center gap-2 rounded-full pointer-coarse:min-h-11 bg-foreground px-4 py-1.5 text-sm font-medium text-background"
             >
-              <BrandIcon brand="Strava" className="size-3.5" />
+              <BrandIcon brand="Strava" colored className="size-3.5" />
               Connect with Strava
             </a>
           </div>
@@ -90,7 +90,7 @@ export default async function ActivityPage({
                     <Row
                       key={label}
                       title={label}
-                      description={`${totals.count} activities, ${formatDuration(totals.moving_time)}`}
+                      description={`${totals.count} ${totals.count === 1 ? "activity" : "activities"}, ${formatDuration(totals.moving_time)}`}
                       meta={formatDistance(totals.distance)}
                     />
                   ))}

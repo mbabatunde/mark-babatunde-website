@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react"
 import { ArrowUpRight, Plus, X } from "lucide-react"
@@ -17,7 +17,7 @@ function capitalize(text: string) {
   return text[0].toUpperCase() + text.slice(1)
 }
 
-function ProjectLogo({ project, className }: { project: Project; className?: string }) {
+export function ProjectLogo({ project, className }: { project: Project; className?: string }) {
   if (project.logo) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={project.logo} alt="" width={40} height={40} loading="lazy" className={cn("size-10 rounded-md", className)} />
@@ -57,6 +57,23 @@ export function ProjectList({
   compact?: boolean
 }) {
   const [openUrl, setOpenUrl] = useState<string | null>(null)
+  // Only the row about to open (or just closed) carries the ids it shares
+  // with its card. Shared ids animate every move, so if every row had them,
+  // filtering the list would slide each name and logo to its new place.
+  // Pressing or focusing a row arms it, a render before the click opens it,
+  // so the card has the row's position to grow from.
+  const [armedUrl, setArmedUrl] = useState<string | null>(null)
+  // Pressing anywhere else disarms it, before that press can change the list
+  // (a filter), so the row that just closed doesn't slide either. Leaving it
+  // by keyboard does the same, in onBlur below.
+  useEffect(() => {
+    if (!armedUrl || openUrl) return
+    const disarm = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest(`[data-row="${armedUrl}"]`)) setArmedUrl(null)
+    }
+    document.addEventListener("pointerdown", disarm, true)
+    return () => document.removeEventListener("pointerdown", disarm, true)
+  }, [armedUrl, openUrl])
   const open = projects.find((project) => project.url === openUrl) ?? null
   // Every row is a trigger, so return focus by hand to the one that opened.
   const opener = useRef<HTMLButtonElement | null>(null)
@@ -77,8 +94,14 @@ export function ProjectList({
                 <Dialog.Trigger asChild>
                   <button
                     type="button"
+                    onPointerDown={() => setArmedUrl(project.url)}
+                    data-row={project.url}
+                    onFocus={() => setArmedUrl(project.url)}
+                    // Focus moves into the card as it opens; only a real exit disarms.
+                    onBlur={() => openUrl !== project.url && setArmedUrl((url) => (url === project.url ? null : url))}
                     onClick={(event) => {
                       opener.current = event.currentTarget
+                      setArmedUrl(project.url)
                       setOpenUrl(project.url)
                     }}
                     className={cn(
@@ -89,12 +112,12 @@ export function ProjectList({
                     {/* While its card is open, the row keeps its place but hands its parts to the card. */}
                     {!isOpen && (
                       <motion.span
-                        layoutId={`card-${slug(project.url)}`}
+                        layoutId={armedUrl === project.url ? `card-${slug(project.url)}` : undefined}
                         style={{ borderRadius: 16 }}
                         className="absolute inset-0 transition-colors duration-200 group-hover:bg-card"
                       />
                     )}
-                    <RowBody project={project} full={full} compact={compact} shared={!isOpen} />
+                    <RowBody project={project} full={full} compact={compact} shared={!isOpen} linked={armedUrl === project.url} />
                   </button>
                 </Dialog.Trigger>
               </li>
@@ -148,22 +171,25 @@ function RowBody({
   full,
   compact,
   shared,
+  linked,
 }: {
   project: Project
   full: boolean
   compact: boolean
   shared: boolean
+  /** Carries the ids it shares with its card. */
+  linked: boolean
 }) {
   const id = slug(project.url)
   return (
     // While the card is open, the logo and name are in it, so their places
     // here stay empty; the rest fades out, and back in as the card returns.
     <span className={cn("relative flex w-full items-center gap-4", compact && "gap-3 lg:gap-4")}>
-      <motion.span layoutId={shared ? `logo-${id}` : undefined} className={cn("shrink-0", !shared && "invisible")}>
+      <motion.span layoutId={shared && linked ? `logo-${id}` : undefined} className={cn("shrink-0", !shared && "invisible")}>
         <ProjectLogo project={project} className={compact ? "size-8 rounded-sm" : undefined} />
       </motion.span>
       <span className="min-w-0 flex-1">
-        <motion.span layoutId={shared ? `name-${id}` : undefined} className={cn("block w-fit font-medium", !shared && "invisible")}>
+        <motion.span layoutId={shared && linked ? `name-${id}` : undefined} className={cn("block w-fit font-medium", !shared && "invisible")}>
           {project.name}
         </motion.span>
         <span
@@ -181,7 +207,7 @@ function RowBody({
       <span
         className={cn(
           fade,
-          "hidden shrink-0 font-mono text-xs text-muted-foreground sm:block",
+          "hidden shrink-0 text-sm text-muted-foreground sm:block",
           compact && "sm:hidden",
           !shared && "opacity-0"
         )}
@@ -248,7 +274,7 @@ function ProjectCard({ project }: { project: Project }) {
           </motion.h2>
         </Dialog.Title>
         <motion.div variants={{ shown: { transition: { staggerChildren: 0.05 } } }}>
-          <motion.p variants={detail} className="mt-1.5 font-mono text-xs break-words text-muted-foreground">
+          <motion.p variants={detail} className="mt-1.5 text-sm break-words text-muted-foreground">
             {project.kind} · {host}
           </motion.p>
           <motion.p variants={detail} className="mt-4 text-lg leading-relaxed text-pretty text-foreground/80">

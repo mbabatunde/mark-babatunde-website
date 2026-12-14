@@ -142,7 +142,7 @@ export default async function StatusPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-2xl px-5 pb-24 pt-8 sm:px-8">
+      <main id="content" className="mx-auto max-w-2xl px-5 pb-24 pt-8 sm:px-8">
       <header className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           {overallStatus === "operational" ? (
@@ -154,10 +154,10 @@ export default async function StatusPage() {
           )}
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {overallStatus === "operational"
-              ? "All Systems Operational"
+              ? "All systems operational"
               : overallStatus === "degraded"
-              ? "Partial System Outage"
-              : "Major System Outage"}
+              ? "Partial outage"
+              : "Major outage"}
           </h1>
         </div>
         <StatusTimestamp />
@@ -175,14 +175,14 @@ export default async function StatusPage() {
       <Separator className="my-8" />
 
       <section className="mb-8">
-        <h2 className="section-title mb-4">Content Statistics</h2>
+        <h2 className="section-title mb-4">Content</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Card className="border-border/50">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Blog Posts</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Posts</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold text-foreground">{contentStats.posts}</p>
+              <p className="text-2xl font-semibold tabular-nums text-foreground">{contentStats.posts}</p>
             </CardContent>
           </Card>
           <Card className="border-border/50">
@@ -190,7 +190,7 @@ export default async function StatusPage() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Photos</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold text-foreground">{contentStats.photos}</p>
+              <p className="text-2xl font-semibold tabular-nums text-foreground">{contentStats.photos}</p>
             </CardContent>
           </Card>
           <Card className="border-border/50">
@@ -198,7 +198,7 @@ export default async function StatusPage() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Books</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold text-foreground">{contentStats.books}</p>
+              <p className="text-2xl font-semibold tabular-nums text-foreground">{contentStats.books}</p>
             </CardContent>
           </Card>
           <Card className="border-border/50">
@@ -206,7 +206,7 @@ export default async function StatusPage() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Albums</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold text-foreground">{contentStats.albums}</p>
+              <p className="text-2xl font-semibold tabular-nums text-foreground">{contentStats.albums}</p>
             </CardContent>
           </Card>
         </div>
@@ -215,7 +215,7 @@ export default async function StatusPage() {
       <Separator className="my-8" />
 
       <section>
-        <h2 className="section-title mb-4">System Information</h2>
+        <h2 className="section-title mb-4">System</h2>
         <Card className="border-border/50">
           <CardContent className="pt-6">
             <div className="space-y-3">
@@ -226,7 +226,7 @@ export default async function StatusPage() {
               <Separator />
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Framework</span>
-                <span className="font-medium text-foreground">Next.js 15</span>
+                <span className="font-medium text-foreground">Next.js 16</span>
               </div>
               <Separator />
               <div className="flex justify-between text-sm">
@@ -238,19 +238,12 @@ export default async function StatusPage() {
                 <span className="text-muted-foreground">Storage</span>
                 <span className="font-medium text-foreground">Vercel Blob</span>
               </div>
-              <Separator />
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Region</span>
-                <span className="font-medium text-foreground">Edge (Global)</span>
-              </div>
             </div>
           </CardContent>
         </Card>
       </section>
     </main>
-    <div className="mx-auto max-w-2xl">
-      <SiteFooter />
-    </div>
+    <SiteFooter />
     </>
   )
 }

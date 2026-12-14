@@ -150,7 +150,7 @@ export function Note({ children }: { children: React.ReactNode }) {
 export function Month({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="not-first:mt-10">
-      <h3 className="mb-2 font-mono text-2xs tracking-wide text-muted-foreground uppercase">{label}</h3>
+      <h3 className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</h3>
       {children}
     </div>
   )

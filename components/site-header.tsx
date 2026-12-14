@@ -22,6 +22,9 @@ const HOVER = { type: "spring", bounce: 0, duration: 0.25 } as const
 // Lives in the root layout, so it stays put between pages and the
 // current-page pill can slide from one link to the next.
 export function SiteHeader() {
+  // The home page opens with the name itself, so the header leaves it out
+  // there (it keeps its place, so nothing shifts between pages).
+  const home = usePathname() === "/"
   return (
     <MotionConfig transition={SPRING} reducedMotion="user">
       {/* Named so a page change leaves it out of the cross-fade: it stays
@@ -35,7 +38,12 @@ export function SiteHeader() {
         </a>
         <Link
           href="/"
-          className="press -ml-1 inline-flex min-h-11 items-center rounded-full px-1 font-medium tracking-tight hover:opacity-70"
+          aria-hidden={home || undefined}
+          tabIndex={home ? -1 : undefined}
+          className={cn(
+            "press -ml-1 inline-flex min-h-11 items-center rounded-full px-1 font-medium tracking-tight transition-opacity duration-200 hover:opacity-70",
+            home && "pointer-events-none opacity-0"
+          )}
         >
           Mark Babatunde
         </Link>
@@ -131,7 +139,7 @@ function SearchButton() {
     >
       <Search className="size-4 md:size-3.5" strokeWidth={1.75} aria-hidden="true" />
       <span className="sr-only">Search</span>
-      <kbd className="hidden rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-2xs leading-none md:inline">
+      <kbd className="hidden rounded-md border border-border bg-background px-1.5 py-0.5 text-2xs font-medium leading-none md:inline">
         ⌘K
       </kbd>
     </button>

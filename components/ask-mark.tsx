@@ -230,7 +230,7 @@ function Thread({
       <div className="shrink-0 px-5 pt-4 pb-4">
         {remaining.length > 0 ? (
           <>
-            <p className="mb-2.5 font-mono text-2xs tracking-wide text-muted-foreground uppercase">Suggested</p>
+            <p className="mb-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">Suggested</p>
             <ul className="flex flex-wrap gap-1.5">
               {remaining.map((entry) => (
                 <li key={entry.id}>
@@ -261,7 +261,7 @@ function Thread({
             </Button>
           </div>
         )}
-        <p className="mt-4 font-mono text-2xs text-muted-foreground">Answers are written by Mark, not generated.</p>
+        <p className="mt-4 text-xs text-muted-foreground">Answers are written by Mark, not generated.</p>
       </div>
     </>
   )

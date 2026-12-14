@@ -49,7 +49,7 @@ export function PhotoGallery({ photos, view }: { photos: SizedPhoto[]; view: Pho
               aria-pressed={view === value}
               onClick={() => choose(value)}
               className={cn(
-                "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground pointer-coarse:min-h-10",
+                "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground pointer-coarse:min-h-11",
                 view === value && "bg-secondary text-foreground"
               )}
             >

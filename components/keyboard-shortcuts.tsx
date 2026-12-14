@@ -148,7 +148,7 @@ function Key({ children, lit }: { children: React.ReactNode; lit?: boolean }) {
   return (
     <Kbd
       data-lit={lit || undefined}
-      className="h-6 min-w-6 rounded-md border border-border bg-background px-1.5 font-mono text-2xs text-muted-foreground shadow-key transition-[scale,background-color,color,box-shadow] duration-150 ease-out data-lit:scale-90 data-lit:bg-foreground data-lit:text-background data-lit:shadow-none motion-reduce:transition-none"
+      className="h-6 min-w-6 rounded-md border border-border bg-background px-1.5 text-2xs font-medium text-muted-foreground shadow-key transition-[scale,background-color,color,box-shadow] duration-150 ease-out data-lit:scale-90 data-lit:bg-foreground data-lit:text-background data-lit:shadow-none motion-reduce:transition-none"
     >
       {children}
     </Kbd>

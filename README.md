@@ -17,7 +17,7 @@ as well on a phone as on a desktop.
 
 | Page | What it shows | Where the content comes from |
 | --- | --- | --- |
-| [Home](https://markbabatunde.com) | Intro, latest projects and writing, and a "Lately" grid | Everything below |
+| [Home](https://markbabatunde.com) | Name and links, the latest projects and writing, and what I'm listening to and reading | Everything below |
 | [Writing](https://markbabatunde.com/writing) | Posts, grouped by year | Markdown in `content/posts` and posts written in the admin editor |
 | [Projects](https://markbabatunde.com/projects) | Things I've built and shipped | `lib/projects.ts` |
 | [Books](https://markbabatunde.com/books) | What I'm reading and have read | `content/books.ts`, covers in `public/covers/books` |
@@ -37,8 +37,9 @@ as well on a phone as on a desktop.
 
 ## Design and interaction
 
-- **Type:** Instrument Sans for everything, Geist Mono for small labels. The
-  Open Graph image is drawn in the same face.
+- **Type:** Instrument Sans for everything: text, labels, dates and keyboard
+  keys. Geist Mono is only for code, in posts and the admin editors. The Open
+  Graph image is drawn in the same face.
 - **Favicon:** the waving hand from the homepage (👋🏾), using Noto Emoji's artwork
   (© Google, Apache License 2.0) so it looks the same on every system.
 - **Colour:** warm neutrals with one orange accent, written with

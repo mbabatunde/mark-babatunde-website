@@ -68,7 +68,7 @@ export const PROJECTS: Project[] = [
   {
     name: "Larry June Motivation",
     logo: "/logos/larry-june-motivation.svg",
-    kind: "Web",
+    kind: "Website",
     summary: "wisdom from Larry June's music",
     url: "https://larryjunemotivation.com/",
     description: "Motivational lyrics and wisdom from Larry June's music.",

@@ -87,7 +87,7 @@ export default async function WritingPostPage({ params }: Props) {
       <article className="grid gap-x-10 pt-10 sm:pt-16 md:grid-cols-[9rem_minmax(0,1fr)]">
         <aside className="mb-8 flex items-center justify-between gap-4 md:sticky md:top-8 md:mb-0 md:flex-col md:items-start md:justify-start md:gap-5 md:self-start">
           <BackLink />
-          <time dateTime={post.created_at} className="tabular font-mono text-xs text-muted-foreground">
+          <time dateTime={post.created_at} className="tabular text-sm text-muted-foreground">
             {formatDate(post.created_at, "long")}
           </time>
         </aside>

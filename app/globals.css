@@ -136,6 +136,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Keyboard keys are set in the site's own face, not the mono that
+     browsers and Tailwind give kbd. Mono is kept for code only. */
+  kbd {
+    font-family: inherit;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
