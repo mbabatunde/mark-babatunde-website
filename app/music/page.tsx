@@ -190,6 +190,7 @@ export default async function MusicPage() {
                       href={`/music/${album.slug}`}
                       title={album.title}
                       description={album.artist}
+                      image={album.cover}
                       meta={<time dateTime={album.listenedOn}>{formatDate(album.listenedOn, "dayMonth")}</time>}
                     />
                   ))}

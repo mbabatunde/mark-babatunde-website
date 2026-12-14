@@ -73,12 +73,19 @@ interface RowProps {
   href?: string | null
   /** A slim row without the description, for the one-screen home page. */
   compact?: boolean
+  /** A small picture before the text, such as an album or book cover. */
+  image?: string | null
+  /**
+   * square: cropped to a square, for album art. book: the whole cover at its
+   * own proportions, centred in a fixed slot so the titles still line up.
+   */
+  imageShape?: "square" | "book"
 }
 
 // A title with its meta on one line and the description under it.
-export function Row({ title, description, meta, href, compact = false }: RowProps) {
+export function Row({ title, description, meta, href, compact = false, image, imageShape = "square" }: RowProps) {
   const external = href ? isExternal(href) : false
-  const body = (
+  const text = (
     <>
       {/* In a narrow desktop column, the meta moves under the title so the title gets the full width. */}
       <span
@@ -117,8 +124,41 @@ export function Row({ title, description, meta, href, compact = false }: RowProp
       )}
     </>
   )
+  // The picture is decoration: the title beside it already names the row.
+  const body = image ? (
+    <span className="flex items-center gap-4">
+      {imageShape === "book" ? (
+        <span className="flex h-12 w-10 shrink-0 items-center justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt=""
+            width={32}
+            height={48}
+            loading="lazy"
+            decoding="async"
+            className="media-frame h-12 w-auto max-w-full rounded-[3px] bg-muted object-contain"
+          />
+        </span>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={image}
+          alt=""
+          width={48}
+          height={48}
+          loading="lazy"
+          decoding="async"
+          className="media-frame size-12 shrink-0 rounded-md bg-muted object-cover"
+        />
+      )}
+      <span className="min-w-0 flex-1">{text}</span>
+    </span>
+  ) : (
+    text
+  )
 
-  const padding = compact ? "py-1.5 sm:py-3 lg:py-3.5" : "py-5"
+  const padding = compact ? "py-1.5 sm:py-3 lg:py-3.5" : image ? "py-3.5" : "py-5"
   if (!href) return <li className={cn("block", padding)}>{body}</li>
   // Pressing dims the row briefly, so a tap reads as a tap.
   const className = cn("group block transition-opacity active:opacity-60", padding)

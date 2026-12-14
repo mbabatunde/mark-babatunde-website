@@ -37,7 +37,14 @@ export default function BooksPage() {
                 <Month key={month.key} label={month.label}>
                   <Rows>
                     {month.items.map((book) => (
-                      <Row key={book.slug} title={book.title} description={book.author} meta={status(book)} />
+                      <Row
+                        key={book.slug}
+                        title={book.title}
+                        description={book.author}
+                        meta={status(book)}
+                        image={book.cover}
+                        imageShape="book"
+                      />
                     ))}
                   </Rows>
                 </Month>
