@@ -8,11 +8,13 @@ import { getCurrentBook } from "@/lib/books"
 import { PROJECTS } from "@/lib/projects"
 import { SITE_DESCRIPTION, pageMetadata } from "@/lib/metadata"
 import { SOCIAL_LINKS } from "@/lib/social"
+import { cn } from "@/lib/utils"
 import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectLogo } from "@/components/project-list"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { WavingName } from "@/components/waving-name"
+import { EqualizerIcon, ReadingIcon } from "@/components/lately-icons"
 
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
@@ -59,20 +61,25 @@ function List({ title, href, items }: { title: string; href?: string; items: Ite
       <ul className="space-y-2.5 pointer-coarse:space-y-0">
         {items.map((item) => {
           const external = /^https?:\/\//.test(item.href)
+          const label = item.prefix ? <span className="truncate">{item.label}</span> : item.label
           return (
-            <li key={item.href} className="flex items-center gap-2.5">
-              {item.icon}
-              <span className="min-w-0">
-              {item.prefix && <span className="text-muted-foreground">{item.prefix} </span>}
-              {external ? (
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className={ITEM_LINK}>
-                  {item.label}
-                </a>
-              ) : (
-                <Link href={item.href} className={ITEM_LINK}>
-                  {item.label}
-                </Link>
-              )}
+            <li key={item.href} className="flex items-start gap-2.5">
+              {/* One line tall, so the icon sits beside the first line when the
+                  text wraps; a full 44px row on touch screens, like the link. */}
+              {item.icon && <span className="flex h-[1lh] shrink-0 items-center pointer-coarse:h-11">{item.icon}</span>}
+              {/* A row with a muted prefix ("Listening to …") stays on one line;
+                  a title too long for it ends in an ellipsis instead of wrapping. */}
+              <span className={item.prefix ? "flex min-w-0 items-baseline whitespace-nowrap" : "min-w-0"}>
+                {item.prefix && <span className="mr-[0.25em] shrink-0 text-muted-foreground">{item.prefix}</span>}
+                {external ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" className={item.prefix ? cn(ITEM_LINK, "min-w-0") : ITEM_LINK}>
+                    {label}
+                  </a>
+                ) : (
+                  <Link href={item.href} className={item.prefix ? cn(ITEM_LINK, "min-w-0") : ITEM_LINK}>
+                    {label}
+                  </Link>
+                )}
               </span>
             </li>
           )
@@ -88,9 +95,10 @@ export default async function HomePage() {
   const book = getCurrentBook()
 
   const lately: Item[] = []
-  if (lastPlayed) lately.push({ href: "/music", prefix: "Listening to", label: lastPlayed.name })
-  else if (album) lately.push({ href: `/music/${album.slug}`, prefix: "Listening to", label: album.title })
-  if (book) lately.push({ href: "/books", prefix: "Reading", label: book.title })
+  const listening = <EqualizerIcon />
+  if (lastPlayed) lately.push({ href: "/music", prefix: "Listening to", label: lastPlayed.name, icon: listening })
+  else if (album) lately.push({ href: `/music/${album.slug}`, prefix: "Listening to", label: album.title, icon: listening })
+  if (book) lately.push({ href: "/books", prefix: "Reading", label: book.title, icon: <ReadingIcon /> })
 
   return (
     <PageWrapper bare>
@@ -125,7 +133,7 @@ export default async function HomePage() {
           </ul>
         </div>
 
-        <div className="mt-16 grid gap-10 sm:mt-20 sm:gap-12 lg:mt-24 lg:grid-cols-3">
+        <div className="mt-16 grid gap-10 sm:mt-20 sm:gap-12 lg:mt-24 lg:grid-cols-[repeat(3,minmax(0,max-content))] lg:justify-between">
           <List
             title="Projects"
             href="/projects"
