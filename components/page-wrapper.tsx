@@ -25,7 +25,7 @@ export function PageWrapper({ title, description, children, snug = false, bare =
           COLUMN,
           "flex-1 scroll-mt-4 pb-16 outline-none sm:pb-24",
           snug && "pb-2 sm:pb-4 lg:pb-6",
-          bare && "flex flex-col pb-10 phone-short:pb-8 phone-tiny:pb-6 sm:pb-16 lg:pb-12 short:pb-8"
+          bare && "pb-20 sm:pb-24"
         )}
       >
         {title && <PageTitle title={title} description={description} />}

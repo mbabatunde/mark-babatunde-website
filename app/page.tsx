@@ -37,7 +37,7 @@ interface Item {
 function List({ title, href, items }: { title: string; href?: string; items: Item[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label={title} className="grid content-start grid-cols-[5rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4 lg:grid-cols-1 lg:gap-1">
+    <section aria-label={title} className="grid content-start gap-2 sm:gap-3 pointer-coarse:gap-0">
       <h2 className="self-start text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
         {href ? (
           // The label opens the whole section; the arrow slides on hover. On
@@ -56,7 +56,7 @@ function List({ title, href, items }: { title: string; href?: string; items: Ite
       </h2>
       {/* On touch screens each link is a full 44px row, like the site's other
           tap targets, so the rows need no gap between them. */}
-      <ul className="space-y-1.5 pointer-coarse:space-y-0">
+      <ul className="space-y-2.5 pointer-coarse:space-y-0">
         {items.map((item) => {
           const external = /^https?:\/\//.test(item.href)
           return (
@@ -95,15 +95,15 @@ export default async function HomePage() {
   return (
     <PageWrapper bare>
       {/* One size of text in two colours, a few links, and room around them.
-          On desktop the intro sits at the top and the lists at the bottom. */}
-      <div className="flex flex-1 flex-col text-base sm:text-lg">
-        <div className="pt-8 phone-short:pt-5 phone-tiny:pt-3 sm:pt-12 lg:pt-6">
+          The page scrolls when it needs to, so the spacing never squeezes. */}
+      <div className="text-base sm:text-lg">
+        <div className="pt-8 sm:pt-12 lg:pt-16">
           <WavingName
             name="Mark Babatunde"
             className="text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.035em] sm:text-[2.75rem]"
           />
           <p className="mt-2 text-xl text-muted-foreground sm:text-2xl">Design Engineer</p>
-          <ul aria-label="Find me on" className="mt-5 flex items-center gap-2 phone-short:mt-4 phone-tiny:mt-3">
+          <ul aria-label="Find me on" className="mt-6 flex items-center gap-2">
             {SOCIAL_LINKS.map((link) => (
               <li key={link.href}>
                 <Tooltip>
@@ -125,7 +125,7 @@ export default async function HomePage() {
           </ul>
         </div>
 
-        <div className="mt-10 grid gap-6 phone-short:mt-6 phone-short:gap-5 phone-tiny:mt-4 phone-tiny:gap-4 sm:mt-20 sm:gap-8 lg:mt-auto lg:grid-cols-3 lg:gap-10 lg:pt-16">
+        <div className="mt-16 grid gap-10 sm:mt-20 sm:gap-12 lg:mt-24 lg:grid-cols-3">
           <List
             title="Projects"
             href="/projects"
