@@ -7,7 +7,7 @@ interface SectionProps {
   /** Adds a "View all" link to the page the section previews. */
   href?: string
   className?: string
-  /** On desktop, put the heading above the content instead of beside it, for a section in a column. */
+  /** A tight section for the one-screen home page: the heading sits above the content, at every size. */
   compact?: boolean
   children: React.ReactNode
 }
@@ -21,7 +21,7 @@ export function Section({ title, href, className, compact = false, children }: S
       aria-labelledby={id}
       className={cn(
         "grid gap-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10",
-        compact && "lg:grid-cols-1 lg:content-start lg:gap-3",
+        compact && "content-start gap-1 md:grid-cols-1 md:gap-3",
         className
       )}
     >
@@ -30,7 +30,7 @@ export function Section({ title, href, className, compact = false, children }: S
           className={cn(
             "flex items-center justify-between gap-4 md:sticky md:top-8 md:flex-col md:items-start md:justify-start md:gap-2 md:self-start",
             // min-h-7 matches the View all link, so headings line up across columns.
-            compact && "lg:static lg:min-h-7 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
+            compact && "md:static md:min-h-7 md:flex-row md:items-center md:justify-between md:gap-4"
           )}
         >
           <h2 id={id} className="text-sm font-medium">
@@ -39,7 +39,11 @@ export function Section({ title, href, className, compact = false, children }: S
           {href && (
             <Link
               href={href}
-              className="press -mx-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground active:bg-secondary pointer-coarse:min-h-11"
+              className={cn(
+                "press -mx-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground active:bg-secondary pointer-coarse:min-h-11",
+                // Keeps the 44px tap target without making the heading taller.
+                compact && "pointer-coarse:-my-2.5"
+              )}
             >
               View all
               <ArrowRight className="nudge-x size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -67,7 +71,7 @@ interface RowProps {
   /** Right-aligned and muted: a date, a count, a duration. */
   meta?: React.ReactNode
   href?: string | null
-  /** On desktop, a tighter row without the description. */
+  /** A slim row without the description, for the one-screen home page. */
   compact?: boolean
 }
 
@@ -83,7 +87,7 @@ export function Row({ title, description, meta, href, compact = false }: RowProp
           compact && "lg:flex-col lg:items-start lg:gap-1"
         )}
       >
-        <span className={cn("min-w-0 font-medium", compact && "lg:max-w-full lg:truncate")}>
+        <span className={cn("min-w-0 font-medium", compact && "truncate")}>
           <span className={href ? "row-link" : undefined}>{title}</span>
           {external ? (
             <ArrowUpRight
@@ -109,12 +113,12 @@ export function Row({ title, description, meta, href, compact = false }: RowProp
         )}
       </span>
       {description && (
-        <span className={cn("mt-1.5 block text-sm text-muted-foreground", compact && "lg:hidden")}>{description}</span>
+        <span className={cn("mt-1.5 block text-sm text-muted-foreground", compact && "hidden")}>{description}</span>
       )}
     </>
   )
 
-  const padding = compact ? "py-5 lg:py-3.5" : "py-5"
+  const padding = compact ? "py-1.5 sm:py-3 lg:py-3.5" : "py-5"
   if (!href) return <li className={cn("block", padding)}>{body}</li>
   // Pressing dims the row briefly, so a tap reads as a tap.
   const className = cn("group block transition-opacity active:opacity-60", padding)
@@ -140,4 +144,14 @@ export function Rows({ children, className }: { children: React.ReactNode; class
 /** Muted running text, for intros and empty states. */
 export function Note({ children }: { children: React.ReactNode }) {
   return <p className="text-pretty text-muted-foreground">{children}</p>
+}
+
+/** One month inside a year's Section: a small label over its rows. */
+export function Month({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="not-first:mt-10">
+      <h3 className="mb-2 font-mono text-2xs tracking-wide text-muted-foreground uppercase">{label}</h3>
+      {children}
+    </div>
+  )
 }

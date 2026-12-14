@@ -17,30 +17,10 @@ export interface Photo {
   created_at: string
 }
 
-export interface Book {
-  id: string
-  title: string
-  author: string
-  cover_url: string | null
-  status: 'reading' | 'completed' | 'want-to-read' | 'dropped'
-  rating: number | null
-  year: number
-  notes: string | null
-  started_at: string | null
-  finished_at: string | null
-  created_at: string
-}
-
-export interface Album {
-  id: string
-  title: string
-  artist: string
-  cover_url: string | null
-  apple_music_url: string | null
-  listened_at: string
-  notes: string | null
-  rating: number | null
-  created_at: string
+/** A photo with the pixel size it shows at, so it can be laid out before it loads. */
+export interface SizedPhoto extends Photo {
+  width: number
+  height: number
 }
 
 export interface StravaToken {

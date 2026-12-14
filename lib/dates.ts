@@ -46,3 +46,33 @@ export function formatRelative(value: string | Date, now = Date.now()) {
   }
   return relative.format(0, "minute")
 }
+
+const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" })
+
+export interface MonthGroup<T> {
+  /** "2026-04", unique within the year. */
+  key: string
+  /** "April" */
+  label: string
+  items: T[]
+}
+
+/**
+ * Newest first, by year and then by month: [{ year: 2026, months: [{ label:
+ * "December", items }, …] }, …]. Items on the same day keep their order.
+ */
+export function groupByYearMonth<T>(items: T[], dateOf: (item: T) => string) {
+  const sorted = [...items].sort((a, b) => new Date(dateOf(b)).getTime() - new Date(dateOf(a)).getTime())
+  const years: { year: number; months: MonthGroup<T>[] }[] = []
+  for (const item of sorted) {
+    const date = new Date(dateOf(item))
+    const year = date.getUTCFullYear()
+    const key = `${year}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`
+    let group = years.at(-1)
+    if (group?.year !== year) years.push((group = { year, months: [] }))
+    let month = group.months.at(-1)
+    if (month?.key !== key) group.months.push((month = { key, label: monthName.format(date), items: [] }))
+    month.items.push(item)
+  }
+  return years
+}

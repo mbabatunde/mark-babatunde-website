@@ -7,8 +7,6 @@ const adminNav = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/posts", label: "Posts" },
   { href: "/admin/photos", label: "Photos" },
-  { href: "/admin/books", label: "Books" },
-  { href: "/admin/music", label: "Music" },
   { href: "/admin/apple-music", label: "Apple Music" },
 ]
 

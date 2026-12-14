@@ -83,7 +83,7 @@ export function ProjectList({
                     }}
                     className={cn(
                       "group relative flex w-full rounded-2xl px-3 py-3.5 text-left transition-opacity duration-200",
-                      compact && "lg:py-3.5"
+                      compact && "py-2 lg:py-3.5"
                     )}
                   >
                     {/* While its card is open, the row keeps its place but hands its parts to the card. */}
@@ -158,9 +158,9 @@ function RowBody({
   return (
     // While the card is open, the logo and name are in it, so their places
     // here stay empty; the rest fades out, and back in as the card returns.
-    <span className={cn("relative flex w-full items-center gap-4", compact && "lg:gap-4")}>
+    <span className={cn("relative flex w-full items-center gap-4", compact && "gap-3 lg:gap-4")}>
       <motion.span layoutId={shared ? `logo-${id}` : undefined} className={cn("shrink-0", !shared && "invisible")}>
-        <ProjectLogo project={project} className={compact ? "lg:size-8 lg:rounded-sm" : undefined} />
+        <ProjectLogo project={project} className={compact ? "size-8 rounded-sm" : undefined} />
       </motion.span>
       <span className="min-w-0 flex-1">
         <motion.span layoutId={shared ? `name-${id}` : undefined} className={cn("block w-fit font-medium", !shared && "invisible")}>
@@ -169,8 +169,9 @@ function RowBody({
         <span
           className={cn(
             fade,
-            "mt-0.5 block text-sm text-pretty text-muted-foreground",
-            compact && "lg:mt-1 lg:truncate",
+            "mt-0.5 block text-sm text-muted-foreground",
+            // text-pretty would undo truncate's single line, so it's one or the other.
+            compact ? "mt-0 truncate phone-short:hidden lg:mt-1" : "text-pretty",
             !shared && "opacity-0"
           )}
         >
@@ -181,7 +182,7 @@ function RowBody({
         className={cn(
           fade,
           "hidden shrink-0 font-mono text-xs text-muted-foreground sm:block",
-          compact && "lg:hidden",
+          compact && "sm:hidden",
           !shared && "opacity-0"
         )}
       >
@@ -190,7 +191,7 @@ function RowBody({
       <Plus
         className={cn(
           "size-4 shrink-0 text-muted-foreground transition-[rotate,opacity] duration-200 group-hover:text-foreground motion-safe:group-hover:rotate-90",
-          compact && "lg:hidden",
+          compact && "hidden",
           !shared && "opacity-0 motion-safe:rotate-45"
         )}
         strokeWidth={1.75}

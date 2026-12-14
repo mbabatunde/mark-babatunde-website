@@ -20,8 +20,8 @@ as well on a phone as on a desktop.
 | [Home](https://markbabatunde.com) | Intro, latest projects and writing, and a "Lately" grid | Everything below |
 | [Writing](https://markbabatunde.com/writing) | Posts, grouped by year | Markdown in `content/posts` and posts written in the admin editor |
 | [Projects](https://markbabatunde.com/projects) | Things I've built and shipped | `lib/projects.ts` |
-| [Books](https://markbabatunde.com/books) | What I'm reading and have read | Supabase, managed from the admin |
-| [Music](https://markbabatunde.com/music) | What I'm playing now and an album log | Apple Music, plus albums in Supabase with art from Discogs |
+| [Books](https://markbabatunde.com/books) | What I'm reading and have read | `content/books.ts`, covers in `public/covers/books` |
+| [Music](https://markbabatunde.com/music) | What I'm playing now and an album log | Apple Music, plus `content/albums.ts` with covers in `public/covers/albums` |
 | [Photos](https://markbabatunde.com/photos) | Photos I've taken, with a lightbox | Supabase and Vercel Blob |
 | [Activity](https://markbabatunde.com/activity) | Runs, rides and workouts | Strava |
 
@@ -70,22 +70,23 @@ as well on a phone as on a desktop.
   for the command menu, [Sonner](https://sonner.emilkowal.ski) for toasts
 - [Supabase](https://supabase.com) for the database and admin sign-in
 - [Vercel](https://vercel.com) for hosting, Blob storage for uploads, and Analytics
-- Apple Music (MusicKit), Strava and Discogs APIs
+- Apple Music (MusicKit) and Strava APIs
 
 ## Project layout
 
 ```text
 app/                 Routes: pages, the admin area, API routes, the OG image
-  admin/             Signed-in editor for posts, books, albums, photos and Apple Music
-  api/               Uploads, deletes, the Discogs search and the Strava OAuth flow
+  admin/             Signed-in editor for posts, photos and Apple Music
+  api/               Uploads, deletes and the Strava OAuth flow
 components/          Site components (header, sections, project list, command menu)
   ui/                shadcn/ui primitives
 content/posts/       Markdown posts
-content/albums/      Markdown album notes, synced to Discogs
+content/albums.ts    The album log on the Music page
+content/books.ts     Everything on the Books page
 lib/                 Data loaders and API clients (Supabase, Apple Music, Strava, ...)
-public/              Icons, project logos and static images
+public/              Icons, project logos, album and book covers, static images
 assets/fonts/        Font files used to draw the Open Graph image
-scripts/             SQL migrations, album sync scripts and the deploy check
+scripts/             SQL migrations and the deploy check
 proxy.ts             Refreshes the Supabase session, on /admin only
 ```
 
@@ -114,7 +115,6 @@ placeholder when they aren't.
 | `APPLE_MUSIC_TEAM_ID`, `APPLE_MUSIC_KEY_ID`, `APPLE_MUSIC_PRIVATE_KEY` | Signing MusicKit requests (server only) |
 | `APPLE_MUSIC_USER_TOKEN` | Recently played tracks; get it from `/admin/apple-music` |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | The Activity page |
-| `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | Album art and metadata |
 | `BLOB_READ_WRITE_TOKEN` | Image and GIF uploads from the admin |
 
 Never put service-role keys, database passwords or other privileged secrets
@@ -122,8 +122,24 @@ in `NEXT_PUBLIC_*` variables: those reach the browser.
 
 ### Database
 
-Create the tables (`posts`, `photos`, `books`, `albums`, `strava_tokens`) by
-running the SQL in `scripts/` against your Supabase project, in order.
+Create the tables (`posts`, `photos`, `strava_tokens`) by running the SQL in
+`scripts/` against your Supabase project, in order. The old `books` and
+`albums` tables are no longer read: books and albums live in `content/`.
+
+## Logging albums and books
+
+Albums and books are plain TypeScript lists in the repo, so they're versioned
+with the site and need no database or sign-in:
+
+1. Save the cover as a JPEG in `public/covers/albums/` or `public/covers/books/`,
+   named like the title in lower case with dashes (`a-morning-walk.jpg`).
+2. Add an entry to `content/albums.ts` or `content/books.ts`. Each file explains
+   its fields at the top; your editor autocompletes them and flags typos.
+3. For albums, paste the album's page on Spotify, Apple Music, YouTube Music
+   and SoundCloud under `links` (official releases only). Each shows as its
+   app icon under the album's title; services left out aren't shown.
+4. Commit and push. The build checks every entry and stops with a plain
+   message on a missing cover, a rating above 5 or a date that isn't real.
 
 ## Writing posts
 

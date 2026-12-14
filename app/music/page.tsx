@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
-import { formatDate } from "@/lib/dates"
+import { formatDate, groupByYearMonth } from "@/lib/dates"
 import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
-import { Row, Rows, Section, Sections } from "@/components/section"
+import { Month, Row, Rows, Section, Sections } from "@/components/section"
 import {
   APPLE_MUSIC_PROFILE_URL,
   getHeavyRotation,
@@ -10,8 +10,7 @@ import {
   getRecentlyPlayedSongs,
   type RecentSong,
 } from "@/lib/apple-music"
-import { createPublicClient } from "@/lib/supabase/public"
-import type { Album } from "@/lib/types"
+import { getAlbums } from "@/lib/albums"
 
 // Prerendered and refreshed in the background at most once a minute.
 export const revalidate = 60
@@ -19,13 +18,6 @@ export const revalidate = 60
 export const metadata: Metadata = {
   title: "Music",
   description: "What I've been listening to on Apple Music.",
-}
-
-async function getAlbumLog(): Promise<Album[]> {
-  const supabase = createPublicClient()
-  const { data, error } = await supabase.from("albums").select("*").order("listened_at", { ascending: false })
-  if (error) console.error("Could not load the album log:", error.message)
-  return data || []
 }
 
 // Counts each value and returns the most common first.
@@ -106,8 +98,8 @@ function Now({ songs }: { songs: RecentSong[] }) {
 }
 
 export default async function MusicPage() {
-  const [albums, songs, rotation, recentCollections] = await Promise.all([
-    getAlbumLog(),
+  const albums = getAlbums()
+  const [songs, rotation, recentCollections] = await Promise.all([
     getRecentlyPlayedSongs(30),
     getHeavyRotation(8),
     getRecentlyPlayedCollections(8),
@@ -185,21 +177,25 @@ export default async function MusicPage() {
           </Section>
         )}
 
-        {albums.length > 0 && (
-          <Section title="Album log">
-            <Rows>
-              {albums.map((album) => (
-                <Row
-                  key={album.id}
-                  href={`/music/${album.id}`}
-                  title={album.title}
-                  description={album.artist}
-                  meta={<time dateTime={album.listened_at}>{formatDate(album.listened_at, "monthYear")}</time>}
-                />
-              ))}
-            </Rows>
+        {groupByYearMonth(albums, (album) => album.listenedOn).map(({ year, months }) => (
+          <Section key={year} title={`Album log ${year}`}>
+            {months.map((month) => (
+              <Month key={month.key} label={month.label}>
+                <Rows>
+                  {month.items.map((album) => (
+                    <Row
+                      key={album.slug}
+                      href={`/music/${album.slug}`}
+                      title={album.title}
+                      description={album.artist}
+                      meta={<time dateTime={album.listenedOn}>{formatDate(album.listenedOn, "dayMonth")}</time>}
+                    />
+                  ))}
+                </Rows>
+              </Month>
+            ))}
           </Section>
-        )}
+        ))}
       </Sections>
     </PageWrapper>
   )

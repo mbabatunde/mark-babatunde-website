@@ -1,81 +1,55 @@
-import fs from "fs"
-import path from "path"
-import matter from "gray-matter"
+import { ALBUMS } from "@/content/albums"
+import type { Brand } from "@/components/brand-icon"
+import { slugify, checkEntries, type CalendarDate } from "@/lib/content"
 
-const albumsDirectory = path.join(process.cwd(), "content/albums")
-
-export interface MarkdownAlbum {
-  slug: string
+/** One album in content/albums.ts. Only title, artist and listenedOn are required. */
+export interface AlbumEntry {
   title: string
   artist: string
+  /** The day you listened, as "YYYY-MM-DD". */
+  listenedOn: CalendarDate
+  /** Out of 5, in steps of 0.25 (4.5, 3.75…). Leave out if not rated. */
   rating?: number
-  listenedAt?: string
+  /** A path under public/, e.g. "/covers/albums/octane.jpg". */
+  cover?: string
+  /** The album's page on each service it's on. Services left out aren't shown. */
+  links?: Partial<Record<StreamingService, string>>
   notes?: string
-  discogsId?: string
-  discogsType?: "master" | "release"
+  /** The page address, /music/<slug>. Made from the title when left out. */
+  slug?: string
 }
 
-/**
- * Get all albums from markdown files in content/albums/
- * 
- * Markdown format:
- * ---
- * title: "Album Title"
- * artist: "Artist Name"
- * rating: 4
- * listenedAt: "2026-04-24"
- * notes: "Great album!"
- * discogsId: "4142545"
- * discogsType: "master"
- * ---
- */
-export function getMarkdownAlbums(): MarkdownAlbum[] {
-  if (!fs.existsSync(albumsDirectory)) {
-    return []
-  }
+export type StreamingService = "spotify" | "appleMusic" | "youtubeMusic" | "soundcloud"
 
-  const fileNames = fs.readdirSync(albumsDirectory)
-  const albums = fileNames
-    .filter((fileName) => fileName.endsWith(".md"))
-    .map((fileName) => {
-      const slug = fileName.replace(/\.md$/, "")
-      const fullPath = path.join(albumsDirectory, fileName)
-      const fileContents = fs.readFileSync(fullPath, "utf8")
-      const { data } = matter(fileContents)
+const SERVICES: { service: StreamingService; name: string; brand: Brand }[] = [
+  { service: "spotify", name: "Spotify", brand: "Spotify" },
+  { service: "appleMusic", name: "Apple Music", brand: "AppleMusic" },
+  { service: "youtubeMusic", name: "YouTube Music", brand: "YouTubeMusic" },
+  { service: "soundcloud", name: "SoundCloud", brand: "SoundCloud" },
+]
 
-      return {
-        slug,
-        title: data.title || slug,
-        artist: data.artist || "Unknown Artist",
-        rating: data.rating,
-        listenedAt: data.listenedAt,
-        notes: data.notes,
-        discogsId: data.discogsId,
-        discogsType: data.discogsType || "master",
-      } as MarkdownAlbum
-    })
+/** The services an album is on, in a fixed order, with its page on each. */
+export function listenLinks(album: AlbumEntry) {
+  return SERVICES.flatMap(({ service, name, brand }) => {
+    const url = album.links?.[service]
+    return url ? [{ service, name, brand, url }] : []
+  })
+}
 
+export interface Album extends AlbumEntry {
+  slug: string
+}
+
+const albums: Album[] = checkEntries(
+  "content/albums.ts",
+  ALBUMS.map((album) => ({ ...album, slug: album.slug ?? slugify(album.title) }))
+).sort((a, b) => b.listenedOn.localeCompare(a.listenedOn))
+
+/** Every logged album, most recently listened first. */
+export function getAlbums(): Album[] {
   return albums
 }
 
-export function getMarkdownAlbumBySlug(slug: string): MarkdownAlbum | null {
-  const fullPath = path.join(albumsDirectory, `${slug}.md`)
-  
-  if (!fs.existsSync(fullPath)) {
-    return null
-  }
-
-  const fileContents = fs.readFileSync(fullPath, "utf8")
-  const { data } = matter(fileContents)
-
-  return {
-    slug,
-    title: data.title || slug,
-    artist: data.artist || "Unknown Artist",
-    rating: data.rating,
-    listenedAt: data.listenedAt,
-    notes: data.notes,
-    discogsId: data.discogsId,
-    discogsType: data.discogsType || "master",
-  }
+export function getAlbum(slug: string): Album | null {
+  return albums.find((album) => album.slug === slug) ?? null
 }

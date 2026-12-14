@@ -1,65 +1,45 @@
 import type { Metadata } from "next"
 import { PageWrapper } from "@/components/page-wrapper"
-import { Note, Row, Rows, Section, Sections } from "@/components/section"
-import { createPublicClient } from "@/lib/supabase/public"
-import type { Book } from "@/lib/types"
-
-// Prerendered and refreshed in the background at most once a minute.
-export const revalidate = 60
+import { Month, Note, Row, Rows, Section, Sections } from "@/components/section"
+import { StarRating } from "@/components/star-rating"
+import { bookDate, getBooks, type Book } from "@/lib/books"
+import { groupByYearMonth } from "@/lib/dates"
 
 export const metadata: Metadata = {
   title: "Books",
-  description: "Books I'm reading and have read throughout the year.",
+  description: "Books I’m reading and have read throughout the year.",
 }
 
-async function getBooks(): Promise<Book[]> {
-  const supabase = createPublicClient()
-  const { data, error } = await supabase.from("books").select("*").order("created_at", { ascending: false })
-  if (error) console.error("Could not load books:", error.message)
-  return data || []
+const STATUS: Record<Book["status"], string> = {
+  reading: "Reading",
+  finished: "Finished",
+  "want-to-read": "Up next",
+  dropped: "Dropped",
 }
 
-function BookRows({ books, meta }: { books: Book[]; meta: (book: Book) => React.ReactNode }) {
-  return (
-    <Rows>
-      {books.map((book) => (
-        <Row key={book.id} title={book.title} description={book.author} meta={meta(book)} />
-      ))}
-    </Rows>
-  )
+function status(book: Book) {
+  if (book.status === "finished" && book.rating !== undefined) return <StarRating rating={book.rating} />
+  return STATUS[book.status]
 }
 
-const rating = (book: Book) => (book.rating !== null ? `${book.rating}/5` : null)
-
-export default async function BooksPage() {
-  const books = await getBooks()
-  const currentYear = new Date().getFullYear()
-
-  const groups = [
-    { title: "Reading", books: books.filter((b) => b.status === "reading"), meta: () => "Now" },
-    {
-      title: String(currentYear),
-      books: books.filter((b) => b.status === "completed" && b.year === currentYear),
-      meta: rating,
-    },
-    {
-      title: "Earlier",
-      books: books
-        .filter((b) => b.status === "completed" && b.year < currentYear)
-        .sort((a, b) => b.year - a.year),
-      meta: (book: Book) => [book.year, rating(book)].filter(Boolean).join(" · "),
-    },
-    { title: "Up next", books: books.filter((b) => b.status === "want-to-read"), meta: () => null },
-    { title: "Dropped", books: books.filter((b) => b.status === "dropped"), meta: () => null },
-  ].filter((group) => group.books.length > 0)
+export default function BooksPage() {
+  const years = groupByYearMonth(getBooks(), bookDate)
 
   return (
-    <PageWrapper title="Books" description="What I'm reading, and what I've read, year by year.">
+    <PageWrapper title="Books" description="What I’m reading, and what I’ve read, month by month.">
       <Sections>
-        {groups.length > 0 ? (
-          groups.map((group) => (
-            <Section key={group.title} title={group.title}>
-              <BookRows books={group.books} meta={group.meta} />
+        {years.length > 0 ? (
+          years.map(({ year, months }) => (
+            <Section key={year} title={String(year)}>
+              {months.map((month) => (
+                <Month key={month.key} label={month.label}>
+                  <Rows>
+                    {month.items.map((book) => (
+                      <Row key={book.slug} title={book.title} description={book.author} meta={status(book)} />
+                    ))}
+                  </Rows>
+                </Month>
+              ))}
             </Section>
           ))
         ) : (

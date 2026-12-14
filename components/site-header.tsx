@@ -28,7 +28,7 @@ export function SiteHeader() {
           perfectly still, and the current-page pill slides on its own. */}
       <header
         style={{ viewTransitionName: "site-header" }}
-        className={cn(COLUMN, "flex items-center justify-between gap-6 py-5 sm:py-7 short:py-4")}
+        className={cn(COLUMN, "flex items-center justify-between gap-6 py-3 sm:py-7 short:py-4")}
       >
         <a href="#content" className="skip-link">
           Skip to content

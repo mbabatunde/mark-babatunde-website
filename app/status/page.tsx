@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { CheckCircle2, AlertCircle, Database, Globe, Server, Zap } from "lucide-react"
+import { getAlbums } from "@/lib/albums"
+import { getBooks } from "@/lib/books"
 import { createPublicClient } from "@/lib/supabase/public"
 import { SiteFooter } from "@/components/site-footer"
 import { StatusTimestamp } from "@/components/status-timestamp"
@@ -42,21 +44,19 @@ async function getContentStats() {
   try {
     const supabase = createPublicClient()
     
-    const [postsResult, photosResult, booksResult, albumsResult] = await Promise.all([
+    const [postsResult, photosResult] = await Promise.all([
       supabase.from("posts").select("id", { count: "exact", head: true }),
       supabase.from("photos").select("id", { count: "exact", head: true }),
-      supabase.from("books").select("id", { count: "exact", head: true }),
-      supabase.from("albums").select("id", { count: "exact", head: true }),
     ])
     
     return {
       posts: postsResult.count ?? 0,
       photos: photosResult.count ?? 0,
-      books: booksResult.count ?? 0,
-      albums: albumsResult.count ?? 0,
+      books: getBooks().length,
+      albums: getAlbums().length,
     }
   } catch {
-    return { posts: 0, photos: 0, books: 0, albums: 0 }
+    return { posts: 0, photos: 0, books: getBooks().length, albums: getAlbums().length }
   }
 }
 

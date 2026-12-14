@@ -62,7 +62,7 @@ export function WavingName({ name }: { name: string }) {
     // The heading's name is the plain text, so screen readers don't spell it
     // letter by letter. The hand sits in the first word's no-wrap span so it
     // never ends up on a line of its own.
-    <h1 aria-label={name} className="mt-5 text-display font-semibold lg:mt-8 short:mt-5">
+    <h1 aria-label={name} className="mt-2 text-display font-semibold sm:mt-5 lg:mt-8 short:mt-5">
       {words.map((word, w) => (
         <Fragment key={word}>
           {w > 0 && " "}
@@ -104,7 +104,7 @@ function Hand({
       aria-label="Wave hello"
       // The emoji is set at the heading's own size, nudged 0.06em down so it is
       // centred on the capitals. The ::after widens the tap area a little.
-      className="relative top-[0.06em] mr-[0.32em] inline-block cursor-pointer leading-[inherit] select-none transition-[scale] duration-150 ease-out after:absolute after:-inset-1 active:scale-[0.94] [-webkit-tap-highlight-color:transparent]"
+      className="relative top-[0.06em] mr-[0.32em] inline-block cursor-pointer leading-[inherit] select-none transition-[scale] duration-150 ease-out after:absolute after:-inset-2 active:scale-[0.94] [-webkit-tap-highlight-color:transparent]"
     >
       <span
         ref={ref}

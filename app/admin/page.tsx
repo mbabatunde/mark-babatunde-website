@@ -1,22 +1,18 @@
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
-import { FileText, Image, BookOpen, Music } from "lucide-react"
+import { FileText, Image } from "lucide-react"
 
 async function getCounts() {
   const supabase = await createClient()
   
-  const [posts, photos, books, albums] = await Promise.all([
+  const [posts, photos] = await Promise.all([
     supabase.from("posts").select("id", { count: "exact", head: true }),
     supabase.from("photos").select("id", { count: "exact", head: true }),
-    supabase.from("books").select("id", { count: "exact", head: true }),
-    supabase.from("albums").select("id", { count: "exact", head: true }),
   ])
 
   return {
     posts: posts.count || 0,
     photos: photos.count || 0,
-    books: books.count || 0,
-    albums: albums.count || 0,
   }
 }
 
@@ -37,20 +33,6 @@ export default async function AdminDashboard() {
       href: "/admin/photos",
       icon: Image,
       description: "Upload and manage photos",
-    },
-    {
-      title: "Books",
-      count: counts.books,
-      href: "/admin/books",
-      icon: BookOpen,
-      description: "Track your reading",
-    },
-    {
-      title: "Music",
-      count: counts.albums,
-      href: "/admin/music",
-      icon: Music,
-      description: "Add albums you listen to",
     },
   ]
 

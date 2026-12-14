@@ -30,7 +30,26 @@ const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userA
  * list, G then a letter for a section, [ to go back, / to search, T for the
  * theme. Letters typed into a field stay text.
  */
+/** Marks the page as keyboard-driven while keys move focus, so focus rings show only then. */
+function useKeyboardMode() {
+  useEffect(() => {
+    const root = document.documentElement
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (/^(Tab|Arrow|Enter$| $|Escape$|Home$|End$|Page)/.test(event.key)) root.dataset.keyboard = ""
+    }
+    const onPointer = () => delete root.dataset.keyboard
+    window.addEventListener("keydown", onKey, true)
+    window.addEventListener("pointerdown", onPointer, true)
+    return () => {
+      window.removeEventListener("keydown", onKey, true)
+      window.removeEventListener("pointerdown", onPointer, true)
+    }
+  }, [])
+}
+
 export function KeyboardShortcuts() {
+  useKeyboardMode()
   const router = useRouter()
   const pathname = usePathname()
   const { resolvedTheme, setTheme } = useTheme()

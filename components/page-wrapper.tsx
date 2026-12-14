@@ -8,7 +8,7 @@ interface PageWrapperProps {
   title?: string
   description?: React.ReactNode
   children: React.ReactNode
-  /** Trims the bottom spacing on desktop, for a page laid out to fit one screen. */
+  /** Trims the bottom spacing on phones and desktop, for a page laid out to fit one screen. */
   snug?: boolean
 }
 
@@ -19,7 +19,7 @@ export function PageWrapper({ title, description, children, snug = false }: Page
       <main
         id="content"
         tabIndex={-1}
-        className={cn(COLUMN, "flex-1 scroll-mt-4 pb-24 outline-none sm:pb-32", snug && "lg:pb-6")}
+        className={cn(COLUMN, "flex-1 scroll-mt-4 pb-24 outline-none sm:pb-32", snug && "pb-2 sm:pb-4 lg:pb-6")}
       >
         {title && <PageTitle title={title} description={description} />}
         {children}

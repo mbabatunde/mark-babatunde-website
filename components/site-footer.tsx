@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 
 // The bottom padding leaves room for the floating Ask Mark button. A snug
 // footer drops most of it on wide screens, where the column starts clear of
+// the button, and on phones and tablets is just the social links, level with
 // the button.
 export function SiteFooter({ snug = false }: { snug?: boolean }) {
   return (
@@ -13,10 +14,10 @@ export function SiteFooter({ snug = false }: { snug?: boolean }) {
       <div
         className={cn(
           "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-8 pb-24",
-          snug && "lg:pt-4 xl:pb-5 short:pt-3 short:xl:pb-4"
+          snug && "justify-end pt-3 pb-[max(env(safe-area-inset-bottom),1rem)] sm:pb-6 lg:justify-between lg:pt-4 lg:pb-24 xl:pb-5 short:pt-3 short:xl:pb-4"
         )}
       >
-      <span className="flex items-center gap-4">
+      <span className={cn("flex items-center gap-4", snug && "hidden lg:flex")}>
         <span>&copy; {new Date().getFullYear()} Mark Babatunde &middot; Atlanta, GA</span>
         <ShortcutsButton />
       </span>

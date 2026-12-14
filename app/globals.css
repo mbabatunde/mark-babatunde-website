@@ -5,6 +5,9 @@
 /* A desktop browser window that is short, like a 1366x768 laptop once the
    browser's own bars are taken off. The home page tightens to still fit. */
 @custom-variant short (@media (min-width: 64rem) and (max-height: 46rem));
+/* A phone with a short window, like a 375x667 iPhone once Safari's bars are
+   taken off. The home page drops a few details to still fit. */
+@custom-variant phone-short (@media (width < 40rem) and (height < 700px));
 
 /* Hover styles only for a precise pointer that can hover, so a tap on a phone
    never leaves one stuck on (some Android screens claim hover). */
@@ -41,7 +44,8 @@
   --destructive-foreground: light-dark(oklch(0.55 0.2 27), oklch(0.8 0.1 27));
   --border: light-dark(#e9ddca, #2d261f);
   --input: light-dark(#ddd0bd, #3a3128);
-  --ring: light-dark(#ff5a26, #ff6a3d);
+  /* Focus rings are neutral: orange stays for shapes and markers. */
+  --ring: light-dark(#151514, #f1eadf);
   /* The dim layer behind dialogs and menus. */
   --scrim: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
   --success: light-dark(oklch(0.52 0.13 150), oklch(0.78 0.13 150));
@@ -60,7 +64,7 @@
   --sidebar-accent: light-dark(#f5eadb, #231d17);
   --sidebar-accent-foreground: light-dark(#151514, #f1eadf);
   --sidebar-border: light-dark(#e9ddca, #2d261f);
-  --sidebar-ring: light-dark(#ff5a26, #ff6a3d);
+  --sidebar-ring: light-dark(#151514, #f1eadf);
 }
 
 :root.light {
@@ -178,6 +182,14 @@ body {
   letter-spacing: -0.035em;
 }
 
+/* On phones the name stays on one line: about nine of its letters fit the
+   column width. */
+@media (max-width: 40rem) {
+  .text-display {
+    font-size: min(2.5rem, calc((100vw - 3rem) / 9));
+  }
+}
+
 .text-title {
   font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
   line-height: 1.1;
@@ -260,16 +272,6 @@ body {
   transform: translateY(0) scale(0.985);
 }
 
-/* On desktop the home page's Lately cards lie flat, like the rows beside them. */
-@media (min-width: 64rem) {
-  .tile-flat,
-  .tile-flat:hover,
-  .tile-flat:active {
-    border-color: transparent;
-    background-color: transparent;
-  }
-}
-
 /* An arrow or icon that leans in the direction it leads on hover. */
 .nudge-x,
 .nudge-xy,
@@ -339,6 +341,20 @@ body {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Focus rings are for keyboard use only. Browsers also show them after some
+   clicks (a closing dialog hands focus back to its button), so until a key
+   like Tab is pressed (html[data-keyboard], set in keyboard-shortcuts.tsx)
+   no ring, outline or ring-coloured border appears. */
+html:not([data-keyboard]) {
+  --ring: var(--input);
+}
+
+html:not([data-keyboard]) :focus-visible {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
 }
 
 /* The palette's input sits in a box that already shows where typing goes. */
@@ -558,5 +574,26 @@ body {
   }
   .icon-swap {
     transition: none;
+  }
+}
+
+/* Carousel slides: a faint mirror under each photo, like glass on a table.
+   Chromium and Safari only; elsewhere the photos simply have no reflection. */
+.photo-reflect {
+  -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgb(0 0 0 / 0.16));
+}
+
+/* Frosted controls that sit over photos. The blur is static: nothing behind
+   it animates while it is on screen for long. */
+.glass {
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  background: color-mix(in oklab, var(--card) 60%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  color: var(--foreground);
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass:not(:disabled):hover {
+    background: var(--card);
   }
 }
