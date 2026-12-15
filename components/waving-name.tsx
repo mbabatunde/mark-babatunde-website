@@ -2,53 +2,29 @@
 
 import { Fragment, useRef } from "react"
 
-const EASE = "cubic-bezier(0.23, 1, 0.32, 1)"
-
 /* The hand swings from the wrist like a real wave: evenly spaced swings,
-   each easing in and out at its turn, that shrink as the hand settles. */
+   each easing in and out at its turn, that shrink steadily as it settles. */
 const SWING = "cubic-bezier(0.45, 0, 0.55, 1)"
-const HAND: Keyframe[] = [
-  [0, 0],
-  [0.15, 14],
-  [0.3, -8],
-  [0.45, 10],
-  [0.6, -5],
-  [0.74, 5],
-  [0.87, -2],
-  [1, 0],
-].map(([offset, deg]) => ({ offset, transform: `rotate(${deg}deg)`, easing: SWING }))
+const HAND: Keyframe[] = [0, 16, -10, 14, -8, 10, -4, 0].map((deg, i, all) => ({
+  offset: i / (all.length - 1),
+  transform: `rotate(${deg}deg)`,
+  easing: SWING,
+}))
 const HAND_MS = 1800
-// The letters hop one after another, starting as the first swing peaks.
+
+/* The letters ripple: each makes the same smooth rise and fall, a sine-like
+   curve both ways, and the ripple runs along the name at one steady speed. */
+const SINE = "cubic-bezier(0.37, 0, 0.63, 1)"
 const HOP: Keyframe[] = [
-  { transform: "translateY(0)", easing: EASE },
-  {
-    transform: "translateY(-0.16em)",
-    easing: "cubic-bezier(0.55, 0, 0.45, 1)",
-  },
+  { transform: "translateY(0)", easing: SINE },
+  { transform: "translateY(-0.15em)", easing: SINE },
   { transform: "translateY(0)" },
 ]
-const HOP_MS = 500
-const HOP_DELAY_MS = 120
-const HOP_STAGGER_MS = 36
-
-/**
- * Plays keyframes on an element, starting from wherever it is now. Pressed
- * again mid-wave, the hand and letters carry on from their current pose
- * instead of snapping back to rest. Holds that pose through any delay.
- */
-function play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
-  const running = el.getAnimations()
-  const now = running.length > 0 ? getComputedStyle(el).transform : "none"
-  running.forEach((animation) => animation.cancel())
-  const frames = now === "none" ? keyframes : [{ ...keyframes[0], transform: now }, ...keyframes.slice(1)]
-  // Its own layer while it moves, so a small hop glides in sub-pixel steps
-  // instead of snapping a whole pixel at a time; dropped when it lands.
-  el.style.willChange = "transform"
-  const animation = el.animate(frames, { ...options, fill: "backwards" })
-  animation.onfinish = animation.oncancel = () => {
-    if (el.getAnimations().length === 0) el.style.willChange = ""
-  }
-}
+const HOP_MS = 520
+/** When the ripple leaves the first letter, just after the hand starts to swing. */
+const RIPPLE_START_MS = 100
+/** How long the ripple takes to travel from the first letter to the last. */
+const RIPPLE_MS = 460
 
 /** The name with a hand that waves when tapped. Set at the display size unless className says otherwise. */
 export function WavingName({ name, className }: { name: string; className?: string }) {
@@ -57,10 +33,47 @@ export function WavingName({ name, className }: { name: string; className?: stri
 
   function wave() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    if (hand.current) play(hand.current, HAND, { duration: HAND_MS })
-    letters.current.forEach((letter, i) => {
-      play(letter, HOP, { duration: HOP_MS, delay: HOP_DELAY_MS + i * HOP_STAGGER_MS })
+    const hop = letters.current.filter(Boolean)
+    const hand_ = hand.current
+
+    // Reads first, in one batch: the hand's current angle (so a second tap
+    // carries on from it) and each letter's width, to space the ripple by
+    // distance along the text rather than by letter count. Wide and narrow
+    // letters then pass at the same speed, even if the name wraps.
+    const handNow = hand_ && hand_.getAnimations().length > 0 ? getComputedStyle(hand_).transform : "none"
+    const widths = hop.map((letter) => letter.getBoundingClientRect().width)
+    const gap = widths.reduce((sum, w) => sum + w, 0) / Math.max(widths.length, 1) // a space ≈ an average letter
+    const along: number[] = []
+    let x = 0
+    hop.forEach((letter, i) => {
+      along.push(x)
+      x += widths[i] + (letter.dataset.wordEnd ? gap : 0)
     })
+    const length = Math.max(x - widths[widths.length - 1], 1)
+
+    // Then the writes. Every letter and the hand get their own layer together,
+    // so they all render the same way while they move, and lose it together.
+    const moving = [...hop, ...(hand_ ? [hand_] : [])]
+    moving.forEach((el) => (el.style.willChange = "transform"))
+
+    const animations: Animation[] = []
+    if (hand_) {
+      hand_.getAnimations().forEach((a) => a.cancel())
+      const frames = handNow === "none" ? HAND : [{ ...HAND[0], transform: handNow }, ...HAND.slice(1)]
+      animations.push(hand_.animate(frames, { duration: HAND_MS }))
+    }
+    // Added to whatever is already moving: a second tap sends a new ripple
+    // through the first instead of stopping or snapping any letter.
+    hop.forEach((letter, i) => {
+      const delay = RIPPLE_START_MS + (along[i] / length) * RIPPLE_MS
+      animations.push(letter.animate(HOP, { duration: HOP_MS, delay, composite: "add" }))
+    })
+
+    Promise.all(animations.map((a) => a.finished))
+      .then(() => {
+        if (moving.every((el) => el.getAnimations().length === 0)) moving.forEach((el) => (el.style.willChange = ""))
+      })
+      .catch(() => {}) // a newer tap cancelled the hand; that wave tidies up instead
   }
 
   const words = name.split(" ")
@@ -75,12 +88,13 @@ export function WavingName({ name, className }: { name: string; className?: stri
           {w > 0 && " "}
           <span className="whitespace-nowrap">
             {w === 0 && <Hand ref={hand} onWave={wave} />}
-            {[...word].map((char) => {
+            {[...word].map((char, c) => {
               const i = index++
               return (
                 <span
                   key={i}
                   aria-hidden
+                  data-word-end={c === word.length - 1 && w < words.length - 1 ? "true" : undefined}
                   ref={(el) => {
                     if (el) letters.current[i] = el
                   }}
