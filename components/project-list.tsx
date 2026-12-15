@@ -12,6 +12,9 @@ import { cn } from "@/lib/utils"
 // background all ride it, so they move as one piece.
 const SPRING = { type: "spring", visualDuration: 0.45, bounce: 0.12 } as const
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
+// Rows moving when the Projects list is filtered: on-screen movement, so the
+// site's ease-in-out, starting and landing gently.
+const LIST = { duration: 0.34, ease: [0.77, 0, 0.175, 1] } as const // --ease-in-out
 
 function capitalize(text: string) {
   return text[0].toUpperCase() + text.slice(1)
@@ -87,10 +90,22 @@ export function ProjectList({
       <LayoutGroup id={full ? "projects-page" : "projects-home"}>
       <Dialog.Root open={open !== null} onOpenChange={(next) => !next && setOpenUrl(null)}>
         <ul className="dim-siblings -mx-3">
+          {/* popLayout takes leaving rows out of the flow at once, so the
+              rows that stay move up while those fade. */}
+          <AnimatePresence initial={false} mode="popLayout">
           {projects.map((project) => {
             const isOpen = openUrl === project.url
             return (
-              <li key={project.url}>
+              <motion.li
+                key={project.url}
+                // Filtering: rows that stay glide to their new place, the
+                // rest fade out of the way and new ones fade in.
+                layout={full ? "position" : false}
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.15, ease: EASE_OUT } }}
+                transition={LIST}
+              >
                 <Dialog.Trigger asChild>
                   <button
                     type="button"
@@ -120,9 +135,10 @@ export function ProjectList({
                     <RowBody project={project} full={full} compact={compact} shared={!isOpen} linked={armedUrl === project.url} />
                   </button>
                 </Dialog.Trigger>
-              </li>
+              </motion.li>
             )
           })}
+          </AnimatePresence>
         </ul>
 
         <AnimatePresence>
