@@ -103,6 +103,12 @@ export default async function HomePage() {
       {/* A name, a line, and an index: hairline rows with a small label on the left. */}
       <div className="text-base sm:text-[1.0625rem]">
         <div className="pt-10 pb-12 sm:pt-16 sm:pb-16 lg:pt-20">
+          <p className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <span aria-hidden="true">📍</span>
+            <span>
+              Currently: <span className="text-foreground">Atlanta, GA</span>
+            </span>
+          </p>
           <WavingName name="Mark Babatunde" className="text-display" />
           <p className="mt-4 max-w-md text-muted-foreground">{SITE_DESCRIPTION}</p>
         </div>

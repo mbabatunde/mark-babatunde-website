@@ -124,7 +124,7 @@ function SearchButton() {
       type="button"
       onClick={openCommandMenu}
       aria-keyshortcuts="Meta+K Control+K"
-      className="press flex h-9 items-center gap-2 rounded-full px-2.5 text-muted-foreground hover:bg-secondary hover:text-foreground active:bg-secondary pointer-coarse:h-11 md:ml-3 md:pr-1.5"
+      className="press flex h-9 items-center gap-2.5 rounded-full px-2.5 text-muted-foreground hover:bg-secondary hover:text-foreground active:bg-secondary pointer-coarse:h-11 md:ml-2 md:h-10 md:pr-2 md:pl-3.5"
     >
       <Search className="size-4 md:size-3.5" strokeWidth={1.75} aria-hidden="true" />
       <span className="sr-only">Search</span>
