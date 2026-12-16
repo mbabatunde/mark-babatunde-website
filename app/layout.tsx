@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Schibsted_Grotesk } from 'next/font/google'
+import { Geist, Geist_Mono, Bricolage_Grotesque } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { PageTransition } from '@/components/page-transition'
@@ -14,8 +14,9 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
 
 const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' })
-// A grotesk drawn for news headlines: the name, page titles and section names.
-const display = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-schibsted-grotesk', display: 'swap' })
+// The name, page titles and section names. Its optical-size axis draws the
+// letters tighter and sharper the larger they're set.
+const display = Bricolage_Grotesque({ subsets: ['latin'], axes: ['opsz'], variable: '--font-bricolage-grotesque', display: 'swap' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {

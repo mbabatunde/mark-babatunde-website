@@ -57,8 +57,10 @@ export function ProjectFilter({ projects, tag }: { projects: Project[]; tag: str
 
   return (
     <>
-      {/* Plain words with their counts; the chosen one is underlined, like the current page in the nav. */}
-      <div role="group" aria-label="Filter by type" className="mb-8 flex flex-wrap gap-x-6 gap-y-1">
+      {/* Plain words with their counts; the chosen one is underlined, like the
+          current page in the nav. One line always: on a narrow phone it
+          scrolls sideways instead of wrapping into a second row. */}
+      <div role="group" aria-label="Filter by type" className="-mx-6 mb-6 flex gap-x-5 overflow-x-auto px-6 whitespace-nowrap [scrollbar-width:none] sm:mx-0 sm:mb-8 sm:gap-x-6 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {tags.map(({ kind, label, count }) => {
           const pressed = kind === active
           return (
@@ -68,7 +70,7 @@ export function ProjectFilter({ projects, tag }: { projects: Project[]; tag: str
               aria-pressed={pressed}
               onClick={() => choose(kind)}
               className={cn(
-                "inline-flex min-h-9 items-baseline gap-1.5 pt-2 text-sm underline-offset-[6px] transition-colors duration-150 pointer-coarse:min-h-11",
+                "inline-flex shrink-0 min-h-9 items-baseline gap-1.5 pt-2 text-sm underline-offset-[6px] transition-colors duration-150 pointer-coarse:min-h-11",
                 pressed ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >

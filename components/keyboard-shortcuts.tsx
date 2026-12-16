@@ -8,6 +8,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { X } from "lucide-react"
 import { openCommandMenu } from "@/components/command-menu"
 import { Kbd } from "@/components/ui/kbd"
+import { switchTheme } from "@/lib/theme-switch"
 import { useReturnFocus } from "@/hooks/use-return-focus"
 import { SECTION_SHORTCUTS, isTyping, parentPath } from "@/lib/shortcuts"
 import { cn } from "@/lib/utils"
@@ -112,7 +113,7 @@ export function KeyboardShortcuts() {
           back()
           break
         case "t":
-          setTheme(resolvedTheme === "dark" ? "light" : "dark")
+          switchTheme(resolvedTheme === "dark" ? "light" : "dark", setTheme)
           break
         default:
           return

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
+import { switchTheme } from "@/lib/theme-switch"
 import * as Dialog from "@radix-ui/react-dialog"
 import { Command as CommandPrimitive } from "cmdk"
 import { ArrowUpRight, CornerDownLeft, Keyboard, Link2, MessageCircle, Moon, Search, Sun } from "lucide-react"
@@ -190,7 +191,7 @@ export function CommandMenu() {
               <CommandPrimitive.Group heading="More" className={group}>
                 <CommandPrimitive.Item
                   value="theme dark light mode"
-                  onSelect={() => run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))}
+                  onSelect={() => run(() => switchTheme(resolvedTheme === "dark" ? "light" : "dark", setTheme))}
                   className={item}
                 >
                   {resolvedTheme === "dark" ? <Sun strokeWidth={1.75} /> : <Moon strokeWidth={1.75} />}

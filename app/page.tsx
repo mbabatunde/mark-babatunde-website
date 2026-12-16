@@ -40,7 +40,7 @@ function List({ title, href, items }: { title: string; href?: string; items: Ite
   return (
     <section
       aria-label={title}
-      className="grid gap-3 border-t border-border py-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-10 sm:py-7 pointer-coarse:gap-1"
+      className="grid gap-2 border-t border-border py-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-10 sm:py-7 pointer-coarse:gap-0 pointer-coarse:py-3 sm:pointer-coarse:py-5"
     >
       <h2 className="self-start font-display font-medium tracking-[-0.015em] text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
         {href ? (
@@ -107,7 +107,8 @@ export default async function HomePage() {
           <p className="mt-4 max-w-md text-muted-foreground">{SITE_DESCRIPTION}</p>
         </div>
 
-        <div className="border-b border-border">
+        {/* The footer's hairline closes the list on phones; a second line just above it would double up. */}
+        <div className="sm:border-b sm:border-border">
           <List
             title="Projects"
             href="/projects"

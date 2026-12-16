@@ -80,7 +80,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-schibsted-grotesk), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage-grotesque), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -188,6 +188,7 @@ body {
 .text-display {
   font-family: var(--font-display);
   font-weight: 600;
+  font-optical-sizing: auto;
   font-size: clamp(2.375rem, 1.75rem + 2.5vw, 3.5rem);
   line-height: 1.05;
   letter-spacing: -0.04em;
@@ -204,6 +205,7 @@ body {
 .text-title {
   font-family: var(--font-display);
   font-weight: 600;
+  font-optical-sizing: auto;
   font-size: clamp(2.125rem, 1.6rem + 2vw, 3rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
@@ -437,6 +439,19 @@ html:not([data-keyboard]) :focus-visible {
 }
 ::view-transition-new(.title-swap) {
   animation: fade-in 200ms var(--ease-out) 40ms both;
+}
+
+/* A theme change (lib/theme-switch.ts) is one quiet cross-fade of the whole
+   page, header included: nothing moves, only the colours turn over. */
+:root[data-theme-switch]::view-transition-group(*) {
+  animation: none;
+}
+:root[data-theme-switch]::view-transition-old(*) {
+  display: block;
+  animation: fade-out 260ms ease-out both;
+}
+:root[data-theme-switch]::view-transition-new(*) {
+  animation: fade-in 260ms ease-out both;
 }
 
 @keyframes page-in {
