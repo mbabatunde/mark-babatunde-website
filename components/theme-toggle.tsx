@@ -15,7 +15,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   useEffect(() => {
     if (!resolvedTheme) return
     // Same values as the viewport themeColor in app/layout.tsx.
-    const color = resolvedTheme === "dark" ? "#13110e" : "#f8f5ef"
+    const color = resolvedTheme === "dark" ? "#17120c" : "#f6eee1"
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
       meta.content = color
     }

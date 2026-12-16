@@ -21,53 +21,53 @@
   }
 }
 
-/* Paper and ink, warm: stone-toned neutrals and one burnt-orange accent,
+/* Paper and ink, warm: cream and brown-black neutrals and one burnt-orange accent,
    used on marks and selection but never on body text. Each token holds both
    themes through light-dark(). */
 :root {
   /* Follows the system until the visitor picks a theme; the toggle sets the
      class, and color-scheme drives every light-dark() token below. */
   color-scheme: light dark;
-  --background: light-dark(#f8f5ef, #13110e);
-  --foreground: light-dark(#1b1814, #efe9e0);
-  --card: light-dark(#fffdf9, #1a1713);
-  --card-foreground: light-dark(#1b1814, #efe9e0);
-  --popover: light-dark(#fffdf9, #1d1a16);
-  --popover-foreground: light-dark(#1b1814, #efe9e0);
-  --primary: light-dark(#1b1814, #efe9e0);
-  --primary-foreground: light-dark(#f8f5ef, #13110e);
-  --secondary: light-dark(#f0ebe3, #221e19);
-  --secondary-foreground: light-dark(#1b1814, #efe9e0);
-  --muted: light-dark(#f0ebe3, #221e19);
-  --muted-foreground: light-dark(#6e665b, #a2988b);
-  --accent: light-dark(#ebe5db, #28231d);
-  --accent-foreground: light-dark(#1b1814, #efe9e0);
+  --background: light-dark(#f6eee1, #17120c);
+  --foreground: light-dark(#241c13, #f2e6d4);
+  --card: light-dark(#fcf7ee, #1e1811);
+  --card-foreground: light-dark(#241c13, #f2e6d4);
+  --popover: light-dark(#fcf7ee, #211a13);
+  --popover-foreground: light-dark(#241c13, #f2e6d4);
+  --primary: light-dark(#241c13, #f2e6d4);
+  --primary-foreground: light-dark(#f6eee1, #17120c);
+  --secondary: light-dark(#ede3d3, #251e16);
+  --secondary-foreground: light-dark(#241c13, #f2e6d4);
+  --muted: light-dark(#ede3d3, #251e16);
+  --muted-foreground: light-dark(#695d4f, #ab9c87);
+  --accent: light-dark(#e8dcc9, #2b231a);
+  --accent-foreground: light-dark(#241c13, #f2e6d4);
   --destructive: light-dark(oklch(0.55 0.2 27), oklch(0.45 0.16 27));
   --destructive-foreground: light-dark(oklch(0.55 0.2 27), oklch(0.8 0.1 27));
-  --border: light-dark(#e7e0d5, #2a2520);
-  --input: light-dark(#d5ccbe, #3d362e);
+  --border: light-dark(#e4d8c5, #2e261c);
+  --input: light-dark(#d2c3ad, #42382b);
   /* Focus rings are neutral: the accent stays for marks. */
-  --ring: light-dark(#1b1814, #efe9e0);
+  --ring: light-dark(#241c13, #f2e6d4);
   /* The dim layer behind dialogs and menus. */
   --scrim: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.55));
   --success: light-dark(oklch(0.49 0.13 150), oklch(0.78 0.13 150));
   --warning: light-dark(oklch(0.51 0.13 75), oklch(0.82 0.13 85));
   --signal: light-dark(#d2582a, #ec7d4f);
   --chart-1: light-dark(#d2582a, #ec7d4f);
-  --chart-2: light-dark(#1b1814, #efe9e0);
-  --chart-3: light-dark(#6e665b, #a2988b);
-  --chart-4: light-dark(#aca291, #4d453b);
-  --chart-5: light-dark(#d5ccbe, #3d362e);
+  --chart-2: light-dark(#241c13, #f2e6d4);
+  --chart-3: light-dark(#695d4f, #ab9c87);
+  --chart-4: light-dark(#ad9e86, #51463a);
+  --chart-5: light-dark(#d2c3ad, #42382b);
   /* Near-square corners: soft enough not to look sharp, never a pill. */
   --radius: 0.25rem;
-  --sidebar: light-dark(#fffdf9, #1a1713);
-  --sidebar-foreground: light-dark(#1b1814, #efe9e0);
-  --sidebar-primary: light-dark(#1b1814, #efe9e0);
-  --sidebar-primary-foreground: light-dark(#f8f5ef, #13110e);
-  --sidebar-accent: light-dark(#f0ebe3, #221e19);
-  --sidebar-accent-foreground: light-dark(#1b1814, #efe9e0);
-  --sidebar-border: light-dark(#e7e0d5, #2a2520);
-  --sidebar-ring: light-dark(#1b1814, #efe9e0);
+  --sidebar: light-dark(#fcf7ee, #1e1811);
+  --sidebar-foreground: light-dark(#241c13, #f2e6d4);
+  --sidebar-primary: light-dark(#241c13, #f2e6d4);
+  --sidebar-primary-foreground: light-dark(#f6eee1, #17120c);
+  --sidebar-accent: light-dark(#ede3d3, #251e16);
+  --sidebar-accent-foreground: light-dark(#241c13, #f2e6d4);
+  --sidebar-border: light-dark(#e4d8c5, #2e261c);
+  --sidebar-ring: light-dark(#241c13, #f2e6d4);
 }
 
 :root.light {
