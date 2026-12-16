@@ -689,3 +689,29 @@ html:not([data-keyboard]) :focus-visible {
     background: var(--card);
   }
 }
+
+/* Frosted glass, after the latest iOS look: the page shows through, blurred
+   and a touch more saturated, under a thin bright rim along the top edge.
+   The blur is static, so it is only drawn when what's behind it changes. */
+.glass-panel {
+  background: color-mix(in oklab, var(--popover) 62%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  backdrop-filter: blur(28px) saturate(1.7);
+  border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 30px 70px -24px rgb(0 0 0 / 0.28);
+}
+.dark .glass-panel {
+  background: color-mix(in oklab, var(--popover) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.08),
+    0 30px 70px -24px rgb(0 0 0 / 0.6);
+}
+/* Without backdrop blur, see-through would only be harder to read. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel {
+    background: var(--popover);
+  }
+}

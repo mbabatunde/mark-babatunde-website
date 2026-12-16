@@ -25,6 +25,10 @@ interface Message {
 }
 
 const SPRING = { type: "spring", bounce: 0.12, duration: 0.45 } as const
+// The desktop panel opens like a sheet of glass growing out of the button:
+// a soft spring with a little overshoot, then it settles.
+const PANEL_IN = { type: "spring", bounce: 0.2, visualDuration: 0.42 } as const
+const PANEL_OUT = { duration: 0.18, ease: [0.4, 0, 1, 1] } as const
 // How long the "typing" dots show, and the pause between streamed words.
 const THINKING_MS = 550
 const WORD_MS = 32
@@ -110,11 +114,14 @@ export function AskMark() {
                   onInteractOutside={(event) => event.preventDefault()}
                   onCloseAutoFocus={restoreFocus}
                 >
+                  {/* Frosted glass (.glass-panel in globals.css), grown from the
+                      button's corner: scale, rise and fade only, so it stays
+                      on the compositor while the blur behind it holds still. */}
                   <motion.div
-                    initial={{ opacity: 0, x: -24 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}
-                    className="fixed top-3 bottom-3 left-3 z-50 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay outline-none"
+                    initial={{ opacity: 0, scale: 0.92, y: 16 }}
+                    animate={{ opacity: 1, scale: 1, y: 0, transition: PANEL_IN }}
+                    exit={{ opacity: 0, scale: 0.96, y: 8, transition: PANEL_OUT }}
+                    className="glass-panel fixed top-4 bottom-4 left-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] origin-bottom-left flex-col overflow-hidden rounded-[28px] outline-none sm:top-6 sm:bottom-6 sm:left-6"
                   >
                     <Header onClose={() => setOpen(false)} onReset={reset} canReset={messages.length > 0} Title={Dialog.Title} />
                     {thread}
@@ -226,7 +233,7 @@ function Thread({
         </p>
       </div>
 
-      <Separator />
+      <Separator className="bg-foreground/8" />
       <div className="shrink-0 px-5 pt-4 pb-4">
         {remaining.length > 0 ? (
           <>
@@ -239,7 +246,7 @@ function Thread({
                     size="sm"
                     disabled={busy}
                     onClick={() => onAsk(entry)}
-                    className="press rounded-full bg-transparent px-3.5 font-normal shadow-none hover:bg-secondary pointer-coarse:h-11 dark:bg-transparent dark:hover:bg-secondary"
+                    className="press rounded-full border-foreground/10 bg-foreground/[0.04] px-3.5 font-normal shadow-none hover:bg-foreground/[0.08] pointer-coarse:h-11 dark:border-foreground/10 dark:bg-foreground/[0.05] dark:hover:bg-foreground/10"
                   >
                     {entry.question}
                   </Button>
@@ -309,7 +316,7 @@ function Exchange({
   return (
     <>
       <li className="flex justify-end">
-        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-3.5 py-2 text-md leading-snug">{entry.question}</p>
+        <p className="max-w-[85%] rounded-[20px] rounded-br-md bg-foreground/[0.07] px-3.5 py-2 text-md leading-snug">{entry.question}</p>
       </li>
       <li className="flex gap-3">
         <Avatar className="mt-0.5" />
