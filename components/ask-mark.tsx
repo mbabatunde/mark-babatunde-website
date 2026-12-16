@@ -6,7 +6,8 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { ArrowUpRight, MessageCircle, RotateCcw, X } from "lucide-react"
 import { Drawer as Sheet } from "vaul"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { ASK_MARK, type AskMarkEntry } from "@/lib/ask-mark"
+import { ASK_MARK, plainAnswer, type AskMarkEntry } from "@/lib/ask-mark"
+import { BrandIcon } from "@/components/brand-icon"
 import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -310,7 +311,7 @@ function Exchange({
   useEffect(() => {
     if (!done || !live) return
     onBusy(false)
-    onDone(entry.answer)
+    onDone(plainAnswer(entry.answer))
   }, [done, live, entry.answer, onBusy, onDone])
 
   return (
@@ -343,14 +344,39 @@ function Exchange({
 }
 
 function Word({ word }: { word: string }) {
-  const content = /^https?:\/\//.test(word) ? (
-    <a href={word} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-baseline gap-0.5">
-      {word.replace(/^https?:\/\//, "")}
-      <ArrowUpRight className="size-3 self-center" strokeWidth={1.75} aria-hidden="true" />
-    </a>
-  ) : (
-    word
-  )
+  const named = word.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)(.*)$/)
+  const email = word.match(/^([^\s@]+@[^\s@]+\.[a-z]{2,})([.,!?]?)$/i)
+  let content: React.ReactNode = word
+  if (named) {
+    const [, label, href, after] = named
+    // A LinkedIn link wears the site's LinkedIn mark, in its own blue.
+    const linkedIn = new URL(href).hostname.replace(/^www\./, "") === "linkedin.com"
+    content = (
+      <>
+        <a href={href} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-baseline gap-1">
+          {linkedIn && <BrandIcon brand="LinkedIn" colored className="size-3.5 self-center" />}
+          {label}
+        </a>
+        {after}
+      </>
+    )
+  } else if (email) {
+    content = (
+      <>
+        <a href={`mailto:${email[1]}`} className="text-link">
+          {email[1]}
+        </a>
+        {email[2]}
+      </>
+    )
+  } else if (/^https?:\/\//.test(word)) {
+    content = (
+      <a href={word} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-baseline gap-0.5">
+        {word.replace(/^https?:\/\//, "")}
+        <ArrowUpRight className="size-3 self-center" strokeWidth={1.75} aria-hidden="true" />
+      </a>
+    )
+  }
   return (
     <span className="animate-in fade-in-0 duration-300 motion-reduce:animate-none">
       {content}{" "}
