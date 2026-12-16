@@ -16,7 +16,14 @@ const nextConfig = {
   // View transitions need no flag since Next.js 16.3, and the old one is now rejected.
   poweredByHeader: false,
   images: {
-    unoptimized: true,
+    // Photos and covers are optimized (lib/image.ts): resized to the width they are
+    // shown at and served as AVIF, else WebP. Only this site's own Blob store
+    // may be fetched, so the optimizer can't be pointed at anyone else's images.
+    remotePatterns: [new URL('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/**')],
+    // And, from public/, only the book and album covers.
+    localPatterns: [{ pathname: '/covers/**', search: '' }],
+    formats: ['image/avif', 'image/webp'],
+    qualities: [75],
   },
   // Writing used to live at /blog; old links and search results still land.
   async redirects() {

@@ -15,6 +15,7 @@ import {
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react"
 import { photoLabel } from "@/components/photo-gallery"
 import { formatDate } from "@/lib/dates"
+import { photoSources } from "@/lib/image"
 import type { SizedPhoto } from "@/lib/types"
 
 /** One settle for every move, drag or click: quick, no bounce, carries the throw's speed. */
@@ -104,7 +105,11 @@ function Slide({
       {seen && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={photo.url}
+          // A slide is at most 300px wide (half the stage on a phone).
+          {...photoSources(photo, "(max-width: 639px) 50vw, 300px")}
+          // The first photo is the page's largest paint: on a slow connection
+          // it gets the bandwidth, and the turned-away slides beside it follow.
+          fetchPriority={index === 0 ? "high" : "low"}
           alt=""
           width={photo.width}
           height={photo.height}

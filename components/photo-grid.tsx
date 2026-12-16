@@ -2,6 +2,7 @@
 
 import { formatDate } from "@/lib/dates"
 import { photoLabel } from "@/components/photo-gallery"
+import { photoSources } from "@/lib/image"
 import type { SizedPhoto } from "@/lib/types"
 
 const FIRST_ROW = 3
@@ -23,7 +24,8 @@ export function PhotoGrid({ photos, onOpen }: { photos: SizedPhoto[]; onOpen: (p
                 decoding="async"
                 width={photo.width}
                 height={photo.height}
-                src={photo.url}
+                // Two columns on phones, three in the 48rem column above that.
+                {...photoSources(photo, "(min-width: 768px) 240px, (min-width: 640px) 33vw, 50vw")}
                 alt={photoLabel(photo)}
                 style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
                 className="h-auto w-full object-contain transition-transform duration-300 ease-(--ease-out) motion-safe:group-hover:scale-[1.02]"

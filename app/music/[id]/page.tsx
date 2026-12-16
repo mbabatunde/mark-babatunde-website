@@ -2,6 +2,7 @@ import { PageWrapper } from "@/components/page-wrapper"
 import { formatDate } from "@/lib/dates"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
+import { imageSources } from "@/lib/image"
 import { pageMetadata } from "@/lib/metadata"
 import { BackLink } from "@/components/back-link"
 import { BrandIcon } from "@/components/brand-icon"
@@ -87,7 +88,7 @@ export default async function AlbumPage({ params }: Props) {
         {album.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={album.cover}
+            {...imageSources(album.cover, 256, 256, "256px")}
             width={256}
             height={256}
             // The cover is this page's largest element: fetch it first.

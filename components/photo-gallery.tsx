@@ -8,6 +8,7 @@ import { PhotoGrid } from "@/components/photo-grid"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { useReturnFocus } from "@/hooks/use-return-focus"
 import { formatDate } from "@/lib/dates"
+import { photoSources } from "@/lib/image"
 import type { SizedPhoto } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -78,7 +79,8 @@ export function PhotoGallery({ photos, view }: { photos: SizedPhoto[]; view: Pho
               <DialogTitle className="sr-only">{photoLabel(open)}</DialogTitle>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={open.url}
+                // Full size here, but never wider than the dialog (64rem, 92vw on smaller screens).
+                {...photoSources(open, "(min-width: 1112px) 1024px, 92vw")}
                 alt={photoLabel(open)}
                 width={open.width}
                 height={open.height}

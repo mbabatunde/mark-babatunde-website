@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { imageSources } from "@/lib/image"
 import { cn } from "@/lib/utils"
 
 interface SectionProps {
@@ -131,7 +132,8 @@ export function Row({ title, description, meta, href, compact = false, image, im
         <span className="flex h-12 w-10 shrink-0 items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={image}
+            // Drawn at most 40px wide: no need for the full-size cover.
+            {...imageSources(image, 32, 48, "40px")}
             alt=""
             width={32}
             height={48}
@@ -143,7 +145,7 @@ export function Row({ title, description, meta, href, compact = false, image, im
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={image}
+          {...imageSources(image, 48, 48, "48px")}
           alt=""
           width={48}
           height={48}
