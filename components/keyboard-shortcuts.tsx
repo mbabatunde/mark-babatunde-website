@@ -6,19 +6,12 @@ import { useTheme } from "next-themes"
 import * as Dialog from "@radix-ui/react-dialog"
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { X } from "lucide-react"
-import { openCommandMenu } from "@/components/command-menu"
+import { SHORTCUTS_EVENT, openCommandMenu } from "@/lib/overlays"
 import { Kbd } from "@/components/ui/kbd"
 import { switchTheme } from "@/lib/theme-switch"
 import { useReturnFocus } from "@/hooks/use-return-focus"
 import { SECTION_SHORTCUTS, isTyping, parentPath } from "@/lib/shortcuts"
 import { cn } from "@/lib/utils"
-
-const OPEN_EVENT = "shortcuts:open"
-
-/** Opens the keyboard shortcuts list from anywhere, e.g. the footer. */
-export function openShortcuts() {
-  window.dispatchEvent(new Event(OPEN_EVENT))
-}
 
 // How long G waits for its letter.
 const SEQUENCE_MS = 1500
@@ -122,10 +115,10 @@ export function KeyboardShortcuts() {
     }
     const show = () => setOpen(true)
     window.addEventListener("keydown", onKey)
-    window.addEventListener(OPEN_EVENT, show)
+    window.addEventListener(SHORTCUTS_EVENT, show)
     return () => {
       window.removeEventListener("keydown", onKey)
-      window.removeEventListener(OPEN_EVENT, show)
+      window.removeEventListener(SHORTCUTS_EVENT, show)
     }
   }, [open, router, pathname, resolvedTheme, setTheme])
 

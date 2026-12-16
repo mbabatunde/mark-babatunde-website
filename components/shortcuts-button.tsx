@@ -1,7 +1,7 @@
 "use client"
 
 import { Keyboard } from "lucide-react"
-import { openShortcuts } from "@/components/keyboard-shortcuts"
+import { openShortcuts } from "@/lib/overlays"
 
 // Only shown with a mouse or trackpad: on a touch screen there are no keys to press.
 export function ShortcutsButton() {

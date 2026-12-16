@@ -8,21 +8,14 @@ import * as Dialog from "@radix-ui/react-dialog"
 import { Command as CommandPrimitive } from "cmdk"
 import { ArrowUpRight, CornerDownLeft, Keyboard, Link2, MessageCircle, Moon, Search, Sun } from "lucide-react"
 import { toast } from "sonner"
-import { openAskMark } from "@/components/ask-mark"
 import { BrandIcon } from "@/components/brand-icon"
-import { openShortcuts } from "@/components/keyboard-shortcuts"
+import { COMMAND_MENU_EVENT, isCommandMenuKey, openAskMark, openShortcuts } from "@/lib/overlays"
+import { Toaster } from "@/components/ui/sonner"
 import { useReturnFocus } from "@/hooks/use-return-focus"
 import { isCurrent } from "@/lib/nav"
 import { SECTION_SHORTCUTS } from "@/lib/shortcuts"
 import { PROJECTS } from "@/lib/projects"
 import { SOCIAL_LINKS } from "@/lib/social"
-
-const OPEN_EVENT = "command-menu:open"
-
-/** Opens the command menu from anywhere, e.g. a header button. */
-export function openCommandMenu() {
-  window.dispatchEvent(new Event(OPEN_EVENT))
-}
 
 const TOUCH = "(pointer: coarse)"
 
@@ -65,8 +58,8 @@ function useVisibleViewport(active: boolean) {
   return area
 }
 
-export function CommandMenu() {
-  const [open, setOpen] = useState(false)
+export function CommandMenu({ startOpen = false }: { startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen)
   const { remember, onCloseAutoFocus } = useReturnFocus()
   const router = useRouter()
   const pathname = usePathname()
@@ -76,15 +69,15 @@ export function CommandMenu() {
   useEffect(() => {
     const show = () => setOpen(true)
     const onKey = (event: KeyboardEvent) => {
-      if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
+      if (isCommandMenuKey(event)) {
         event.preventDefault()
         setOpen((value) => !value)
       }
     }
-    window.addEventListener(OPEN_EVENT, show)
+    window.addEventListener(COMMAND_MENU_EVENT, show)
     window.addEventListener("keydown", onKey)
     return () => {
-      window.removeEventListener(OPEN_EVENT, show)
+      window.removeEventListener(COMMAND_MENU_EVENT, show)
       window.removeEventListener("keydown", onKey)
     }
   }, [])
@@ -104,131 +97,135 @@ export function CommandMenu() {
   const hint = "ml-auto text-xs text-muted-foreground"
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="palette-overlay fixed inset-0 z-50 bg-scrim" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          // On touch, open on the list instead of the keyboard: every section
-          // stays in view, and tapping the field brings the keyboard up.
-          onOpenAutoFocus={(event) => {
-            remember()
-            if (!matchMedia(TOUCH).matches) return
-            event.preventDefault()
-            ;(event.currentTarget as HTMLElement | null)?.focus()
-          }}
-          onCloseAutoFocus={onCloseAutoFocus}
-          style={
-            area
-              ? ({ "--palette-top": `${area.top}px`, "--palette-height": `${area.height}px` } as React.CSSProperties)
-              : undefined
-          }
-          className="palette fixed inset-x-2 top-[calc(var(--palette-top,0px)+max(env(safe-area-inset-top),0.5rem))] z-50 flex max-h-[calc(var(--palette-height,100dvh)-1rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay outline-none sm:inset-x-auto sm:top-[15vh] sm:left-1/2 sm:max-h-[min(30rem,70vh)] sm:w-[34rem] sm:-translate-x-1/2"
-        >
-          <Dialog.Title className="sr-only">Search</Dialog.Title>
-          <CommandPrimitive className="flex min-h-0 flex-1 flex-col" loop filter={filter}>
-            <div className="flex shrink-0 items-center gap-2 border-b border-border pr-2 pl-4">
-              <Search className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
-              <CommandPrimitive.Input
-                placeholder="Search pages, projects, links"
-                // 16px on touch screens, so iOS doesn't zoom the page when the field takes focus.
-                className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:h-12 sm:text-sm"
-              />
-              <Dialog.Close className="press h-11 shrink-0 rounded-full px-3 text-sm font-medium text-muted-foreground active:bg-secondary pointer-fine:hidden">
-                Cancel
-              </Dialog.Close>
-            </div>
-            <CommandPrimitive.List className="min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain pb-1.5">
-              <CommandPrimitive.Empty className="px-4 py-10 text-center text-sm text-muted-foreground">
-                Nothing matches that.
-              </CommandPrimitive.Empty>
-              <CommandPrimitive.Group heading="Ask" className={group}>
-                <CommandPrimitive.Item value="ask mark questions chat" onSelect={() => run(openAskMark)} className={item}>
-                  <MessageCircle strokeWidth={1.75} />
-                  Ask Mark a question
-                </CommandPrimitive.Item>
-              </CommandPrimitive.Group>
-              <CommandPrimitive.Group heading="Pages" className={group}>
-                {SECTION_SHORTCUTS.map((link) => (
+    <>
+      {/* Its only toasts are its own ("Link copied"), so the toaster loads with it. */}
+      <Toaster position="top-center" />
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="palette-overlay fixed inset-0 z-50 bg-scrim" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            // On touch, open on the list instead of the keyboard: every section
+            // stays in view, and tapping the field brings the keyboard up.
+            onOpenAutoFocus={(event) => {
+              remember()
+              if (!matchMedia(TOUCH).matches) return
+              event.preventDefault()
+              ;(event.currentTarget as HTMLElement | null)?.focus()
+            }}
+            onCloseAutoFocus={onCloseAutoFocus}
+            style={
+              area
+                ? ({ "--palette-top": `${area.top}px`, "--palette-height": `${area.height}px` } as React.CSSProperties)
+                : undefined
+            }
+            className="palette fixed inset-x-2 top-[calc(var(--palette-top,0px)+max(env(safe-area-inset-top),0.5rem))] z-50 flex max-h-[calc(var(--palette-height,100dvh)-1rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay outline-none sm:inset-x-auto sm:top-[15vh] sm:left-1/2 sm:max-h-[min(30rem,70vh)] sm:w-[34rem] sm:-translate-x-1/2"
+          >
+            <Dialog.Title className="sr-only">Search</Dialog.Title>
+            <CommandPrimitive className="flex min-h-0 flex-1 flex-col" loop filter={filter}>
+              <div className="flex shrink-0 items-center gap-2 border-b border-border pr-2 pl-4">
+                <Search className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+                <CommandPrimitive.Input
+                  placeholder="Search pages, projects, links"
+                  // 16px on touch screens, so iOS doesn't zoom the page when the field takes focus.
+                  className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:h-12 sm:text-sm"
+                />
+                <Dialog.Close className="press h-11 shrink-0 rounded-full px-3 text-sm font-medium text-muted-foreground active:bg-secondary pointer-fine:hidden">
+                  Cancel
+                </Dialog.Close>
+              </div>
+              <CommandPrimitive.List className="min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain pb-1.5">
+                <CommandPrimitive.Empty className="px-4 py-10 text-center text-sm text-muted-foreground">
+                  Nothing matches that.
+                </CommandPrimitive.Empty>
+                <CommandPrimitive.Group heading="Ask" className={group}>
+                  <CommandPrimitive.Item value="ask mark questions chat" onSelect={() => run(openAskMark)} className={item}>
+                    <MessageCircle strokeWidth={1.75} />
+                    Ask Mark a question
+                  </CommandPrimitive.Item>
+                </CommandPrimitive.Group>
+                <CommandPrimitive.Group heading="Pages" className={group}>
+                  {SECTION_SHORTCUTS.map((link) => (
+                    <CommandPrimitive.Item
+                      key={link.href}
+                      value={`page ${link.label}`}
+                      onSelect={() => run(() => router.push(link.href))}
+                      className={item}
+                    >
+                      {link.label}
+                      {isCurrent(pathname, link.href) && <span className={hint}>You&apos;re here</span>}
+                    </CommandPrimitive.Item>
+                  ))}
+                </CommandPrimitive.Group>
+                <CommandPrimitive.Group heading="Projects" className={group}>
+                  {PROJECTS.map((project) => (
+                    <CommandPrimitive.Item
+                      key={project.url}
+                      value={`project ${project.name} ${project.kind}`}
+                      onSelect={() => external(project.url)}
+                      className={item}
+                    >
+                      {project.name}
+                      <span className={hint}>{project.kind}</span>
+                    </CommandPrimitive.Item>
+                  ))}
+                </CommandPrimitive.Group>
+                <CommandPrimitive.Group heading="Elsewhere" className={group}>
+                  {SOCIAL_LINKS.map((link) => (
+                    <CommandPrimitive.Item
+                      key={link.href}
+                      value={`social ${link.label}`}
+                      onSelect={() => external(link.href)}
+                      className={item}
+                    >
+                      <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-4" />
+                      {link.label}
+                      <ArrowUpRight className="ml-auto" strokeWidth={1.75} />
+                    </CommandPrimitive.Item>
+                  ))}
+                </CommandPrimitive.Group>
+                <CommandPrimitive.Group heading="More" className={group}>
                   <CommandPrimitive.Item
-                    key={link.href}
-                    value={`page ${link.label}`}
-                    onSelect={() => run(() => router.push(link.href))}
+                    value="theme dark light mode"
+                    onSelect={() => run(() => switchTheme(resolvedTheme === "dark" ? "light" : "dark", setTheme))}
                     className={item}
                   >
-                    {link.label}
-                    {isCurrent(pathname, link.href) && <span className={hint}>You&apos;re here</span>}
+                    {resolvedTheme === "dark" ? <Sun strokeWidth={1.75} /> : <Moon strokeWidth={1.75} />}
+                    {resolvedTheme === "dark" ? "Light mode" : "Dark mode"}
                   </CommandPrimitive.Item>
-                ))}
-              </CommandPrimitive.Group>
-              <CommandPrimitive.Group heading="Projects" className={group}>
-                {PROJECTS.map((project) => (
                   <CommandPrimitive.Item
-                    key={project.url}
-                    value={`project ${project.name} ${project.kind}`}
-                    onSelect={() => external(project.url)}
-                    className={item}
-                  >
-                    {project.name}
-                    <span className={hint}>{project.kind}</span>
-                  </CommandPrimitive.Item>
-                ))}
-              </CommandPrimitive.Group>
-              <CommandPrimitive.Group heading="Elsewhere" className={group}>
-                {SOCIAL_LINKS.map((link) => (
-                  <CommandPrimitive.Item
-                    key={link.href}
-                    value={`social ${link.label}`}
-                    onSelect={() => external(link.href)}
-                    className={item}
-                  >
-                    <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-4" />
-                    {link.label}
-                    <ArrowUpRight className="ml-auto" strokeWidth={1.75} />
-                  </CommandPrimitive.Item>
-                ))}
-              </CommandPrimitive.Group>
-              <CommandPrimitive.Group heading="More" className={group}>
-                <CommandPrimitive.Item
-                  value="theme dark light mode"
-                  onSelect={() => run(() => switchTheme(resolvedTheme === "dark" ? "light" : "dark", setTheme))}
-                  className={item}
-                >
-                  {resolvedTheme === "dark" ? <Sun strokeWidth={1.75} /> : <Moon strokeWidth={1.75} />}
-                  {resolvedTheme === "dark" ? "Light mode" : "Dark mode"}
-                </CommandPrimitive.Item>
-                <CommandPrimitive.Item
-                  value="copy link share url"
-                  onSelect={() =>
-                    run(() =>
-                      navigator.clipboard.writeText(location.href).then(
-                        () => toast("Link copied", { description: location.href.replace(/^https?:\/\//, "") }),
-                        () => toast("Couldn’t copy the link")
+                    value="copy link share url"
+                    onSelect={() =>
+                      run(() =>
+                        navigator.clipboard.writeText(location.href).then(
+                          () => toast("Link copied", { description: location.href.replace(/^https?:\/\//, "") }),
+                          () => toast("Couldn’t copy the link")
+                        )
                       )
-                    )
-                  }
-                  className={item}
-                >
-                  <Link2 strokeWidth={1.75} />
-                  Copy link to this page
-                </CommandPrimitive.Item>
-                <CommandPrimitive.Item value="keyboard shortcuts keys hotkeys" onSelect={() => run(openShortcuts)} className={item}>
-                  <Keyboard strokeWidth={1.75} />
-                  Keyboard shortcuts
-                  <span className={hint}>?</span>
-                </CommandPrimitive.Item>
-              </CommandPrimitive.Group>
-            </CommandPrimitive.List>
-            {/* Keyboard hints only mean something with a keyboard. */}
-            <div className="hidden shrink-0 items-center justify-between border-t border-border px-4 py-2.5 text-xs text-muted-foreground pointer-fine:flex">
-              <span className="inline-flex items-center gap-1.5">
-                <CornerDownLeft className="size-3" strokeWidth={1.75} aria-hidden="true" /> to open
-              </span>
-              <span>esc to close</span>
-            </div>
-          </CommandPrimitive>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+                    }
+                    className={item}
+                  >
+                    <Link2 strokeWidth={1.75} />
+                    Copy link to this page
+                  </CommandPrimitive.Item>
+                  <CommandPrimitive.Item value="keyboard shortcuts keys hotkeys" onSelect={() => run(openShortcuts)} className={item}>
+                    <Keyboard strokeWidth={1.75} />
+                    Keyboard shortcuts
+                    <span className={hint}>?</span>
+                  </CommandPrimitive.Item>
+                </CommandPrimitive.Group>
+              </CommandPrimitive.List>
+              {/* Keyboard hints only mean something with a keyboard. */}
+              <div className="hidden shrink-0 items-center justify-between border-t border-border px-4 py-2.5 text-xs text-muted-foreground pointer-fine:flex">
+                <span className="inline-flex items-center gap-1.5">
+                  <CornerDownLeft className="size-3" strokeWidth={1.75} aria-hidden="true" /> to open
+                </span>
+                <span>esc to close</span>
+              </div>
+            </CommandPrimitive>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
   )
 }

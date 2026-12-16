@@ -12,13 +12,7 @@ import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from "@/components/
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
-
-const OPEN_EVENT = "ask-mark:open"
-
-/** Opens the Ask Mark panel from anywhere, e.g. the command menu. */
-export function openAskMark() {
-  window.dispatchEvent(new Event(OPEN_EVENT))
-}
+import { ASK_MARK_EVENT } from "@/lib/overlays"
 
 interface Message {
   key: number
@@ -43,8 +37,8 @@ function prefersReducedMotion() {
  * as chips, answered from a fixed list. A side panel on the left on larger
  * screens; a bottom sheet you can drag down on phones.
  */
-export function AskMark() {
-  const [open, setOpen] = useState(false)
+export function AskMark({ startOpen = false }: { startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen)
   const [messages, setMessages] = useState<Message[]>([])
   const phone = useIsMobile()
   const trigger = useRef<HTMLButtonElement>(null)
@@ -57,8 +51,8 @@ export function AskMark() {
 
   useEffect(() => {
     const show = () => setOpen(true)
-    window.addEventListener(OPEN_EVENT, show)
-    return () => window.removeEventListener(OPEN_EVENT, show)
+    window.addEventListener(ASK_MARK_EVENT, show)
+    return () => window.removeEventListener(ASK_MARK_EVENT, show)
   }, [])
 
   const ask = useCallback((entry: AskMarkEntry) => {

@@ -4,19 +4,19 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { PageTransition } from '@/components/page-transition'
 import { ViewTransitionNoiseFilter } from '@/components/view-transition-noise-filter'
-import { AskMark } from '@/components/ask-mark'
-import { CommandMenu } from '@/components/command-menu'
+import { DeferredOverlays } from '@/components/deferred-overlays'
 import { KeyboardShortcuts } from '@/components/keyboard-shortcuts'
 import { SiteHeader } from '@/components/site-header'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/metadata'
-import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
 
 const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' })
 // The name, page titles and section names: Inter cut tighter for headlines.
 const display = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight', display: 'swap' })
-const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+// Mono only sets small labels and key caps: let it load after first paint
+// instead of holding text back on a slow connection.
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -70,10 +70,9 @@ export default function RootLayout({
             <ViewTransitionNoiseFilter />
             <SiteHeader />
             <PageTransition>{children}</PageTransition>
-            <CommandMenu />
             <KeyboardShortcuts />
-            <AskMark />
-            <Toaster position="top-center" />
+            {/* Ask Mark and the command menu load once the page is idle. */}
+            <DeferredOverlays />
           </TooltipProvider>
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
