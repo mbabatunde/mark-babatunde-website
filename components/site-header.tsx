@@ -7,10 +7,12 @@ import * as Dialog from "@radix-ui/react-dialog"
 import { MotionConfig, motion } from "motion/react"
 import { Menu, Search, X } from "lucide-react"
 import { openCommandMenu } from "@/components/command-menu"
+import { BrandIcon } from "@/components/brand-icon"
 import { SectionKeys } from "@/components/section-keys"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { COLUMN } from "@/lib/layout"
 import { NAV_LINKS, isCurrent } from "@/lib/nav"
+import { SOCIAL_LINKS } from "@/lib/social"
 import { cn } from "@/lib/utils"
 import { ThemeToggle } from "@/components/theme-toggle"
 
@@ -135,13 +137,13 @@ function SearchButton() {
   )
 }
 
-// On narrow screens the links fold into a menu that opens from the button,
-// growing out of its corner. The button stays put, so focus has a home.
+// On narrow screens the links fold into a menu: a sheet under the header
+// that the button opens and closes. The button stays put, so focus has a home.
 function PhoneMenu() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
-  // The menu hangs just under the button, wherever the page is scrolled.
+  // The sheet starts just under the header, wherever the page is scrolled.
   const [top, setTop] = useState(0)
 
   // A link inside the menu navigates; close it once the page changes.
@@ -151,7 +153,7 @@ function PhoneMenu() {
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
-        if (next && trigger.current) setTop(trigger.current.getBoundingClientRect().bottom + 8)
+        if (next && trigger.current) setTop(trigger.current.closest("header")!.getBoundingClientRect().bottom)
         setOpen(next)
       }}
     >
@@ -160,7 +162,9 @@ function PhoneMenu() {
           ref={trigger}
           type="button"
           aria-label={open ? "Close menu" : "Menu"}
-          className="press relative grid size-11 place-items-center rounded-sm text-muted-foreground active:bg-secondary md:hidden"
+          // The sheet leaves the header showing, so this stays a live button that
+          // closes it (the open dialog turns pointer events off everywhere else).
+          className="press pointer-events-auto relative grid size-11 place-items-center rounded-sm text-muted-foreground active:bg-secondary md:hidden"
         >
           <Menu
             data-hidden={open}
@@ -177,10 +181,11 @@ function PhoneMenu() {
         </button>
       </Dialog.Trigger>
 
-      {/* CSS animations, which the browser runs off the main thread: they stay
-          smooth while React mounts the menu on a slow phone. */}
+      {/* A sheet the colour of the page, from under the header to the bottom
+          of the screen: the sections as one list in the display face, like
+          the home page's index. CSS animations, which the browser runs off
+          the main thread, so they stay smooth on a slow phone. */}
       <Dialog.Portal>
-        <Dialog.Overlay className="palette-overlay fixed inset-0 z-40 bg-scrim" />
         <Dialog.Content
           aria-describedby={undefined}
           // Hand focus back to the button without scrolling to it: when a link
@@ -190,32 +195,58 @@ function PhoneMenu() {
             event.preventDefault()
             trigger.current?.focus({ preventScroll: true })
           }}
+          // A press on the menu button is the button's to handle: it closes the
+          // sheet itself, so the sheet mustn't also treat it as a press outside.
+          onInteractOutside={(event) => {
+            if (trigger.current?.contains(event.target as Node)) event.preventDefault()
+          }}
           style={{ top }}
-          className="menu-panel fixed inset-x-3 z-50 rounded-md border border-border bg-popover p-2 shadow-overlay outline-none"
+          className="menu-sheet fixed inset-x-0 bottom-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-background px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] outline-none sm:px-8"
         >
           <Dialog.Title className="sr-only">Sections</Dialog.Title>
           <nav aria-label="Sections">
-            <ul className="grid grid-cols-2 gap-1">
-              {NAV_LINKS.map((link) => {
+            <ul className="border-t border-border">
+              {NAV_LINKS.map((link, index) => {
                 const here = isCurrent(pathname, link.href)
                 return (
-                  <li key={link.href}>
+                  <li key={link.href} className="menu-row border-b border-border" style={{ "--i": index } as React.CSSProperties}>
                     <Link
                       href={link.href}
                       aria-current={here ? "page" : undefined}
                       onClick={() => here && setOpen(false)}
                       className={cn(
-                        "press flex h-14 items-center rounded-sm px-4 text-md",
-                        here ? "bg-foreground font-medium text-background" : "text-muted-foreground active:bg-secondary active:text-foreground"
+                        "flex h-16 items-center justify-between font-display text-[1.75rem] font-semibold tracking-[-0.03em] transition-colors active:text-foreground",
+                        here ? "text-foreground" : "text-muted-foreground"
                       )}
                     >
                       {link.label}
+                      {/* The current page: a small dot, where the desktop nav has its underline. */}
+                      {here && <span aria-hidden="true" className="size-2 rounded-full bg-foreground" />}
                     </Link>
                   </li>
                 )
               })}
             </ul>
           </nav>
+          <ul
+            aria-label="Find me on"
+            className="menu-row mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-10 text-sm text-muted-foreground"
+            style={{ "--i": NAV_LINKS.length } as React.CSSProperties}
+          >
+            {SOCIAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 active:text-foreground"
+                >
+                  <BrandIcon brand={link.brand} className="size-3.5" />
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

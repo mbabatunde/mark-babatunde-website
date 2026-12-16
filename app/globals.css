@@ -541,27 +541,22 @@ html:not([data-keyboard]) :focus-visible {
   }
 }
 
-/* The phone menu grows out of its button's corner, top right, and barely
-   shrinks as it goes. */
-.menu-panel {
-  transform-origin: top right;
+/* The phone menu: the sheet fades in and its rows rise a few pixels, one
+   after another; closing is a quick fade of the whole sheet. */
+.menu-sheet[data-state="open"] {
+  animation: fade-in 200ms var(--overlay-ease);
 }
-.menu-panel[data-state="open"] {
-  animation: menu-in var(--overlay-open) var(--overlay-ease);
+.menu-sheet[data-state="closed"] {
+  animation: fade-out var(--overlay-close) var(--overlay-ease) forwards;
 }
-.menu-panel[data-state="closed"] {
-  animation: menu-out var(--overlay-close) var(--overlay-ease) forwards;
+.menu-sheet[data-state="open"] .menu-row {
+  animation: menu-row-in 320ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 30ms + 40ms);
 }
-@keyframes menu-in {
+@keyframes menu-row-in {
   from {
     opacity: 0;
-    transform: scale(0.97);
-  }
-}
-@keyframes menu-out {
-  to {
-    opacity: 0;
-    transform: scale(0.99);
+    transform: translateY(6px);
   }
 }
 
@@ -598,13 +593,14 @@ html:not([data-keyboard]) :focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .palette[data-state],
-  .menu-panel[data-state="open"] {
+  .palette[data-state] {
     animation-name: fade-in;
   }
-  .palette[data-state="closed"],
-  .menu-panel[data-state="closed"] {
+  .palette[data-state="closed"] {
     animation-name: fade-out;
+  }
+  .menu-sheet[data-state="open"] .menu-row {
+    animation-name: fade-in;
   }
   .tooltip[data-state] {
     animation: none;
