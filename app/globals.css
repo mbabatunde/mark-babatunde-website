@@ -80,7 +80,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-display: var(--font-schibsted-grotesk), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -186,12 +186,11 @@ body {
 /* Fluid display sizes: they grow with the viewport but never more than
    2.5 times their smallest size. */
 .text-display {
-  font-family: var(--font-serif);
-  font-weight: 450;
-  font-optical-sizing: auto;
-  font-size: clamp(2.5rem, 1.85rem + 2.75vw, 3.75rem);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.375rem, 1.75rem + 2.5vw, 3.5rem);
   line-height: 1.05;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
 }
 
 /* On phones the name stays on one line: about nine of its letters fit the
@@ -203,12 +202,11 @@ body {
 }
 
 .text-title {
-  font-family: var(--font-serif);
-  font-weight: 450;
-  font-optical-sizing: auto;
-  font-size: clamp(2.25rem, 1.65rem + 2.25vw, 3.25rem);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.125rem, 1.6rem + 2vw, 3rem);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 
 /* Small uppercase mono labels: section names, dates, counts. */

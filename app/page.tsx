@@ -34,7 +34,7 @@ interface Item {
   icon?: React.ReactNode
 }
 
-/** One row of the home index: a small mono label on the left, a short list of plain links on the right. */
+/** One row of the home index: the section name on the left, a short list of plain links on the right. */
 function List({ title, href, items }: { title: string; href?: string; items: Item[] }) {
   if (items.length === 0) return null
   return (
@@ -42,7 +42,7 @@ function List({ title, href, items }: { title: string; href?: string; items: Ite
       aria-label={title}
       className="grid gap-3 border-t border-border py-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-10 sm:py-7 pointer-coarse:gap-1"
     >
-      <h2 className="label self-start pt-[0.4em] text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:pt-0">
+      <h2 className="self-start font-display font-medium tracking-[-0.015em] text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
         {href ? (
           // The label opens the whole section; the arrow slides on hover.
           <Link
@@ -50,7 +50,7 @@ function List({ title, href, items }: { title: string; href?: string; items: Ite
             className="group inline-flex items-center gap-1 transition-colors duration-150 hover:text-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5"
           >
             {title}
-            <ArrowRight className="nudge-x size-3" strokeWidth={1.75} aria-hidden="true" />
+            <ArrowRight className="nudge-x size-3.5" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         ) : (
           title

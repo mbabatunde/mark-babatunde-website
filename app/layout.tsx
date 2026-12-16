@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Newsreader } from 'next/font/google'
+import { Geist, Geist_Mono, Schibsted_Grotesk } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { PageTransition } from '@/components/page-transition'
@@ -14,8 +14,8 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
 
 const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' })
-// Newsreader's optical-size axis draws tighter, finer letters at display sizes.
-const serif = Newsreader({ subsets: ['latin'], axes: ['opsz'], variable: '--font-newsreader', display: 'swap' })
+// A grotesk drawn for news headlines: the name, page titles and section names.
+const display = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-schibsted-grotesk', display: 'swap' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
@@ -60,7 +60,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${serif.variable} ${mono.variable} bg-background`}
+      className={`${sans.variable} ${display.variable} ${mono.variable} bg-background`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

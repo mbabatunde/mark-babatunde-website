@@ -39,7 +39,7 @@ export function SiteHeader() {
           aria-hidden={home || undefined}
           tabIndex={home ? -1 : undefined}
           className={cn(
-            "press inline-flex min-h-11 items-center font-serif text-lg font-medium leading-none tracking-[-0.01em] transition-opacity duration-200 hover:opacity-70",
+            "press inline-flex min-h-11 items-center font-display text-[1.0625rem] font-semibold leading-none tracking-[-0.025em] transition-opacity duration-200 hover:opacity-70",
             home && "pointer-events-none opacity-0"
           )}
         >
@@ -104,7 +104,7 @@ function DesktopNav() {
                     {link.label}
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent hideArrow sideOffset={8} className="rounded-[4px] border border-border bg-popover px-2 py-1.5 text-popover-foreground shadow-float">
+                <TooltipContent hideArrow sideOffset={8} className="rounded-2xl border border-border bg-popover px-3 py-2.5 text-popover-foreground shadow-float">
                   <SectionKeys href={link.href} />
                 </TooltipContent>
               </Tooltip>
