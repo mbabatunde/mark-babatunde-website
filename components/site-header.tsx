@@ -39,7 +39,7 @@ export function SiteHeader() {
           aria-hidden={home || undefined}
           tabIndex={home ? -1 : undefined}
           className={cn(
-            "press inline-flex min-h-11 items-center font-serif text-xl leading-none transition-opacity duration-200 hover:opacity-70",
+            "press inline-flex min-h-11 items-center font-serif text-lg font-medium leading-none tracking-[-0.01em] transition-opacity duration-200 hover:opacity-70",
             home && "pointer-events-none opacity-0"
           )}
         >
@@ -104,7 +104,7 @@ function DesktopNav() {
                     {link.label}
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent hideArrow sideOffset={8} className="border border-border bg-popover px-2 py-1.5 text-popover-foreground shadow-float">
+                <TooltipContent hideArrow sideOffset={8} className="rounded-[4px] border border-border bg-popover px-2 py-1.5 text-popover-foreground shadow-float">
                   <SectionKeys href={link.href} />
                 </TooltipContent>
               </Tooltip>
@@ -128,7 +128,7 @@ function SearchButton() {
     >
       <Search className="size-4 md:size-3.5" strokeWidth={1.75} aria-hidden="true" />
       <span className="sr-only">Search</span>
-      <kbd className="hidden rounded-sm border border-border bg-background px-1.5 py-0.5 font-mono text-2xs leading-none md:inline">
+      <kbd className="hidden rounded-[3px] border border-border bg-background px-1.5 py-0.5 font-mono text-2xs leading-none md:inline">
         ⌘K
       </kbd>
     </button>
