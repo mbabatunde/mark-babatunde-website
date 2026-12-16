@@ -247,6 +247,11 @@ function PhoneMenu() {
               </li>
             ))}
           </ul>
+          {/* While the sheet is open, the dialog hides the header (and its X)
+              from screen readers, so the sheet carries its own way out. */}
+          <Dialog.Close className="sr-only focus-visible:not-sr-only focus-visible:mt-4 focus-visible:self-start focus-visible:text-sm">
+            Close menu
+          </Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

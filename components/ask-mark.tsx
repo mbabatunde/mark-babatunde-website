@@ -355,7 +355,15 @@ function Word({ word }: { word: string }) {
     const linkedIn = new URL(href).hostname.replace(/^www\./, "") === "linkedin.com"
     content = (
       <>
-        <a href={href} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-baseline gap-1">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          // "here" alone says nothing out of context, as in a screen reader's
+          // list of links; the name starts with the visible word, for voice control.
+          aria-label={linkedIn ? `${label} on LinkedIn` : undefined}
+          className="text-link inline-flex items-baseline gap-1"
+        >
           {linkedIn && <BrandIcon brand="LinkedIn" colored className="size-3.5 self-center" />}
           {label}
         </a>
