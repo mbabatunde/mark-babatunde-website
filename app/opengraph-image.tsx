@@ -34,7 +34,7 @@ export default async function Image() {
       >
         <div style={{ fontSize: 112, fontWeight: 600, letterSpacing: "-0.04em" }}>Mark Babatunde</div>
         <div style={{ marginTop: 28, fontSize: 36, color: "#686864", maxWidth: 820, lineHeight: 1.4 }}>
-          Design engineer. Writing about the details that make software feel good to use.
+          Design engineer. Building and writing about design, technology, and AI.
         </div>
         <div style={{ position: "absolute", bottom: 56, fontSize: 26, color: "#686864" }}>markbabatunde.com</div>
       </div>

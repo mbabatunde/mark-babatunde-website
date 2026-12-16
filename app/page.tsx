@@ -107,8 +107,8 @@ export default async function HomePage() {
           <p className="mt-4 max-w-md text-muted-foreground">{SITE_DESCRIPTION}</p>
         </div>
 
-        {/* The footer's hairline closes the list on phones; a second line just above it would double up. */}
-        <div className="sm:border-b sm:border-border">
+        {/* No closing line under the last row: the list just ends, and the footer's hairline closes the page. */}
+        <div>
           <List
             title="Projects"
             href="/projects"

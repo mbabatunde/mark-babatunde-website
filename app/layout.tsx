@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Bricolage_Grotesque } from 'next/font/google'
+import { Geist, Geist_Mono, Inter_Tight } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { PageTransition } from '@/components/page-transition'
@@ -14,9 +14,8 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
 
 const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' })
-// The name, page titles and section names. Its optical-size axis draws the
-// letters tighter and sharper the larger they're set.
-const display = Bricolage_Grotesque({ subsets: ['latin'], axes: ['opsz'], variable: '--font-bricolage-grotesque', display: 'swap' })
+// The name, page titles and section names: Inter cut tighter for headlines.
+const display = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight', display: 'swap' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {

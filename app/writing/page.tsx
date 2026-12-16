@@ -10,7 +10,7 @@ export const revalidate = 60
 
 export const metadata: Metadata = pageMetadata({
   title: "Writing",
-  description: "Notes and ideas on software, design, and the web.",
+  description: "Notes and ideas on design, technology, and AI.",
   path: "/writing",
 })
 
@@ -18,7 +18,7 @@ export default async function WritingPage() {
   const posts = await getAllPosts()
 
   return (
-    <PageWrapper title="Writing" description="Notes on software, design, and the web.">
+    <PageWrapper title="Writing" description="Notes on design, technology, and AI.">
       <Sections>
         {posts.length > 0 ? (
           groupByYearMonth(posts, (post) => post.created_at).map(({ year, months }) => (

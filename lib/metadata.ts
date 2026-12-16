@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 export const SITE_NAME = "Mark Babatunde"
 export const SITE_URL = "https://markbabatunde.com"
-export const SITE_DESCRIPTION = "Design engineer writing about software, design, and the web."
+export const SITE_DESCRIPTION = "Design engineer who builds and writes about design, technology, and AI."
 
 // app/opengraph-image.tsx draws it. A page that sets its own openGraph loses
 // the inherited image (Next merges metadata shallowly), so name it here.
