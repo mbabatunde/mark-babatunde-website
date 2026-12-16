@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/metadata"
 import { PageWrapper } from "@/components/page-wrapper"
 import { Month, Note, Row, Rows, Section, Sections } from "@/components/section"
 import { StarRating } from "@/components/star-rating"
-import { bookDate, getBooks, type Book } from "@/lib/books"
+import { bookDate, getBooks, goodreadsUrl, type Book } from "@/lib/books"
 import { groupByYearMonth } from "@/lib/dates"
 
 export const metadata: Metadata = pageMetadata({
@@ -42,6 +42,7 @@ export default function BooksPage() {
                         title={book.title}
                         description={book.author}
                         meta={status(book)}
+                        href={goodreadsUrl(book)}
                         image={book.cover}
                         imageShape="book"
                       />

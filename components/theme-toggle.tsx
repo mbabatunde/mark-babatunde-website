@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect } from "react"
 import { useTheme } from "next-themes"
 import { Moon, Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -14,27 +14,15 @@ export function ThemeToggle({ className }: { className?: string }) {
   useEffect(() => {
     if (!resolvedTheme) return
     // Same values as the viewport themeColor in app/layout.tsx.
-    const color = resolvedTheme === "dark" ? "#13100c" : "#fcf4e7"
+    const color = resolvedTheme === "dark" ? "#0e0e0e" : "#f7f7f5"
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
       meta.content = color
     }
   }, [resolvedTheme])
 
-  const sun = useRef<SVGSVGElement>(null)
-  const moon = useRef<SVGSVGElement>(null)
-
+  // The theme and its icon switch at once, with no animation.
   function toggle() {
-    const toDark = resolvedTheme !== "dark"
-    setTheme(toDark ? "dark" : "light")
-    // transitions.dev's icon swap. disableTransitionOnChange switches CSS
-    // transitions off while the theme changes, so this runs as Web Animations.
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const hidden = { opacity: 0, filter: "blur(2px)", scale: "0.25" }
-    const shown = { opacity: 1, filter: "blur(0)", scale: "1" }
-    const timing = { duration: 250, easing: "ease-in-out" }
-    const [entering, leaving] = toDark ? [moon.current, sun.current] : [sun.current, moon.current]
-    entering?.animate([hidden, shown], timing)
-    leaving?.animate([shown, hidden], timing)
+    setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }
 
   const label = resolvedTheme === "dark" ? "Light mode" : "Dark mode"
@@ -45,12 +33,12 @@ export function ThemeToggle({ className }: { className?: string }) {
           type="button"
           onClick={toggle}
           className={cn(
-            "press group relative grid size-9 shrink-0 place-items-center rounded-sm text-muted-foreground pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary",
+            "relative grid size-9 shrink-0 place-items-center rounded-sm text-muted-foreground pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary",
             className
           )}
         >
-          <Sun ref={sun} className="col-start-1 row-start-1 size-4 transition-[rotate] duration-300 motion-safe:group-hover:rotate-45 dark:scale-25 dark:opacity-0" strokeWidth={1.75} aria-hidden="true" />
-          <Moon ref={moon} className="col-start-1 row-start-1 size-4 scale-25 opacity-0 transition-[rotate] duration-300 dark:scale-100 dark:opacity-100 dark:motion-safe:group-hover:-rotate-12" strokeWidth={1.75} aria-hidden="true" />
+          <Sun className="col-start-1 row-start-1 size-4 dark:hidden" strokeWidth={1.75} aria-hidden="true" />
+          <Moon className="col-start-1 row-start-1 hidden size-4 dark:block" strokeWidth={1.75} aria-hidden="true" />
           <span className="sr-only">Toggle theme</span>
         </button>
       </TooltipTrigger>

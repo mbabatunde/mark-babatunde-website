@@ -17,6 +17,8 @@ export interface BookEntry {
   startedOn?: CalendarDate
   finishedOn?: CalendarDate
   notes?: string
+  /** The book's Goodreads page. Without one, the row links to a Goodreads search for it. */
+  goodreads?: string
   slug?: string
 }
 
@@ -37,6 +39,11 @@ export function getBooks(): Book[] {
 /** The day a book is filed under on the Books page: finished, else started, else added. */
 export function bookDate(book: BookEntry): CalendarDate {
   return book.finishedOn ?? book.startedOn ?? book.addedOn
+}
+
+/** Where a book's row links: its Goodreads page, else a Goodreads search for its title and author. */
+export function goodreadsUrl(book: BookEntry): string {
+  return book.goodreads ?? `https://www.goodreads.com/search?q=${encodeURIComponent(`${book.title} ${book.author}`)}`
 }
 
 /** The book being read now, if any: the first one marked "reading". */

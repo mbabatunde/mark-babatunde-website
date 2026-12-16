@@ -57,7 +57,8 @@ export function ProjectFilter({ projects, tag }: { projects: Project[]; tag: str
 
   return (
     <>
-      <div role="group" aria-label="Filter by type" className="mb-6 flex flex-wrap gap-2">
+      {/* Plain words with their counts; the chosen one is underlined, like the current page in the nav. */}
+      <div role="group" aria-label="Filter by type" className="mb-8 flex flex-wrap gap-x-6 gap-y-1">
         {tags.map(({ kind, label, count }) => {
           const pressed = kind === active
           return (
@@ -67,14 +68,12 @@ export function ProjectFilter({ projects, tag }: { projects: Project[]; tag: str
               aria-pressed={pressed}
               onClick={() => choose(kind)}
               className={cn(
-                "press inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors duration-150 pointer-coarse:min-h-11 pointer-coarse:px-4",
-                pressed
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                "inline-flex min-h-9 items-baseline gap-1.5 pt-2 text-sm underline-offset-[6px] transition-colors duration-150 pointer-coarse:min-h-11",
+                pressed ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {label}
-              <span className={cn("tabular-nums", pressed ? "text-background/60" : "text-muted-foreground/70")}>{count}</span>
+              <span className={pressed ? "underline decoration-1" : undefined}>{label}</span>
+              <span className="font-mono text-2xs tabular-nums text-muted-foreground">{count}</span>
             </button>
           )
         })}
@@ -83,7 +82,7 @@ export function ProjectFilter({ projects, tag }: { projects: Project[]; tag: str
         {active ? `Showing ${shown.length} ${active} ${shown.length === 1 ? "project" : "projects"}` : `Showing all ${shown.length} projects`}
       </p>
       <div ref={list} style={floor ? { minHeight: floor } : undefined}>
-        <ProjectList projects={shown} full />
+        <ProjectList projects={shown} />
       </div>
     </>
   )
