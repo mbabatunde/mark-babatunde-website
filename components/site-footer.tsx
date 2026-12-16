@@ -29,7 +29,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={link.label}
-                className="press grid size-9 place-items-center rounded-full pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary"
+                className="press grid size-9 place-items-center rounded-sm pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary"
               >
                 <BrandIcon brand={link.brand} />
               </a>

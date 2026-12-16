@@ -45,7 +45,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           type="button"
           onClick={toggle}
           className={cn(
-            "press group relative grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary",
+            "press group relative grid size-9 shrink-0 place-items-center rounded-sm text-muted-foreground pointer-coarse:size-11 hover:bg-secondary hover:text-foreground active:bg-secondary",
             className
           )}
         >

@@ -22,7 +22,7 @@ export function PageTitle({ title, description }: { title: string; description?:
     <div className="pt-12 pb-14 sm:pt-20 sm:pb-20">
       <div className="group flex items-center gap-4">
         <BackLink />
-        <h1 className="text-title cursor-default font-semibold" onClick={() => setPinned((value) => !value)}>
+        <h1 className="text-title cursor-default" onClick={() => setPinned((value) => !value)}>
           {title}
         </h1>
         <SectionKeys

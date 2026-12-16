@@ -14,13 +14,11 @@ import { NAV_LINKS, isCurrent } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 import { ThemeToggle } from "@/components/theme-toggle"
 
-// The current-page pill travels with a short spring; the hover pill tracks the
-// pointer faster and without bounce, so it never lags behind the cursor.
-const SPRING = { type: "spring", bounce: 0.15, duration: 0.4 } as const
-const HOVER = { type: "spring", bounce: 0, duration: 0.25 } as const
+// The current-page underline travels with a short spring, without bounce.
+const SPRING = { type: "spring", bounce: 0, duration: 0.35 } as const
 
 // Lives in the root layout, so it stays put between pages and the
-// current-page pill can slide from one link to the next.
+// current-page underline can slide from one link to the next.
 export function SiteHeader() {
   // The home page opens with the name itself, so the header leaves it out
   // there (it keeps its place, so nothing shifts between pages).
@@ -28,7 +26,7 @@ export function SiteHeader() {
   return (
     <MotionConfig transition={SPRING} reducedMotion="user">
       {/* Named so a page change leaves it out of the cross-fade: it stays
-          perfectly still, and the current-page pill slides on its own. */}
+          perfectly still, and the current-page underline slides on its own. */}
       <header
         style={{ viewTransitionName: "site-header" }}
         className={cn(COLUMN, "flex items-center justify-between gap-6 py-3 sm:py-7 short:py-4")}
@@ -41,7 +39,7 @@ export function SiteHeader() {
           aria-hidden={home || undefined}
           tabIndex={home ? -1 : undefined}
           className={cn(
-            "press -ml-1 inline-flex min-h-11 items-center rounded-full px-1 font-medium tracking-tight transition-opacity duration-200 hover:opacity-70",
+            "press inline-flex min-h-11 items-center font-serif text-xl leading-none transition-opacity duration-200 hover:opacity-70",
             home && "pointer-events-none opacity-0"
           )}
         >
@@ -62,14 +60,13 @@ export function SiteHeader() {
 
 function DesktopNav() {
   const pathname = usePathname()
-  const [hovered, setHovered] = useState<string | null>(null)
   // Which link shows its keys. It opens after the tooltip delay, and stays
   // open through a click, so the keys are still there as the page arrives.
   const [keysFor, setKeysFor] = useState<string | null>(null)
 
   return (
     <nav aria-label="Sections" className="hidden md:block">
-      <ul className="flex items-center text-sm" onPointerLeave={() => setHovered(null)}>
+      <ul className="flex items-center gap-5 text-sm">
         {NAV_LINKS.filter((link) => link.href !== "/").map((link) => {
           const current = isCurrent(pathname, link.href)
           return (
@@ -84,7 +81,6 @@ function DesktopNav() {
                     href={link.href}
                     aria-current={current ? "page" : undefined}
                     aria-keyshortcuts={`G ${link.key.toUpperCase()}`}
-                    onPointerEnter={() => setHovered(link.href)}
                     onPointerLeave={(event) => {
                       const link = event.currentTarget
                       // The page cross-fade briefly covers everything, which
@@ -99,14 +95,10 @@ function DesktopNav() {
                           { once: true }
                         )
                     }}
-                    onFocus={() => setHovered(link.href)}
-                    onBlur={() => {
-                      setHovered(null)
-                      setKeysFor(null)
-                    }}
+                    onBlur={() => setKeysFor(null)}
                     className={cn(
-                      "relative z-10 flex h-9 items-center rounded-full px-3 transition-colors duration-150",
-                      current ? "text-background" : "text-muted-foreground hover:text-foreground"
+                      "relative flex h-9 items-center transition-colors duration-150",
+                      current ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {link.label}
@@ -116,11 +108,8 @@ function DesktopNav() {
                   <SectionKeys href={link.href} />
                 </TooltipContent>
               </Tooltip>
-              {/* A light pill follows the pointer; the current page keeps a firmer one. */}
-              {hovered === link.href && !current && (
-                <motion.span layoutId="nav-hover" transition={HOVER} className="absolute inset-0 rounded-full bg-secondary" />
-              )}
-              {current && <motion.span layoutId="nav-current" className="absolute inset-0 rounded-full bg-foreground" />}
+              {/* A hairline under the current page, sliding between links. */}
+              {current && <motion.span layoutId="nav-current" className="pointer-events-none absolute inset-x-0 bottom-1 h-px bg-foreground" />}
             </li>
           )
         })}
@@ -135,11 +124,11 @@ function SearchButton() {
       type="button"
       onClick={openCommandMenu}
       aria-keyshortcuts="Meta+K Control+K"
-      className="press flex h-9 items-center gap-2 rounded-full px-2.5 text-muted-foreground hover:bg-secondary hover:text-foreground active:bg-secondary pointer-coarse:h-11 md:ml-1 md:pr-1.5"
+      className="press flex h-9 items-center gap-2 rounded-sm px-2.5 text-muted-foreground hover:bg-secondary hover:text-foreground active:bg-secondary pointer-coarse:h-11 md:ml-3 md:pr-1.5"
     >
       <Search className="size-4 md:size-3.5" strokeWidth={1.75} aria-hidden="true" />
       <span className="sr-only">Search</span>
-      <kbd className="hidden rounded-md border border-border bg-background px-1.5 py-0.5 text-2xs font-medium leading-none md:inline">
+      <kbd className="hidden rounded-sm border border-border bg-background px-1.5 py-0.5 font-mono text-2xs leading-none md:inline">
         ⌘K
       </kbd>
     </button>
@@ -171,7 +160,7 @@ function PhoneMenu() {
           ref={trigger}
           type="button"
           aria-label={open ? "Close menu" : "Menu"}
-          className="press relative grid size-11 place-items-center rounded-full text-muted-foreground active:bg-secondary md:hidden"
+          className="press relative grid size-11 place-items-center rounded-sm text-muted-foreground active:bg-secondary md:hidden"
         >
           <Menu
             data-hidden={open}
@@ -202,7 +191,7 @@ function PhoneMenu() {
             trigger.current?.focus({ preventScroll: true })
           }}
           style={{ top }}
-          className="menu-panel fixed inset-x-3 z-50 rounded-3xl border border-border bg-popover p-2 shadow-overlay outline-none"
+          className="menu-panel fixed inset-x-3 z-50 rounded-md border border-border bg-popover p-2 shadow-overlay outline-none"
         >
           <Dialog.Title className="sr-only">Sections</Dialog.Title>
           <nav aria-label="Sections">
@@ -216,7 +205,7 @@ function PhoneMenu() {
                       aria-current={here ? "page" : undefined}
                       onClick={() => here && setOpen(false)}
                       className={cn(
-                        "press flex h-14 items-center rounded-2xl px-4 text-md",
+                        "press flex h-14 items-center rounded-sm px-4 text-md",
                         here ? "bg-foreground font-medium text-background" : "text-muted-foreground active:bg-secondary active:text-foreground"
                       )}
                     >

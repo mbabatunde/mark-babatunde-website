@@ -21,52 +21,53 @@
   }
 }
 
-/* Soft neutrals and a single orange accent, used on shapes and markers but
-   never on text (it's under 4.5:1 on the light page). Each token holds both
+/* Paper and ink: cool, near-grayscale neutrals and one ink-blue accent,
+   used on marks and selection but never on body text. Each token holds both
    themes through light-dark(). */
 :root {
   /* Follows the system until the visitor picks a theme; the toggle sets the
      class, and color-scheme drives every light-dark() token below. */
   color-scheme: light dark;
-  --background: light-dark(#fcf4e7, #13100c);
-  --foreground: light-dark(#151514, #f1eadf);
-  --card: light-dark(#fffbf2, #1b1713);
-  --card-foreground: light-dark(#151514, #f1eadf);
-  --popover: light-dark(#fffbf2, #1e1915);
-  --popover-foreground: light-dark(#151514, #f1eadf);
-  --primary: light-dark(#151514, #f1eadf);
-  --primary-foreground: light-dark(#fcf4e7, #13100c);
-  --secondary: light-dark(#f5eadb, #231d17);
-  --secondary-foreground: light-dark(#151514, #f1eadf);
-  --muted: light-dark(#f5eadb, #231d17);
-  --muted-foreground: light-dark(#6e6557, #a5998a);
-  --accent: light-dark(#f0e5d5, #28211a);
-  --accent-foreground: light-dark(#151514, #f1eadf);
+  --background: light-dark(#f7f7f5, #0e0e0e);
+  --foreground: light-dark(#111111, #ededeb);
+  --card: light-dark(#ffffff, #151515);
+  --card-foreground: light-dark(#111111, #ededeb);
+  --popover: light-dark(#ffffff, #171717);
+  --popover-foreground: light-dark(#111111, #ededeb);
+  --primary: light-dark(#111111, #ededeb);
+  --primary-foreground: light-dark(#f7f7f5, #0e0e0e);
+  --secondary: light-dark(#efefec, #1c1c1c);
+  --secondary-foreground: light-dark(#111111, #ededeb);
+  --muted: light-dark(#efefec, #1c1c1c);
+  --muted-foreground: light-dark(#6b6b68, #9a9a96);
+  --accent: light-dark(#e9e9e5, #222222);
+  --accent-foreground: light-dark(#111111, #ededeb);
   --destructive: light-dark(oklch(0.55 0.2 27), oklch(0.45 0.16 27));
   --destructive-foreground: light-dark(oklch(0.55 0.2 27), oklch(0.8 0.1 27));
-  --border: light-dark(#e9ddca, #2d261f);
-  --input: light-dark(#ddd0bd, #3a3128);
-  /* Focus rings are neutral: orange stays for shapes and markers. */
-  --ring: light-dark(#151514, #f1eadf);
+  --border: light-dark(#e4e4e0, #242424);
+  --input: light-dark(#cfcfca, #3a3a38);
+  /* Focus rings are neutral: the accent stays for marks. */
+  --ring: light-dark(#111111, #ededeb);
   /* The dim layer behind dialogs and menus. */
-  --scrim: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
+  --scrim: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.55));
   --success: light-dark(oklch(0.49 0.13 150), oklch(0.78 0.13 150));
   --warning: light-dark(oklch(0.51 0.13 75), oklch(0.82 0.13 85));
-  --signal: light-dark(#ff5a26, #ff6a3d);
-  --chart-1: light-dark(#ff5a26, #ff6a3d);
-  --chart-2: light-dark(#151514, #f1eadf);
-  --chart-3: light-dark(#6e6557, #a5998a);
-  --chart-4: light-dark(#afa491, #50463a);
-  --chart-5: light-dark(#ddd0bd, #3a3128);
-  --radius: 0.75rem;
-  --sidebar: light-dark(#fffbf2, #1b1713);
-  --sidebar-foreground: light-dark(#151514, #f1eadf);
-  --sidebar-primary: light-dark(#151514, #f1eadf);
-  --sidebar-primary-foreground: light-dark(#fcf4e7, #13100c);
-  --sidebar-accent: light-dark(#f5eadb, #231d17);
-  --sidebar-accent-foreground: light-dark(#151514, #f1eadf);
-  --sidebar-border: light-dark(#e9ddca, #2d261f);
-  --sidebar-ring: light-dark(#151514, #f1eadf);
+  --signal: light-dark(#2f4bff, #6f84ff);
+  --chart-1: light-dark(#2f4bff, #6f84ff);
+  --chart-2: light-dark(#111111, #ededeb);
+  --chart-3: light-dark(#6b6b68, #9a9a96);
+  --chart-4: light-dark(#a8a8a3, #4a4a47);
+  --chart-5: light-dark(#cfcfca, #3a3a38);
+  /* Near-square corners: soft enough not to look sharp, never a pill. */
+  --radius: 0.25rem;
+  --sidebar: light-dark(#ffffff, #151515);
+  --sidebar-foreground: light-dark(#111111, #ededeb);
+  --sidebar-primary: light-dark(#111111, #ededeb);
+  --sidebar-primary-foreground: light-dark(#f7f7f5, #0e0e0e);
+  --sidebar-accent: light-dark(#efefec, #1c1c1c);
+  --sidebar-accent-foreground: light-dark(#111111, #ededeb);
+  --sidebar-border: light-dark(#e4e4e0, #242424);
+  --sidebar-ring: light-dark(#111111, #ededeb);
 }
 
 :root.light {
@@ -78,7 +79,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -178,15 +180,17 @@
 }
 
 body {
-  letter-spacing: -0.005em;
+  letter-spacing: -0.011em;
 }
 
 /* Fluid display sizes: they grow with the viewport but never more than
    2.5 times their smallest size. */
 .text-display {
-  font-size: clamp(2.5rem, 1.75rem + 3vw, 4rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 2rem + 3vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 /* On phones the name stays on one line: about nine of its letters fit the
@@ -198,9 +202,20 @@ body {
 }
 
 .text-title {
-  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 1.75rem + 2.5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+/* Small uppercase mono labels: section names, dates, counts. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* Comfortable reading measure for long-form text. */

@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils"
 import { BrandIcon } from "@/components/brand-icon"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectLogo } from "@/components/project-list"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { WavingName } from "@/components/waving-name"
 import { EqualizerIcon, ReadingIcon } from "@/components/lately-icons"
 
@@ -35,37 +34,36 @@ interface Item {
   icon?: React.ReactNode
 }
 
-/** A muted label and a short list of plain links: the whole of a home section. */
+/** One row of the home index: a small mono label on the left, a short list of plain links on the right. */
 function List({ title, href, items }: { title: string; href?: string; items: Item[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label={title} className="grid content-start gap-2 sm:gap-3 pointer-coarse:gap-0">
-      <h2 className="self-start text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+    <section
+      aria-label={title}
+      className="grid gap-3 border-t border-border py-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-10 sm:py-7 pointer-coarse:gap-1"
+    >
+      <h2 className="label self-start pt-[0.4em] text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:pt-0">
         {href ? (
-          // The label opens the whole section; the arrow slides on hover. On
-          // touch screens the padding makes it a full-size tap target
-          // without moving anything.
+          // The label opens the whole section; the arrow slides on hover.
           <Link
             href={href}
-            className="group inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5"
+            className="group inline-flex items-center gap-1 transition-colors duration-150 hover:text-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5"
           >
             {title}
-            <ArrowRight className="nudge-x size-4" strokeWidth={1.75} aria-hidden="true" />
+            <ArrowRight className="nudge-x size-3" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         ) : (
           title
         )}
       </h2>
-      {/* On touch screens each link is a full 44px row, like the site's other
-          tap targets, so the rows need no gap between them. */}
-      <ul className="space-y-2.5 pointer-coarse:space-y-0">
+      {/* On touch screens each link is a full 44px row, so the rows need no gap. */}
+      <ul className="space-y-2 pointer-coarse:space-y-0">
         {items.map((item) => {
           const external = /^https?:\/\//.test(item.href)
           const label = item.prefix ? <span className="truncate">{item.label}</span> : item.label
           return (
             <li key={item.href} className="flex items-start gap-2.5">
-              {/* One line tall, so the icon sits beside the first line when the
-                  text wraps; a full 44px row on touch screens, like the link. */}
+              {/* One line tall, so the icon sits beside the first line when the text wraps. */}
               {item.icon && <span className="flex h-[1lh] shrink-0 items-center pointer-coarse:h-11">{item.icon}</span>}
               {/* A row with a muted prefix ("Listening to …") stays on one line;
                   a title too long for it ends in an ellipsis instead of wrapping. */}
@@ -102,45 +100,21 @@ export default async function HomePage() {
 
   return (
     <PageWrapper bare>
-      {/* One size of text in two colours, a few links, and room around them.
-          The page scrolls when it needs to, so the spacing never squeezes. */}
-      <div className="text-base sm:text-lg">
-        <div className="pt-8 sm:pt-12 lg:pt-16">
-          <WavingName
-            name="Mark Babatunde"
-            className="text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.035em] sm:text-[2.75rem]"
-          />
-          <p className="mt-2 text-xl text-muted-foreground sm:text-2xl">Design Engineer</p>
-          <ul aria-label="Find me on" className="mt-6 flex items-center gap-2">
-            {SOCIAL_LINKS.map((link) => (
-              <li key={link.href}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={link.label}
-                      className="press grid size-11 place-items-center rounded-full border border-border bg-card hover:border-input hover:bg-secondary active:bg-secondary"
-                    >
-                      <BrandIcon brand={link.brand} colored={link.brand !== "GitHub"} className="size-4" />
-                    </a>
-                  </TooltipTrigger>
-                  <TooltipContent sideOffset={6}>{link.label}</TooltipContent>
-                </Tooltip>
-              </li>
-            ))}
-          </ul>
+      {/* A name, a line, and an index: hairline rows with a small label on the left. */}
+      <div className="text-base sm:text-[1.0625rem]">
+        <div className="pt-10 pb-12 sm:pt-16 sm:pb-16 lg:pt-20">
+          <WavingName name="Mark Babatunde" className="text-display" />
+          <p className="mt-4 max-w-md text-muted-foreground">{SITE_DESCRIPTION}</p>
         </div>
 
-        <div className="mt-16 grid gap-10 sm:mt-20 sm:gap-12 lg:mt-24 lg:grid-cols-[repeat(3,minmax(0,max-content))] lg:justify-between">
+        <div className="border-b border-border">
           <List
             title="Projects"
             href="/projects"
             items={PROJECTS.slice(0, SHOWN).map((project) => ({
               href: project.url,
               label: project.name,
-              icon: <ProjectLogo project={project} className="size-5 shrink-0 rounded-[5px] [&_svg]:size-3" />,
+              icon: <ProjectLogo project={project} className="size-5 shrink-0 rounded-[4px] [&_svg]:size-3" />,
             }))}
           />
           <List
@@ -149,6 +123,14 @@ export default async function HomePage() {
             items={posts.slice(0, SHOWN).map((post) => ({ href: `/writing/${post.slug}`, label: post.title }))}
           />
           <List title="Lately" items={lately} />
+          <List
+            title="Elsewhere"
+            items={SOCIAL_LINKS.map((link) => ({
+              href: link.href,
+              label: link.label,
+              icon: <BrandIcon brand={link.brand} className="size-3.5 text-muted-foreground" />,
+            }))}
+          />
         </div>
       </div>
     </PageWrapper>
