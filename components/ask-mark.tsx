@@ -116,12 +116,15 @@ export function AskMark() {
                   onCloseAutoFocus={restoreFocus}
                 >
                   {/* Frosted glass (.glass-panel in globals.css), grown from the
-                      button's corner: scale, rise and fade only, so it stays
-                      on the compositor while the blur behind it holds still. */}
+                      button's corner. One transform string and opacity, not
+                      separate scale and y: Motion hands those two to the
+                      browser's compositor, so the spring keeps its frames while
+                      React mounts the panel on the same tick. The blur radius
+                      never animates; only the glass moves over it. */}
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.92, y: 16 }}
-                    animate={{ opacity: 1, scale: 1, y: 0, transition: PANEL_IN }}
-                    exit={{ opacity: 0, scale: 0.96, y: 8, transition: PANEL_OUT }}
+                    initial={{ opacity: 0, transform: "translateY(16px) scale(0.92)" }}
+                    animate={{ opacity: 1, transform: "translateY(0px) scale(1)", transition: PANEL_IN }}
+                    exit={{ opacity: 0, transform: "translateY(8px) scale(0.96)", transition: PANEL_OUT }}
                     className="glass-panel fixed top-4 bottom-4 left-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] origin-bottom-left flex-col overflow-hidden rounded-[28px] outline-none sm:top-6 sm:bottom-6 sm:left-6"
                   >
                     <Header onClose={() => setOpen(false)} onReset={reset} canReset={messages.length > 0} Title={Dialog.Title} />
