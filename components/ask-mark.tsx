@@ -288,7 +288,8 @@ function Exchange({
   onBusy: (busy: boolean) => void
   onDone: (answer: string) => void
 }) {
-  const words = entry.answer.split(" ")
+  // A newline is a word of its own, so it streams in with the rest.
+  const words = entry.answer.replace(/\s*\n\s*/g, " \n ").split(" ")
   // Answers stream in only the first time they appear.
   const [shown, setShown] = useState(() => (live ? -1 : words.length))
 
@@ -344,6 +345,7 @@ function Exchange({
 }
 
 function Word({ word }: { word: string }) {
+  if (word === "\n") return <br />
   const named = word.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)(.*)$/)
   const email = word.match(/^([^\s@]+@[^\s@]+\.[a-z]{2,})([.,!?]?)$/i)
   let content: React.ReactNode = word

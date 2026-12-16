@@ -4,6 +4,7 @@ export interface AskMarkEntry {
   /**
    * Mark's answer, word for word. Bare URLs and email addresses become links;
    * [words](https://…) links the words, with no spaces inside the brackets.
+   * A newline (\n) starts a new line.
    */
   answer: string
 }
@@ -35,6 +36,6 @@ export const ASK_MARK: AskMarkEntry[] = [
     id: "contact",
     question: "How can I contact you?",
     answer:
-      "Awesome, I'm happy to contact. My email is markababatunde@gmail.com and my LinkedIn is [here](https://linkedin.com/in/markbabatunde)",
+      "Awesome, I'm happy to contact.\nMy email is markababatunde@gmail.com and my LinkedIn is [here](https://linkedin.com/in/markbabatunde)",
   },
 ]
