@@ -5,7 +5,8 @@ import { createPublicClient } from "@/lib/supabase/public"
 import { getMarkdownPostBySlug } from "@/lib/posts"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import { SITE_NAME, pageMetadata } from "@/lib/metadata"
+import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/metadata"
+import { JsonLd } from "@/components/json-ld"
 import type { Post } from "@/lib/types"
 import { MarkdownContent } from "@/components/markdown-content"
 
@@ -86,6 +87,16 @@ export default async function WritingPostPage({ params }: Props) {
 
   return (
     <PageWrapper>
+      <JsonLd
+        data={{
+          "@type": "BlogPosting",
+          headline: post.title,
+          ...(post.excerpt && { description: post.excerpt }),
+          datePublished: post.created_at,
+          url: `${SITE_URL}/writing/${slug}`,
+          author: { "@type": "Person", name: SITE_NAME, url: SITE_URL },
+        }}
+      />
       {/* The same index layout as the sections: details on the left, the text on the right. */}
       <article className="grid gap-x-10 pt-10 sm:pt-16 md:grid-cols-[9rem_minmax(0,1fr)]">
         <aside className="mb-8 flex items-center justify-between gap-4 md:sticky md:top-8 md:mb-0 md:flex-col md:items-start md:justify-start md:gap-5 md:self-start">

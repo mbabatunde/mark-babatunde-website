@@ -6,10 +6,11 @@ import { getAllPosts } from "@/lib/all-posts"
 import { getAlbums } from "@/lib/albums"
 import { getCurrentBook } from "@/lib/books"
 import { PROJECTS } from "@/lib/projects"
-import { SITE_DESCRIPTION, pageMetadata } from "@/lib/metadata"
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, pageMetadata } from "@/lib/metadata"
 import { SOCIAL_LINKS } from "@/lib/social"
 import { cn } from "@/lib/utils"
 import { BrandIcon } from "@/components/brand-icon"
+import { JsonLd } from "@/components/json-ld"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectLogo } from "@/components/project-list"
 import { WavingName } from "@/components/waving-name"
@@ -100,6 +101,18 @@ export default async function HomePage() {
 
   return (
     <PageWrapper bare>
+      {/* Who the site is about, from what this page shows: name, role, city and profiles. */}
+      <JsonLd
+        data={{
+          "@type": "Person",
+          name: SITE_NAME,
+          url: SITE_URL,
+          jobTitle: "Design Engineer",
+          description: SITE_DESCRIPTION,
+          address: { "@type": "PostalAddress", addressLocality: "Atlanta", addressRegion: "GA", addressCountry: "US" },
+          sameAs: SOCIAL_LINKS.map((link) => link.href),
+        }}
+      />
       {/* A name, a line, and an index: hairline rows with a small label on the left. */}
       <div className="text-base sm:text-[1.0625rem]">
         <div className="pt-10 pb-12 sm:pt-16 sm:pb-16 lg:pt-20">
