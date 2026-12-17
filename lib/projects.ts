@@ -12,6 +12,14 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    name: "CD Moves",
+    logo: "/logos/cd-moves.png",
+    kind: "3D",
+    summary: "a compact disc to spin and zoom",
+    url: "https://cd-moves.vercel.app/",
+    description: "A shiny, reflective 3D compact disc you can spin, rotate, and zoom.",
+  },
+  {
     name: "Soccer Stats Terminal",
     kind: "CLI",
     summary: "live soccer in the terminal",
