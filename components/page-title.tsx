@@ -2,6 +2,7 @@
 
 import { useState, ViewTransition } from "react"
 import { usePathname } from "next/navigation"
+import { usePhoneLayout } from "@/hooks/use-phone-layout"
 import { BackLink } from "@/components/back-link"
 import { SectionKeys } from "@/components/section-keys"
 
@@ -12,13 +13,15 @@ import { SectionKeys } from "@/components/section-keys"
  * Every section's title sits in the same spot, so moving between sections
  * doesn't move it: the old words fade out and the new ones fade in, in place
  * (the title-swap transition in globals.css), while the page below rises in.
+ * Not on phones, which skip view transitions (see usePhoneLayout).
  */
 export function PageTitle({ title, description }: { title: string; description?: React.ReactNode }) {
   const pathname = usePathname()
   const [pinned, setPinned] = useState(false)
+  const phone = usePhoneLayout()
 
   return (
-    <ViewTransition name="page-title" share="title-swap" default="none">
+    <ViewTransition name="page-title" share={phone ? "none" : "title-swap"} default="none">
     <div className="pt-12 pb-14 sm:pt-20 sm:pb-20">
       <div className="group flex items-center gap-4">
         <BackLink />

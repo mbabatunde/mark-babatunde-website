@@ -1,15 +1,8 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, ViewTransition } from "react"
+import { useEffect, useLayoutEffect, useRef, ViewTransition } from "react"
 import { usePathname } from "next/navigation"
-
-const PHONE = "(max-width: 639px)"
-
-function subscribe(onChange: () => void) {
-  const query = matchMedia(PHONE)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
+import { usePhoneLayout } from "@/hooks/use-phone-layout"
 
 // Desktop cross-fades pages with a view transition. Phones skip it: the
 // transition first snapshots the whole screen, which stalls a phone for a
@@ -17,7 +10,7 @@ function subscribe(onChange: () => void) {
 // an animation the GPU runs on its own.
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const phone = useSyncExternalStore(subscribe, () => matchMedia(PHONE).matches, () => false)
+  const phone = usePhoneLayout()
   const ref = useRef<HTMLDivElement>(null)
   const previous = useRef(pathname)
   const fromHistory = useRef(false)
@@ -38,6 +31,11 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     const history = fromHistory.current
     if (!history && !location.hash) window.scrollTo({ top: 0, behavior: "instant" })
     fromHistory.current = false
+    // From the phone menu, the page is already in place under the sheet, and
+    // the sheet's fade is its entrance: a rise as well would be two motions.
+    const fromMenu = "menuNav" in document.documentElement.dataset
+    delete document.documentElement.dataset.menuNav
+    if (fromMenu) return
     // Back and Forward (the back arrow, [ and the browser's own buttons) get
     // no view transition: React skips them to keep scroll restoration. Those,
     // and every page on a phone, rise in here instead.

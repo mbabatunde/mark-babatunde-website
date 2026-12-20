@@ -546,8 +546,28 @@ html:not([data-keyboard]) :focus-visible {
 .menu-sheet[data-state="open"] {
   animation: fade-in 200ms var(--overlay-ease);
 }
+/* Closing, or leaving for a section: the new page is already drawn beneath,
+   so this fade is the page's entrance. The rows lift a touch as they go. */
 .menu-sheet[data-state="closed"] {
-  animation: fade-out var(--overlay-close) var(--overlay-ease) forwards;
+  animation: fade-out 200ms var(--ease-out) forwards;
+}
+.menu-sheet[data-state="closed"] .menu-row {
+  animation: menu-row-out 200ms var(--ease-out) forwards;
+}
+@keyframes menu-row-out {
+  to {
+    transform: translateY(-4px);
+  }
+}
+/* The current section's dot: it moves to a tapped row before the page arrives. */
+.menu-dot {
+  animation: menu-dot-in 180ms var(--ease-out);
+}
+@keyframes menu-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
 }
 .menu-sheet[data-state="open"] .menu-row {
   animation: menu-row-in 320ms var(--ease-out) both;
@@ -601,6 +621,10 @@ html:not([data-keyboard]) :focus-visible {
   }
   .menu-sheet[data-state="open"] .menu-row {
     animation-name: fade-in;
+  }
+  .menu-sheet[data-state="closed"] .menu-row,
+  .menu-dot {
+    animation: none;
   }
   .tooltip[data-state] {
     animation: none;

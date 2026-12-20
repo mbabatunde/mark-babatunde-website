@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import * as Dialog from "@radix-ui/react-dialog"
 import { MotionConfig, motion } from "motion/react"
 import { Menu, Search, X } from "lucide-react"
@@ -14,6 +14,7 @@ import { COLUMN } from "@/lib/layout"
 import { NAV_LINKS, isCurrent } from "@/lib/nav"
 import { SOCIAL_LINKS } from "@/lib/social"
 import { cn } from "@/lib/utils"
+import { PHONE_LAYOUT } from "@/hooks/use-phone-layout"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 // The current-page underline travels with a short spring, without bounce.
@@ -141,19 +142,40 @@ function SearchButton() {
 // that the button opens and closes. The button stays put, so focus has a home.
 function PhoneMenu() {
   const pathname = usePathname()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
+  // The section just tapped: it takes the dot at once, before its page arrives.
+  const [going, setGoing] = useState<string | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   // The sheet starts just under the header, wherever the page is scrolled.
   const [top, setTop] = useState(0)
 
-  // A link inside the menu navigates; close it once the page changes.
+  // A link inside the menu navigates; close it once the page changes. The new
+  // page is already drawn under the sheet, so the sheet's fade reveals it.
   useEffect(() => setOpen(false), [pathname])
+
+  // Every section is fetched while the phone is idle, so a tap in the menu
+  // swaps pages at once instead of waiting on the network. (On desktop the
+  // header's links do this themselves; on a phone they're folded away.)
+  useEffect(() => {
+    if (!matchMedia(PHONE_LAYOUT).matches) return
+    const fetchAll = () => NAV_LINKS.forEach((link) => router.prefetch(link.href))
+    if (!("requestIdleCallback" in window)) {
+      const timer = setTimeout(fetchAll, 2000)
+      return () => clearTimeout(timer)
+    }
+    const idle = requestIdleCallback(fetchAll, { timeout: 4000 })
+    return () => cancelIdleCallback(idle)
+  }, [router])
 
   return (
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
-        if (next && trigger.current) setTop(trigger.current.closest("header")!.getBoundingClientRect().bottom)
+        if (next && trigger.current) {
+          setTop(trigger.current.closest("header")!.getBoundingClientRect().bottom)
+          setGoing(null)
+        }
         setOpen(next)
       }}
     >
@@ -207,13 +229,18 @@ function PhoneMenu() {
           <nav aria-label="Sections">
             <ul className="border-t border-border">
               {NAV_LINKS.map((link, index) => {
-                const here = isCurrent(pathname, link.href)
+                const here = going ? going === link.href : isCurrent(pathname, link.href)
                 return (
                   <li key={link.href} className="menu-row border-b border-border" style={{ "--i": index } as React.CSSProperties}>
                     <Link
                       href={link.href}
                       aria-current={here ? "page" : undefined}
-                      onClick={() => here && setOpen(false)}
+                      onClick={() => {
+                        if (isCurrent(pathname, link.href)) return setOpen(false)
+                        setGoing(link.href)
+                        // The new page arrives in place: the sheet's fade is its entrance.
+                        document.documentElement.dataset.menuNav = ""
+                      }}
                       className={cn(
                         "flex h-16 items-center justify-between font-display text-[1.75rem] font-semibold tracking-[-0.03em] transition-colors active:text-foreground",
                         here ? "text-foreground" : "text-muted-foreground"
@@ -221,7 +248,7 @@ function PhoneMenu() {
                     >
                       {link.label}
                       {/* The current page: a small dot, where the desktop nav has its underline. */}
-                      {here && <span aria-hidden="true" className="size-2 rounded-full bg-foreground" />}
+                      {here && <span aria-hidden="true" className="menu-dot size-2 rounded-full bg-foreground" />}
                     </Link>
                   </li>
                 )
