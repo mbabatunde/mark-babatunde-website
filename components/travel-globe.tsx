@@ -17,6 +17,12 @@ const TILT = 10
 /** How far in the globe can zoom: 1 shows it whole. */
 const MIN_ZOOM = 1
 const MAX_ZOOM = 4
+/** How quickly a zoom settles: higher is snappier. About half a second, end to end. */
+const ZOOM_STIFFNESS = 11
+/** How much the globe's rim grows before the camera starts coming in, as a share of its size. */
+const RIM_GROWTH = 0.1
+/** How many steps of shading the land dots fade through, from the horizon to the middle. */
+const SHADES = 12
 const clampZoom = (zoom: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom))
 
 function toVec(lat: number, lng: number): Vec {
@@ -126,6 +132,7 @@ export function TravelGlobe() {
     let dragLat = 0
     let dragging: { x: number; y: number } | null = null
     let zoom = zoomTo.current
+    let zoomSpeed = 0
     const setZoom = (value: number) => {
       zoomTo.current = clampZoom(value)
       setZoomed({ in: zoomTo.current >= MAX_ZOOM, out: zoomTo.current <= MIN_ZOOM })
@@ -213,16 +220,30 @@ export function TravelGlobe() {
       // Ease in and out of each flight, like a takeoff and a landing.
       const t = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2
 
-      zoom += (zoomTo.current - zoom) * (1 - Math.exp(-dt / 120))
+      // Zoom rides a critically damped spring: it gathers speed, then settles without
+      // overshoot, and a new target mid-zoom carries on from the current speed instead of
+      // jerking. It runs on the log of the zoom, so every step in or out feels the same size.
+      {
+        const target = Math.log(zoomTo.current)
+        let value = Math.log(zoom)
+        for (let left = dt / 1000; left > 0; left -= 1 / 240) {
+          const step = Math.min(left, 1 / 240)
+          zoomSpeed += (ZOOM_STIFFNESS ** 2 * (target - value) - 2 * ZOOM_STIFFNESS * zoomSpeed) * step
+          value += zoomSpeed * step
+        }
+        zoom = Math.exp(value)
+      }
       const head = along(current.a, current.b, current.angle, t)
 
       // The camera eases toward the middle of the current flight, or, zoomed in, toward the
       // plane itself; a let-go drag eases back to it.
-      const follow = still ? 0 : Math.min(1, (zoom - 1) / 1.5)
+      // Smoothstepped, so the camera starts and finishes its hand-off to the plane gently.
+      const toward = still ? 0 : Math.min(1, Math.max(0, (zoom - 1) / 1.5))
+      const follow = toward * toward * (3 - 2 * toward)
       const planeAt = toLatLng(head)
       const targetLng = current.mid.lng + turn(current.mid.lng, planeAt.lng) * follow
       const targetLat = current.mid.lat - TILT + (planeAt.lat - current.mid.lat + TILT) * follow
-      const ease = 1 - Math.exp(-dt / (700 - follow * 450))
+      const ease = 1 - Math.exp(-dt / 450)
       camLng += turn(camLng, targetLng) * ease
       camLat += (targetLat - camLat) * ease
       if (!dragging) {
@@ -244,9 +265,12 @@ export function TravelGlobe() {
       // First the globe grows to nearly fill the canvas; past that, the camera comes in
       // with perspective, so the middle swells toward you while the horizon stays round.
       const base = w * 0.4
-      const R = Math.min(w * 0.44, base * zoom)
+      // The rim grows at the zoom's own rate at first and eases into its full size (1.1 × base, a
+      // little inside the canvas), so there's no kink where the growing hands over to the camera.
+      const R = base * (1 + RIM_GROWTH * Math.tanh((zoom - 1) / RIM_GROWTH))
       const m = (base * zoom) / R
-      const perspective = m > 1.0001
+      // Barely past the rim's growth, the camera is so far off that the view is flat anyway.
+      const perspective = m > 1.001
       // The camera's distance from the centre, in globe radii, for the middle to look m times
       // bigger than it would from far away; and the focal length that keeps the rim at R.
       const d = perspective ? (m * m + 1) / (m * m - 1) : Infinity
@@ -265,7 +289,7 @@ export function TravelGlobe() {
           sy: c - y2 * scale,
           facing: (z2 - horizon) / (1 - horizon),
           scale,
-          visible: perspective ? unblocked(x1, y2, z2, d) : z2 > 0 || x1 * x1 + y2 * y2 > 1,
+          visible: perspective && d < 100 ? unblocked(x1, y2, z2, d) : z2 > horizon || x1 * x1 + y2 * y2 > 1,
         }
       }
 
@@ -294,16 +318,23 @@ export function TravelGlobe() {
 
       // Land: one dot per point facing us, fading toward the edge so the globe reads as round.
       // Dots grow more slowly than the land under them, so close up they stay dots rather than blobs.
+      // The dots go into a few paths by how far they face us, one fill each, instead of
+      // thousands of separate fills: that keeps every frame cheap, close up or not.
       const dot = Math.max(1, base / 190)
-      ctx!.fillStyle = ink
+      const shades = Array.from({ length: SHADES }, () => new Path2D())
       for (let i = 0; i < dots.length; i += 3) {
         const p = project(dots[i], dots[i + 1], dots[i + 2])
         if (p.facing <= 0) continue
-        ctx!.globalAlpha = 0.12 + p.facing * 0.5
-        ctx!.beginPath()
-        ctx!.arc(p.sx, p.sy, dot * Math.sqrt(p.scale / base), 0, Math.PI * 2)
-        ctx!.fill()
+        const r = dot * Math.sqrt(p.scale / base)
+        const path = shades[Math.min(SHADES - 1, Math.floor(p.facing * SHADES))]
+        path.moveTo(p.sx + r, p.sy)
+        path.arc(p.sx, p.sy, r, 0, Math.PI * 2)
       }
+      ctx!.fillStyle = ink
+      shades.forEach((path, i) => {
+        ctx!.globalAlpha = 0.12 + ((i + 0.5) / SHADES) * 0.5
+        ctx!.fill(path)
+      })
       ctx!.globalAlpha = 1
 
       // Every route, faint, so the whole loop shows; the current one drawn bright up to the plane.
