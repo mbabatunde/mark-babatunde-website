@@ -18,14 +18,18 @@ const SPRING = { type: "spring", stiffness: 380, damping: 34, mass: 0.9 } as con
 /** The tilt follows the cursor through its own softer spring, so it trails a little. */
 const TILT_SPRING = { stiffness: 260, damping: 22, mass: 0.6 }
 
-/* How the three sit: fanned from a shared point below them like a hand of
-   cards, and spread wider while the pointer is over the stack. Offsets are in
-   % of the card's own size, which the layout animation keeps (em units it doesn't). */
+/* How the three sit: held like a hand of cards, the middle one upright in
+   front and raised a little, the outer two tipped out behind it with most of
+   their faces showing. They spread wider while the pointer is over them.
+   Offsets are in % of the card's own size, which the layout animation keeps
+   (em units it doesn't). */
 const FAN = [
-  { rest: { x: "-68%", rotate: -10, y: "0%" }, open: { x: "-90%", rotate: -16, y: "5%" } },
-  { rest: { x: "0%", rotate: 0, y: "-5%" }, open: { x: "0%", rotate: 0, y: "-12%" } },
-  { rest: { x: "68%", rotate: 10, y: "0%" }, open: { x: "90%", rotate: 16, y: "5%" } },
+  { rest: { x: "-62%", rotate: -16, y: "6%" }, open: { x: "-78%", rotate: -22, y: "9%" } },
+  { rest: { x: "0%", rotate: 0, y: "-4%" }, open: { x: "0%", rotate: 0, y: "-10%" } },
+  { rest: { x: "62%", rotate: 16, y: "6%" }, open: { x: "78%", rotate: 22, y: "9%" } },
 ]
+/** The middle card is in front, the outer two behind it. */
+const STACK = [0, 2, 1]
 
 /** Rotates toward the pointer in 3D, like a card held up to the light, and settles flat when it leaves. */
 function useTilt(max: number) {
@@ -67,8 +71,8 @@ function MiniCard({ card, index, onOpen }: { card: Card; index: number; onOpen: 
       whileTap={{ scale: 0.94 }}
       transition={SPRING}
       // Corners and shadow go through style so the layout animation keeps them true as the card grows.
-      style={{ ...tilt.style, borderRadius: 5, backgroundColor: card.color, boxShadow: "0 1px 2px rgb(0 0 0 / 0.18)", zIndex: index }}
-      className="absolute bottom-0 left-[calc(50%-0.2em)] h-[0.6em] w-[0.4em] origin-[50%_120%] cursor-pointer [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-[6px]"
+      style={{ ...tilt.style, borderRadius: 5, backgroundColor: card.color, boxShadow: "0 1px 2px rgb(0 0 0 / 0.18)", zIndex: STACK[index] }}
+      className="absolute bottom-0 left-[calc(50%-0.2em)] h-[0.6em] w-[0.4em] origin-center cursor-pointer [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-[6px]"
       {...tilt.handlers}
     >
       <motion.span aria-hidden className="absolute inset-0 rounded-[inherit]" style={{ background: tilt.shine }} />
@@ -114,7 +118,7 @@ function Cards() {
           initial="rest"
           animate="rest"
           whileHover="open"
-          className="relative -top-[0.02em] mr-[0.3em] inline-block h-[0.74em] w-[1.02em] align-baseline"
+          className="relative -top-[0.02em] mr-[0.3em] inline-block h-[0.74em] w-[1.1em] align-baseline"
         >
           {CARDS.map((c, index) =>
             c.id === open ? null : <MiniCard key={c.id} card={c} index={index} onOpen={() => setOpen(c.id)} />
