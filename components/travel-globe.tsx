@@ -238,42 +238,70 @@ export function TravelGlobe() {
       const cosφ = Math.cos(φ0)
 
       const w = size * dpr
-      const R = w * 0.4 * zoom
       const c = w / 2
+      // Zooming moves the camera closer instead of blowing up a flat picture, so the
+      // globe is always whole, a circle inside the canvas, never cut off by its edges.
+      // First the globe grows to nearly fill the canvas; past that, the camera comes in
+      // with perspective, so the middle swells toward you while the horizon stays round.
+      const base = w * 0.4
+      const R = Math.min(w * 0.44, base * zoom)
+      const m = (base * zoom) / R
+      const perspective = m > 1.0001
+      // The camera's distance from the centre, in globe radii, for the middle to look m times
+      // bigger than it would from far away; and the focal length that keeps the rim at R.
+      const d = perspective ? (m * m + 1) / (m * m - 1) : Infinity
+      const f = perspective ? R * Math.sqrt(d * d - 1) : R
+      const horizon = perspective ? 1 / d : 0
       // Turn a point on (or above) the globe to face the camera: x right, y up, z toward the viewer.
+      // `facing` runs from 0 at the horizon to 1 straight ahead; `scale` is pixels per globe radius there.
       const project = (x: number, y: number, z: number) => {
         const x1 = x * cosλ - z * sinλ
         const z1 = x * sinλ + z * cosλ
         const y2 = y * cosφ - z1 * sinφ
         const z2 = y * sinφ + z1 * cosφ
-        return { sx: c + x1 * R, sy: c - y2 * R, z: z2, outside: x1 * x1 + y2 * y2 > 1 }
+        const scale = perspective ? f / (d - z2) : R
+        return {
+          sx: c + x1 * scale,
+          sy: c - y2 * scale,
+          facing: (z2 - horizon) / (1 - horizon),
+          scale,
+          visible: perspective ? unblocked(x1, y2, z2, d) : z2 > 0 || x1 * x1 + y2 * y2 > 1,
+        }
       }
 
       ctx!.clearRect(0, 0, w, w)
 
       // A soft glow of atmosphere around the edge, and the faint body of the globe.
       // Clear inside the globe (a gradient paints its first colour all the way in), glowing just past the edge.
-      const glow = ctx!.createRadialGradient(c, c, 0, c, c, R * 1.22)
-      glow.addColorStop(0.8, withAlpha(accent, 0))
-      glow.addColorStop(1 / 1.22, withAlpha(accent, 0.18))
+      // The glow stops at the canvas's edge, so it never shows a square corner.
+      const reach = Math.min(R * 1.22, c)
+      const glow = ctx!.createRadialGradient(c, c, 0, c, c, reach)
+      glow.addColorStop((R / reach) * 0.98, withAlpha(accent, 0))
+      glow.addColorStop(R / reach, withAlpha(accent, 0.18))
       glow.addColorStop(1, withAlpha(accent, 0))
       ctx!.fillStyle = glow
       ctx!.fillRect(0, 0, w, w)
+      // Everything after is kept inside the glow's circle too: close up, the raised routes
+      // over the horizon reach past the globe, and must fade at a round edge, not a square one.
+      ctx!.save()
+      ctx!.beginPath()
+      ctx!.arc(c, c, reach, 0, Math.PI * 2)
+      ctx!.clip()
       ctx!.beginPath()
       ctx!.arc(c, c, R, 0, Math.PI * 2)
       ctx!.fillStyle = withAlpha(ink, 0.04)
       ctx!.fill()
 
       // Land: one dot per point facing us, fading toward the edge so the globe reads as round.
-      // Dots grow more slowly than the globe, so zoomed in they stay dots rather than blobs.
-      const dot = Math.max(1, ((w * 0.4) / 190) * Math.sqrt(zoom))
+      // Dots grow more slowly than the land under them, so close up they stay dots rather than blobs.
+      const dot = Math.max(1, base / 190)
       ctx!.fillStyle = ink
       for (let i = 0; i < dots.length; i += 3) {
         const p = project(dots[i], dots[i + 1], dots[i + 2])
-        if (p.z <= 0 || p.sx < -dot || p.sy < -dot || p.sx > w + dot || p.sy > w + dot) continue
-        ctx!.globalAlpha = 0.12 + p.z * 0.5
+        if (p.facing <= 0) continue
+        ctx!.globalAlpha = 0.12 + p.facing * 0.5
         ctx!.beginPath()
-        ctx!.arc(p.sx, p.sy, dot, 0, Math.PI * 2)
+        ctx!.arc(p.sx, p.sy, dot * Math.sqrt(p.scale / base), 0, Math.PI * 2)
         ctx!.fill()
       }
       ctx!.globalAlpha = 1
@@ -286,7 +314,7 @@ export function TravelGlobe() {
         for (let s = 0; s <= steps; s++) {
           const [x, y, z] = along(l.a, l.b, l.angle, (s / steps) * until)
           const p = project(x, y, z)
-          if (p.z < 0 && !p.outside) {
+          if (!p.visible) {
             pen = false
             continue
           }
@@ -310,8 +338,8 @@ export function TravelGlobe() {
       for (const place of PLACES) {
         const [x, y, z] = toVec(place.lat, place.lng)
         const p = project(x, y, z)
-        if (p.z <= 0.05) continue
-        const fade = Math.min(1, (p.z - 0.05) * 4)
+        if (p.facing <= 0.05) continue
+        const fade = Math.min(1, (p.facing - 0.05) * 4)
         const active = place === (progress < 0.5 ? current.from : current.to)
         if (active && !still) {
           const pulse = (now % 1600) / 1600
@@ -338,8 +366,8 @@ export function TravelGlobe() {
         const p = project(...head)
         const p1 = project(...ahead)
         const p0 = project(...behind)
-        if (p.z > 0 || p.outside) {
-          const scale = dpr * (1.15 + Math.sin(Math.PI * t) * 0.35) * Math.sqrt(zoom)
+        if (p.visible) {
+          const scale = dpr * (1.15 + Math.sin(Math.PI * t) * 0.35) * Math.sqrt(p.scale / base)
           ctx!.save()
           ctx!.translate(p.sx, p.sy)
           ctx!.rotate(Math.atan2(p1.sy - p0.sy, p1.sx - p0.sx))
@@ -353,6 +381,7 @@ export function TravelGlobe() {
         }
       }
 
+      ctx!.restore()
       frame = visible && !document.hidden ? requestAnimationFrame(draw) : 0
     }
 
@@ -411,6 +440,20 @@ export function TravelGlobe() {
       </figcaption>
     </figure>
   )
+}
+
+/**
+ * Whether a point (in camera space, the globe a unit sphere at the origin) can be seen
+ * from a camera at (0, 0, d): the line of sight to it doesn't pass through the globe first.
+ */
+function unblocked(x: number, y: number, z: number, d: number) {
+  // Where the line from the camera to the point first meets the sphere, as a fraction of the way there.
+  const dz = z - d
+  const a = x * x + y * y + dz * dz
+  const b = 2 * d * dz
+  const disc = b * b - 4 * a * (d * d - 1)
+  if (disc < 0) return true
+  return (-b - Math.sqrt(disc)) / (2 * a) > 1 - 1e-4
 }
 
 /** A resolved rgb()/rgba()/hex colour at a given opacity. */
