@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/metadata"
 // Database posts can be published without a deploy, so rebuild hourly.
 export const revalidate = 3600
 
-const SECTIONS = ["", "/writing", "/projects", "/books", "/music", "/photos", "/activity"]
+const SECTIONS = ["", "/writing", "/projects", "/books", "/music", "/photos", "/travel", "/activity"]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getAllPosts()

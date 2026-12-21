@@ -12,6 +12,7 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/books", label: "Books", key: "b" },
   { href: "/music", label: "Music", key: "m" },
   { href: "/photos", label: "Photos", key: "o" },
+  { href: "/travel", label: "Travel", key: "t" },
 ]
 
 export function isCurrent(pathname: string, href: string) {
