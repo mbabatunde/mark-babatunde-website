@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { Minus, Plus } from "lucide-react"
 import { GLOBE_DOTS } from "@/lib/globe-dots"
 import { PLACES } from "@/lib/travel"
+import { cn } from "@/lib/utils"
 
 type Vec = [number, number, number]
 
@@ -12,6 +14,10 @@ const GROUND_MS = 900
 const flightMs = (angle: number) => 1400 + angle * 2600
 /** How far the camera tilts down to look at the route: a little from above, like Stripe's globe. */
 const TILT = 10
+/** How far in the globe can zoom: 1 shows it whole. */
+const MIN_ZOOM = 1
+const MAX_ZOOM = 4
+const clampZoom = (zoom: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom))
 
 function toVec(lat: number, lng: number): Vec {
   const φ = lat * RAD
@@ -53,16 +59,28 @@ function decodeDots(): Float32Array {
   return out
 }
 
+const ZOOM_BUTTON =
+  "press grid size-9 place-items-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-35 pointer-coarse:size-11"
+
 /** A small plane pointing right, drawn around its middle. */
 const PLANE = "M7 0 L2 -1.1 L-1.5 -6 L-3 -6 L-1 -1.1 L-4.5 -1 L-6 -3 L-7 -3 L-6 0 L-7 3 L-6 3 L-4.5 1 L-1 1.1 L-3 6 L-1.5 6 L2 1.1 Z"
 
 /**
  * A dotted Earth that turns to follow a small plane on its loop between the
  * places in lib/travel.ts. Drag it to look around; it eases back when let go.
+ * Pinch, scroll, double-click or the +/− buttons zoom in; zoomed in, the camera
+ * follows the plane itself instead of framing the whole flight.
  */
 export function TravelGlobe() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [leg, setLeg] = useState(0)
+  // The zoom the globe is easing toward, set by the buttons as well as by gestures on the canvas.
+  const zoomTo = useRef(MIN_ZOOM)
+  const [zoomed, setZoomed] = useState({ in: false, out: true })
+  const zoomBy = (factor: number) => {
+    zoomTo.current = clampZoom(zoomTo.current * factor)
+    setZoomed({ in: zoomTo.current >= MAX_ZOOM, out: zoomTo.current <= MIN_ZOOM })
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -107,24 +125,67 @@ export function TravelGlobe() {
     let dragLng = 0
     let dragLat = 0
     let dragging: { x: number; y: number } | null = null
+    let zoom = zoomTo.current
+    const setZoom = (value: number) => {
+      zoomTo.current = clampZoom(value)
+      setZoomed({ in: zoomTo.current >= MAX_ZOOM, out: zoomTo.current <= MIN_ZOOM })
+    }
 
+    // Every finger or mouse on the globe: one drags it round, two pinch to zoom.
+    const pointers = new Map<number, { x: number; y: number }>()
+    let pinch = 0
+    const spread = () => {
+      const [a, b] = [...pointers.values()]
+      return Math.hypot(a.x - b.x, a.y - b.y)
+    }
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0) return
-      dragging = { x: event.clientX, y: event.clientY }
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
       canvas.setPointerCapture(event.pointerId)
+      if (pointers.size === 1) dragging = { x: event.clientX, y: event.clientY }
+      if (pointers.size === 2) {
+        dragging = null
+        pinch = spread()
+      }
     }
     const onMove = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (pointers.size === 2) {
+        const next = spread()
+        if (pinch > 0) setZoom(zoomTo.current * (next / pinch))
+        pinch = next
+        return
+      }
       if (!dragging) return
-      const perPx = 180 / size
+      // Zoomed in, a drag moves the globe less, so it still tracks the finger.
+      const perPx = 180 / size / zoom
       dragLng -= (event.clientX - dragging.x) * perPx
       dragLat = Math.max(-60, Math.min(60, dragLat + (event.clientY - dragging.y) * perPx))
       dragging = { x: event.clientX, y: event.clientY }
     }
-    const onUp = () => (dragging = null)
+    const onUp = (event: PointerEvent) => {
+      pointers.delete(event.pointerId)
+      pinch = 0
+      const [rest] = [...pointers.values()]
+      dragging = rest ? { ...rest } : null
+    }
+    // The wheel zooms, and a trackpad pinch arrives as a wheel with ctrlKey. Past either end of
+    // the zoom, an ordinary scroll goes on to scroll the page instead of getting stuck on the globe.
+    const onWheel = (event: WheelEvent) => {
+      const zoomingIn = event.deltaY < 0
+      if (!event.ctrlKey && (zoomingIn ? zoomTo.current >= MAX_ZOOM : zoomTo.current <= MIN_ZOOM)) return
+      event.preventDefault()
+      const pixels = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY
+      setZoom(zoomTo.current * Math.exp(-pixels * (event.ctrlKey ? 0.01 : 0.002)))
+    }
+    const onDoubleClick = () => setZoom(zoomTo.current >= MAX_ZOOM ? MIN_ZOOM : zoomTo.current * 2)
     canvas.addEventListener("pointerdown", onDown)
     canvas.addEventListener("pointermove", onMove)
     canvas.addEventListener("pointerup", onUp)
     canvas.addEventListener("pointercancel", onUp)
+    canvas.addEventListener("wheel", onWheel, { passive: false })
+    canvas.addEventListener("dblclick", onDoubleClick)
 
     // The loop's clock: which leg, and how far through its ground pause and flight.
     let legIndex = 0
@@ -152,10 +213,18 @@ export function TravelGlobe() {
       // Ease in and out of each flight, like a takeoff and a landing.
       const t = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2
 
-      // The camera eases toward the middle of the current flight; a let-go drag eases back to it.
-      const ease = 1 - Math.exp(-dt / 700)
-      camLng += turn(camLng, current.mid.lng) * ease
-      camLat += (current.mid.lat - TILT - camLat) * ease
+      zoom += (zoomTo.current - zoom) * (1 - Math.exp(-dt / 120))
+      const head = along(current.a, current.b, current.angle, t)
+
+      // The camera eases toward the middle of the current flight, or, zoomed in, toward the
+      // plane itself; a let-go drag eases back to it.
+      const follow = still ? 0 : Math.min(1, (zoom - 1) / 1.5)
+      const planeAt = toLatLng(head)
+      const targetLng = current.mid.lng + turn(current.mid.lng, planeAt.lng) * follow
+      const targetLat = current.mid.lat - TILT + (planeAt.lat - current.mid.lat + TILT) * follow
+      const ease = 1 - Math.exp(-dt / (700 - follow * 450))
+      camLng += turn(camLng, targetLng) * ease
+      camLat += (targetLat - camLat) * ease
       if (!dragging) {
         const back = 1 - Math.exp(-dt / 900)
         dragLng -= dragLng * back
@@ -169,7 +238,7 @@ export function TravelGlobe() {
       const cosφ = Math.cos(φ0)
 
       const w = size * dpr
-      const R = w * 0.4
+      const R = w * 0.4 * zoom
       const c = w / 2
       // Turn a point on (or above) the globe to face the camera: x right, y up, z toward the viewer.
       const project = (x: number, y: number, z: number) => {
@@ -196,11 +265,12 @@ export function TravelGlobe() {
       ctx!.fill()
 
       // Land: one dot per point facing us, fading toward the edge so the globe reads as round.
-      const dot = Math.max(1, R / 190)
+      // Dots grow more slowly than the globe, so zoomed in they stay dots rather than blobs.
+      const dot = Math.max(1, ((w * 0.4) / 190) * Math.sqrt(zoom))
       ctx!.fillStyle = ink
       for (let i = 0; i < dots.length; i += 3) {
         const p = project(dots[i], dots[i + 1], dots[i + 2])
-        if (p.z <= 0) continue
+        if (p.z <= 0 || p.sx < -dot || p.sy < -dot || p.sx > w + dot || p.sy > w + dot) continue
         ctx!.globalAlpha = 0.12 + p.z * 0.5
         ctx!.beginPath()
         ctx!.arc(p.sx, p.sy, dot, 0, Math.PI * 2)
@@ -263,14 +333,13 @@ export function TravelGlobe() {
 
       // The plane, pointed along its path, a little bigger at the top of its climb.
       if (!still) {
-        const head = along(current.a, current.b, current.angle, t)
         const ahead = along(current.a, current.b, current.angle, Math.min(1, t + 0.01))
         const behind = along(current.a, current.b, current.angle, Math.max(0, t - 0.01))
         const p = project(...head)
         const p1 = project(...ahead)
         const p0 = project(...behind)
         if (p.z > 0 || p.outside) {
-          const scale = dpr * (1.15 + Math.sin(Math.PI * t) * 0.35)
+          const scale = dpr * (1.15 + Math.sin(Math.PI * t) * 0.35) * Math.sqrt(zoom)
           ctx!.save()
           ctx!.translate(p.sx, p.sy)
           ctx!.rotate(Math.atan2(p1.sy - p0.sy, p1.sx - p0.sx))
@@ -312,19 +381,31 @@ export function TravelGlobe() {
       canvas.removeEventListener("pointermove", onMove)
       canvas.removeEventListener("pointerup", onUp)
       canvas.removeEventListener("pointercancel", onUp)
+      canvas.removeEventListener("wheel", onWheel)
+      canvas.removeEventListener("dblclick", onDoubleClick)
     }
   }, [])
 
   const { from, to } = LEGS[leg]
   return (
     <figure className="flex flex-col items-center">
+      <div className="relative w-full max-w-[36rem]">
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={`A globe with a plane flying between ${PLACES.map((p) => p.name).join(", ")}.`}
         // color and accent-color carry the theme's ink and accent into the drawing.
-        className="aspect-square w-full max-w-[36rem] cursor-grab touch-pan-y text-foreground [accent-color:var(--signal)] active:cursor-grabbing"
+        className="aspect-square w-full cursor-grab touch-pan-y text-foreground [accent-color:var(--signal)] active:cursor-grabbing"
       />
+        <div className="absolute right-2 bottom-2 flex flex-col overflow-hidden rounded-md border border-border bg-card/80 backdrop-blur-sm">
+          <button type="button" aria-label="Zoom in" disabled={zoomed.in} onClick={() => zoomBy(1.6)} className={ZOOM_BUTTON}>
+            <Plus className="size-4" strokeWidth={1.75} aria-hidden />
+          </button>
+          <button type="button" aria-label="Zoom out" disabled={zoomed.out} onClick={() => zoomBy(1 / 1.6)} className={cn(ZOOM_BUTTON, "border-t border-border")}>
+            <Minus className="size-4" strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
+      </div>
       <figcaption className="mt-2 text-sm text-muted-foreground" aria-live="off">
         Flying <span className="text-foreground">{from.name}</span> → <span className="text-foreground">{to.name}</span>
       </figcaption>
