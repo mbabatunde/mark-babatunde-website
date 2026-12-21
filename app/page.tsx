@@ -13,7 +13,7 @@ import { BrandIcon } from "@/components/brand-icon"
 import { JsonLd } from "@/components/json-ld"
 import { PageWrapper } from "@/components/page-wrapper"
 import { ProjectLogo } from "@/components/project-list"
-import { NameWithCards } from "@/components/name-cards"
+import { WavingName } from "@/components/waving-name"
 import { EqualizerIcon, ReadingIcon } from "@/components/lately-icons"
 
 // Prerendered and refreshed in the background at most once a minute.
@@ -122,7 +122,7 @@ export default async function HomePage() {
               Currently: <span className="text-foreground">Atlanta, GA</span>
             </span>
           </p>
-          <NameWithCards name="Mark Babatunde" className="text-display" />
+          <WavingName name="Mark Babatunde" className="text-display" />
           <p className="mt-4 max-w-md text-muted-foreground">{SITE_DESCRIPTION}</p>
         </div>
 
