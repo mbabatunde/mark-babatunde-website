@@ -53,8 +53,9 @@ function Hand({
       aria-label="Wave hello"
       // The emoji's drawing runs taller than the letters, so it is set at 0.8em:
       // the same height as the name, from the top of its capitals to its line.
-      // The ::after widens the tap area.
-      className="relative -top-[0.075em] mr-[0.28em] inline-block cursor-pointer leading-[inherit] select-none transition-[scale] duration-150 ease-out after:absolute after:-inset-[13px] active:scale-[0.94] [-webkit-tap-highlight-color:transparent]"
+      // The ::after widens the tap area. The press is the site's own (.press), so it
+      // matches every other control and stays still under reduced motion.
+      className="relative -top-[0.075em] mr-[0.28em] inline-block press cursor-pointer leading-[inherit] select-none after:absolute after:-inset-[13px] [-webkit-tap-highlight-color:transparent]"
     >
       <span
         ref={ref}
